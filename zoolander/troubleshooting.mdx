@@ -138,7 +138,8 @@ The screens on the other GPU show what the rendering GPU draws. Each frame, Zool
 | Log line | Meaning |
 | --- | --- |
 | `frames copied on the GPU into the device's own buffers` | The copy runs on the GPU. This is the normal path for a second GPU. |
-| `every frame read back on the CPU into dumb buffers` | The rendering GPU's driver imports none of the other GPU's buffers, so the copy runs on the CPU. This costs CPU time. A monitor wired to an NVIDIA GPU while another GPU renders always takes this path. Try `zl.set_render_gpu` with the other value. |
+| `frames drawn by another GPU and copied by this one` | The screen's own GPU copies each frame across. This is the path for a monitor on an NVIDIA GPU while another GPU renders. It is logged after a `read back on the CPU` line for the same screen, and replaces it. |
+| `every frame read back on the CPU into dumb buffers` | The rendering GPU's driver imports none of the other GPU's buffers, so the copy runs on the CPU. This costs CPU time. If this is the last `scanout path:` line for the screen, its own GPU could not take the copy either. Try `zl.set_render_gpu` with the other value. |
 
 ## Direct scanout does not engage
 

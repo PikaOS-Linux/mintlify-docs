@@ -116,11 +116,12 @@ All updates use atomic commits:
 
 ### Formats and modifiers
 
-Scanout images are allocated with libgbm from the modifiers that the plane and the Vulkan driver share, then imported into Vulkan. With no modifier in common, each frame is drawn in the renderer's own memory and its damage is copied across. The backend tries three targets in order:
+Scanout images are allocated with libgbm from the modifiers that the plane and the Vulkan driver share, then imported into Vulkan. With no modifier in common, each frame is drawn in the renderer's own memory and its damage is copied across. The backend tries four ways in order:
 
 1. A GBM buffer in a single-plane layout the plane lists and the driver renders to. Tiled layouts come first, then LINEAR.
 2. A dumb buffer of the KMS device, exported as a dma-buf and imported as LINEAR. This is the path for a second device whose GBM allocates nothing the renderer draws into. NVIDIA's dumb buffers are never offered: they are video memory that no other driver can map.
-3. A CPU readback into dumb buffers, when the renderer imports neither.
+3. The device's own GPU, when the renderer imports neither and the device has a Vulkan driver. The renderer draws the frame into memory it exports, and a second renderer on the device samples it and draws the damage into the device's own scanout buffers. It waits for the frame on the GPU, through the frame's fence. This is the path for an NVIDIA screen behind another GPU's renderer: NVIDIA scans out nothing foreign and shares none of its own memory. A whole frame is drawn through it and waited for before the output depends on it.
+4. A CPU readback into dumb buffers, when none of the above works.
 
 The first two copies run on the GPU and are clipped to the frame's damage rects. The readback takes the bounding box of the damage in one wait.
 
