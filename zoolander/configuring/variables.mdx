@@ -72,6 +72,9 @@ zl.set_keyboard({
 | `sensitivity` | libinput pointer speed. Range `-1..1`. `0` is the device default. | float | `0` |
 | `follow_mouse` | How keyboard focus follows the pointer. See the list below. Also accepts `0..3`. | enum: `disabled` (0), `focus` (1), `click` (2), `detached` (3) | `"focus"` |
 | `rules_follow_pointer` | Open new windows on the monitor under the pointer instead of the focused one. A window rule's `workspace` that lives on another monitor goes to the workspace at the same position on the pointer's monitor. | bool | `false` |
+| `tap_to_click` | Touchpads only. A tap clicks: one finger is the left button, two the right, three the middle. | bool | `false` |
+| `natural_scroll` | Touchpads only. Content moves with your fingers. Mouse wheels keep scrolling the usual way. | bool | `false` |
+| `disable_while_typing` | Touchpads only. Ignores a built-in touchpad for a moment after each key press. External touchpads don't support it. | bool | `true` |
 
 `follow_mouse` values:
 
@@ -90,7 +93,11 @@ zl.set_pointer({ accel_profile = "flat", sensitivity = 0 })
 
 ## Touchpad and gestures
 
-Zoolander has no touchpad-specific options such as tap-to-click or natural scrolling. `zl.set_pointer` applies to touchpads as well as mice.
+`left_handed`, `accel_profile` and `sensitivity` in `zl.set_pointer` apply to touchpads as well as mice. `tap_to_click`, `natural_scroll` and `disable_while_typing` apply to touchpads only. A touchpad you plug in later gets them too.
+
+```lua
+zl.set_pointer({ tap_to_click = true, natural_scroll = true })
+```
 
 Two setters on other pages control touchpad gestures:
 
