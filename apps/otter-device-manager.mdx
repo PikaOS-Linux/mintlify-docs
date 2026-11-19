@@ -1,0 +1,63 @@
+---
+title: "otter-device-manager"
+sidebarTitle: "Device manager"
+description: "See your machine's devices and install or remove their CFHDB driver profiles."
+---
+
+`otter-device-manager` is the PikaOS device manager as a native Otter Shell window, ported from [pika-device-manager](https://git.pika-os.com/custom-gui-packages/pika-device-manager). It lists your machine's devices and installs or removes their CFHDB driver profiles.
+
+`otter-device-manager` is packaged on its own and is not part of the `otter-shell` metapackage:
+
+```bash
+pikman install otter-device-manager
+```
+
+It needs `cfhdb`, `otter-pkg`, `pkexec`, the PCI and USB ID databases, NetworkManager, and `xdg-utils`. `bluez` is recommended for Bluetooth devices.
+
+## Devices
+
+The sidebar groups devices by class: the DMI strings (the chassis), PCI functions, USB devices, and Bluetooth devices. Each row shows the device's bus ID and status.
+
+A device page shows its values: status, driver, bus ID, and vendor, device, and product IDs. Bluetooth devices also show paired, connected, trusted, blocked, adapter, address, and modalias. The page has controls for the device:
+
+PCI and USB devices have **Start**, **Stop**, **Enable**, and **Disable**, which run cfhdb's sysfs helper through `pkexec`. Bluetooth devices have **Pair**, **Connect**, **Disconnect**, **Trust**, **Untrust**, **Block**, and **Unblock**, through BlueZ. If a control fails, a dialog opens.
+
+## Driver profiles
+
+A device page lists the CFHDB profiles that match the device, by priority. Open a profile to see its packages, its license, whether it is experimental, and the action that applies: **Install**, or **Remove** for an installed profile that can be removed. The **Advanced Device Profiles** switch shows hidden profiles.
+
+**All Device Profiles** (in the header or sidebar) lists every profile by kind, with **Only Show Installed Profiles** and **Only Show Compatible Profiles** filters.
+
+**Install** and **Remove** open a review of the profile's packages, the same reviewed transaction [otter-pkg](/apps/otter-pkg) uses. The privileged helper commits exactly the reviewed plan and refuses one that changed. You see progress, can **Stop safely**, and answer package questions. **Remove** purges the packages. While the helper runs, sleep and shutdown are blocked. When it ends, the header says whether it succeeded, and **Reboot** restarts the machine.
+
+A profile with an install or remove script is listed with a note and cannot be installed here. Scripts from the catalogue are never run.
+
+## Catalogues
+
+At start, each catalogue (DMI, PCI, USB, Bluetooth) is downloaded over HTTPS from the URL in `/etc/cfhdb/profile-config.json` and cached in `/var/cache/cfhdb/<kind>.json`. If the download fails, the cached copy is used. The loading screen shows each step. A profile counts as installed when all of its packages are installed.
+
+## Copying and status
+
+- **Copy specifications** (header button or **Ctrl+C**) copies the shown page as text: a device's values and profiles, a class's devices, the DMI strings, or the filtered profiles.
+- A banner warns when you are offline.
+- **About** (header button or **F1**) shows the version, developer, license, and a link to the issue tracker.
+
+## Window
+
+The window follows your [theme](/configuration/themes). Below 980 px the sidebar narrows. Below 700 px, a menu button opens it over the page. The window works down to 360 × 320.
+
+The page scrolls with the wheel, touchpad, scrollbar, arrow keys, **Page Up**/**Page Down**, and **Home**/**End**. **Tab** and **Shift+Tab** move the focus. **Space** and **Enter** press the focused control. **Escape** closes a dialog, the sidebar menu, or the review, or goes back. **Alt+Left** and **Backspace** go back. **Ctrl+Q** quits. Starting the app while it is open does not open a second window.
+
+## Command line
+
+```bash
+otter-device-manager [--root DIR] [--list] [--version]
+```
+
+- `--list` prints the loading steps, then each class's devices with their status and matching profiles, without opening the window. An installed profile is marked with `*`.
+- `--root DIR` reads sysfs, CFHDB's config and cache, the dpkg database, and the ID databases under `DIR`, for example a captured machine. Bluetooth and logind are left out.
+- `--version` prints the version.
+
+## Translations
+
+You can help translate the app on [Weblate](https://hosted.weblate.org/projects/pikaos/otter-device-manager/). The app uses the first language from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, or `LANG` that it has a translation for, and falls back to English. Profile descriptions come from the catalogue's translations.

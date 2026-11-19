@@ -1,0 +1,80 @@
+---
+title: "otter-image-viewer"
+sidebarTitle: "Image viewer"
+description: "Otter Shell's viewer for pictures, animations, and short videos, with zoom, crop, slideshow, filmstrip, EXIF info, and set as wallpaper."
+---
+
+`otter-image-viewer` is Otter Shell's viewer for pictures, animations, and videos. The picture fills the window. The chrome (a floating top bar, previous and next arrows, and a video's bar) fades in when you move the pointer or press a key, and fades out after a moment.
+
+`otter-image-viewer` is part of the `otter-shell` metapackage. To install it on its own:
+
+```bash
+pikman install otter-image-viewer
+```
+
+## Launching
+
+```bash
+otter-image-viewer photo.jpg         # open a picture and browse its folder
+otter-image-viewer ~/Pictures        # start at a folder's first picture
+otter-image-viewer --slideshow ~/Pictures
+otter-image-viewer --fullscreen photo.jpg
+```
+
+One file opens with the other pictures and videos in its folder, in [otter-files](/apps/otter-files) order. A folder starts at its first entry. Several files form the list themselves. You can also open files and folders by drag and drop, or through the otter-files picker: **Ctrl+O**, the folder button in the top bar, the menu's first row, or the **Open** button in an empty window.
+
+## Formats
+
+The viewer opens PNG, JPEG, WebP, GIF, BMP, and SVG. AVIF, HEIC, JPEG XL, TIFF, and camera RAW open when their system libraries are installed, which the package recommends. If a library is missing, the viewer says so instead of showing the picture.
+
+GIF, APNG, and animated WebP play, with pause and frame step. MP4, WebM, Matroska, QuickTime, AVI, Ogg, and MPEG videos play with VA-API decoding and a software fallback. Videos start muted and loop by default, and a click turns the sound on.
+
+The viewer applies the EXIF orientation. SVGs are drawn again at the shown zoom, so they stay sharp.
+
+## Viewing
+
+Zoom to fit (the default), fill, or 1:1 with the wheel (about the pointer), **+** and **-**, or a two-finger pinch. A double click toggles fit and 1:1, and dragging pans.
+
+Large pictures stay fast because each frame costs the window's pixels, not the picture's, so a 16384 × 16384 PNG opens whole. A JPEG larger than the decode budget opens at a reduced size, and the info panel says so. The next and previous entries are decoded ahead, so stepping between them is instant.
+
+| Key | Action |
+| --- | --- |
+| **t** | Filmstrip of the entries in view. Videos show a poster frame. |
+| **i** | Info panel: name, position, dimensions, file size, format, color space, ICC profile, and the camera's EXIF data (camera, lens, exposure, focal length, date, and GPS) |
+| **s**, **F5** | Slideshow with a crossfade at the configured interval |
+| **b** | Background: the theme's, a checkerboard, or black |
+
+## Editing and files
+
+Rotate (**r**, **R**) and flip (**h**, **v**) show at once, and **Ctrl+S** saves them. A JPEG keeps every byte except its EXIF orientation tag, so the save is lossless. A PNG is encoded again, and other formats are saved as a PNG beside the original.
+
+| Key | Action |
+| --- | --- |
+| **c** | Crop. Drag a frame, then press **Enter** to save the cut as a PNG through the file picker. |
+| **Ctrl+C** | Copy the full picture as `image/png`, with the file's URI |
+| **Delete** | Move the file to the trash. **Ctrl+Z**, or a click on the notice, puts it back. |
+| **Shift+W** | Set as wallpaper through [otter-wallpaper](/desktop/otter-wallpaper) |
+| **e** | Open with one of the applications for the file's type |
+
+Every action has a key. Press **?** to list them.
+
+## Configuration
+
+`otter-image-viewer` reads `~/.config/otter-shell/otter-image-viewer.conf` and reloads it when it changes. It also reloads the theme.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `background` | `theme` | `theme`, `checkerboard`, or `black` |
+| `initial_zoom` | `fit` | How a picture opens: `fit`, `fill`, or `actual` (1:1) |
+| `enlarge_small` | `false` | Let fit and fill enlarge pictures smaller than the window |
+| `smooth_zoom` | `true` | Animate zoom changes |
+| `controls_hide_ms` | `1500` | How long the chrome stays after the pointer stops |
+| `show_filmstrip` | `false` | Show the filmstrip at start |
+| `show_info` | `false` | Show the info panel at start |
+| `slideshow_interval_ms` | `4000` | Time each picture shows in a slideshow |
+| `slideshow_crossfade_ms` | `500` | Length of the slideshow crossfade. `0` cuts. |
+| `slideshow_loop` | `true` | Start over at the first picture after the last |
+| `autoplay_animations` | `true` | Play animated GIF, PNG, and WebP pictures when they open |
+| `autoplay_videos` | `true` | Play videos when they open |
+| `mute_videos` | `true` | Start videos without sound |
+| `loop_videos` | `true` | Start a video again when it ends |

@@ -1,0 +1,56 @@
+---
+title: "otter-kernel-manager"
+sidebarTitle: "Kernel manager"
+description: "Install and remove PikaOS kernels and choose the sched_ext scheduler."
+---
+
+`otter-kernel-manager` is the PikaOS kernel manager as a native Otter Shell window. It is a port of PikaOS Kernel Manager that installs and removes PikaOS kernels and chooses the sched_ext scheduler.
+
+`otter-kernel-manager` is packaged on its own and is not part of the `otter-shell` metapackage:
+
+```bash
+pikman install otter-kernel-manager
+```
+
+It needs `otter-pkg` (for its helper and polkit policy), `pkexec`, `scx` (scx_loader), `kernel-pika`, NetworkManager, and `xdg-utils`. The package pulls them in.
+
+## Overview
+
+The first page shows:
+
+- The latest stable kernel, which is the release `kernel-pika` depends on.
+- The running kernel version, in green when it is at least the latest and red otherwise.
+- The running scheduler: the sched_ext scheduler scx_loader runs, otherwise BORE, EEVDF, or CFS depending on the kernel.
+
+**Copy specifications** copies those lines to the clipboard. Two rows lead to the kernel list and the sched_ext page. The sched_ext row is disabled, with the reason, when the running kernel has no sched_ext support or scx_loader does not answer.
+
+## Kernel packages
+
+The list shows every `linux-image-*-pikaos` package, newest first, with a search over the title and package name. Open a card to see the package description and the action that applies: **Install** for a kernel that is not installed, or **Uninstall** for one that is. The kernel that `kernel-pika` keeps installed offers neither.
+
+Install reviews `linux-image-<release>` and `linux-headers-<release>`. Uninstall reviews purging both. The review, progress, package questions, and **Stop safely** come from the same reviewed transaction [otter-pkg](/apps/otter-pkg), [First Setup](/apps/otter-first-setup), and [Welcome](/apps/otter-welcome) use. Nothing changes until you confirm, and the privileged helper refuses a plan that changed after you reviewed it. While it runs, sleep and shutdown are blocked and the window cannot be closed.
+
+Afterwards you can:
+
+- **Open Log File** to write the outcome and the helper's output to `$XDG_CACHE_HOME/otter-shell/kernel-manager-<install|uninstall>-<release>.log` and open it.
+- **Reboot Now (Optional)** after a success.
+- **OK** to return to the list, which reads the packages again.
+
+## sched_ext
+
+The **Sched-EXT Configuration Settings** page shows the running scheduler and lets you choose:
+
+- The scheduler to run: `scx_disabled`, or any scheduler scx_loader lists as supported, with its description and a search.
+- The profile mode: Auto, Gaming, Low Latency, Power Save, or Server. It is off while `scx_disabled` is chosen.
+
+**Apply** is enabled when your choice differs from what runs. The result appears in a dialog. scx_loader authorizes the change through polkit.
+
+## Window
+
+A banner warns when NetworkManager reports no connection. **About** shows the credits and links to the issue tracker.
+
+The window works down to 360 × 320. The page scrolls with the wheel, touchpad, scrollbar, **Page Up**/**Page Down**, arrow keys, and **Home**/**End**. **Tab** and **Shift+Tab** move the focus. **Enter** or **Space** activate. **Escape** closes a dialog, leaves a finished review, goes back to the overview, and from there quits. Colors, radii, and fonts follow your [theme](/configuration/themes).
+
+## Translations
+
+You can help translate the app on [Weblate](https://hosted.weblate.org/projects/pikaos/otter-kernel-manager/). The app uses the first language from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, or `LANG` that it has a translation for, and falls back to English.

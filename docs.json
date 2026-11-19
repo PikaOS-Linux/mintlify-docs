@@ -71,12 +71,21 @@
           {
             "group": "Productivity",
             "pages": [
+              "apps/otter-edit",
               "apps/otter-note",
               "apps/otter-cal",
               "apps/otter-timer",
               "apps/otter-assistant",
               "apps/otter-assist",
               "apps/otter-transcribe"
+            ]
+          },
+          {
+            "group": "Media",
+            "pages": [
+              "apps/otter-music",
+              "apps/otter-video",
+              "apps/otter-image-viewer"
             ]
           },
           {
@@ -95,7 +104,9 @@
             "pages": [
               "apps/otter-installer",
               "apps/otter-first-setup",
-              "apps/otter-welcome"
+              "apps/otter-welcome",
+              "apps/otter-kernel-manager",
+              "apps/otter-device-manager"
             ]
           },
           {

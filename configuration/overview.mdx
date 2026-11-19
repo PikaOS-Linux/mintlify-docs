@@ -82,6 +82,10 @@ App settings live under `$XDG_CONFIG_HOME/otter-shell/`, defaulting to `~/.confi
 | otter-clicker       | `~/.config/otter-shell/otter-clicker.conf`                                |
 | otter-vox           | `~/.config/otter-shell/otter-vox.conf`                                    |
 | otter-weather       | `~/.config/otter-shell/otter-weather.conf`                                |
+| otter-edit          | `~/.config/otter-shell/otter-edit.conf`                                   |
+| otter-music         | `~/.config/otter-shell/otter-music.conf`                                  |
+| otter-video         | `~/.config/otter-shell/otter-video.conf`                                  |
+| otter-image-viewer  | `~/.config/otter-shell/otter-image-viewer.conf`                           |
 | otter-screenshot    | _(no persistent config: CLI flags only)_                                  |
 | otter-pkg           | _(app state under `$XDG_STATE_HOME/otter-pkg/`, not otter-conf)_          |
 | otter-keybindhelp   | _(reads compositor configs; no otter-conf file)_                          |
@@ -139,6 +143,7 @@ Most daemons watch their config (and often `theme.conf`) with inotify:
 - **otter-bar**: reloads `otter-bar.conf` on save; `theme.conf` changes refresh widget colors without a full bar config reload
 - **otter-notifications**, **otter-wallpaper**, **otter-osd**, **otter-idle**: reload on save
 - **otter-term**: hot-reloads `otter-term.conf` and shared `theme.conf`
+- **otter-edit**, **otter-music**, **otter-video**, **otter-image-viewer**: reload their config and `theme.conf` on save
 - **otter-monitor**: hot-reloads `theme.conf` only; restart to pick up `otter-monitor.conf` changes
 - **otter-transcribe**: reloads settings and watches `theme.conf`; restarts automatically after a model unload when idle
 

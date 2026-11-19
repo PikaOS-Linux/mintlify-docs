@@ -1,0 +1,136 @@
+---
+title: "otter-music"
+sidebarTitle: "Music player"
+description: "Otter Shell's music player for your local library and Spotify: gapless playback, ReplayGain, synced lyrics, playlists, a mini player, and MPRIS."
+---
+
+`otter-music` is Otter Shell's music player. It plays your local library and Spotify in one window.
+
+`otter-music` is part of the `otter-shell` metapackage. To install it on its own:
+
+```bash
+pikman install otter-music
+```
+
+To use this computer as a Spotify Connect device, also install [librespot](https://github.com/librespot-org/librespot) so that `librespot` is on your `PATH`.
+
+## Launching
+
+```bash
+otter-music                    # open the window
+otter-music --mini             # open as the mini player
+otter-music song.flac list.m3u # play audio files or an M3U playlist
+otter-music --scan             # scan the library folders and print what changed
+otter-music --migrate N        # move the library database to schema version N
+```
+
+Set `OTTER_MUSIC_LOG=debug` for more logging.
+
+## Features
+
+<CardGroup cols={2}>
+  <Card title="Library" icon="compact-disc">
+    Scans `XDG_MUSIC_DIR` (or `~/Music`) and the folders in `library_folders` for MP3, FLAC, Ogg Vorbis and Opus, MP4 and M4A, and WAV. The library stays up to date by watching those folders. Covers come from embedded art or a `cover.jpg` or `folder.png` style file.
+  </Card>
+  <Card title="Views" icon="table-cells">
+    Albums, Artists, Songs (a sortable table), Playlists, and Folders, with instant search across all of them. Playlists support M3U and M3U8 import and export.
+  </Card>
+  <Card title="Playback" icon="play">
+    A queue with reordering, play next, and add to queue. Shuffle plays every track once per round. Repeat off, all, or one. Gapless playback, ReplayGain, optional crossfade, seek, and volume. The queue, position, and volume come back after a restart.
+  </Card>
+  <Card title="Now playing" icon="microphone-lines">
+    A large cover, an accent color taken from it, and lyrics. Synced lyrics highlight the sung line. A mini player opens with **Ctrl+M** or `otter-music --mini`.
+  </Card>
+  <Card title="MPRIS" icon="sliders">
+    The bar's media widget and the media keys control `otter-music` through `org.mpris.MediaPlayer2.otter_music`. **Raise** brings the window to the front.
+  </Card>
+  <Card title="Spotify" icon="spotify">
+    Sign in with your own Spotify app. Your playlists, saved albums, and liked songs join the library views, and Spotify results join search, each with a small Spotify mark.
+  </Card>
+</CardGroup>
+
+## Keys
+
+Press **?** in the app to see this list.
+
+| Key | Action |
+| --- | --- |
+| **Space** | Play or pause |
+| **n** / **p**, **Ctrl+→** / **Ctrl+←** | Next or previous track |
+| **←** / **→** | Seek 5 seconds (in the album grid they move the selection; **Shift** seeks) |
+| **+** / **-**, **m** | Volume, mute |
+| **s**, **r** | Shuffle, repeat (off, all, one) |
+| **1** to **6** | Albums, Artists, Songs, Playlists, Folders, Now Playing |
+| **f** | Show everything, the library only, or Spotify only |
+| **/**, **Ctrl+F** | Search |
+| **Enter** | Play the selected track, or open the selected album, artist, folder, or playlist |
+| **Esc**, **Backspace** | Back |
+| **q** | Queue. **Delete** removes a track; **Alt+↑**/**Alt+↓** move it |
+| **a**, **Shift+A** | Add the selection to the queue, or play it next |
+| **Menu**, **Shift+F10** | Context menu for the selection or the playing track |
+| **Ctrl+P** | Add the selection or the playing track to a playlist |
+| **F2** | Rename the open playlist |
+| **l** | Lyrics |
+| **Ctrl+M** | Mini player |
+| **Ctrl+D** | Spotify account, this computer's link, and devices |
+| **F5** | Rescan the library and reload Spotify's lists |
+| **Ctrl+Q** | Quit |
+
+Click a track to select it and double-click to play it. Right-click a track, album, queue row, or the now-playing cover for its menu. Click a playlist's title to rename it. Drag a queue or playlist row by its handle to reorder it.
+
+## Configuration
+
+`otter-music` reads `~/.config/otter-shell/otter-music.conf` and reloads it when it changes. It follows the shared [theme](/configuration/themes) and reloads it live.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `use_music_dir` | `true` | Scan `XDG_MUSIC_DIR` |
+| `library_folders` | `[]` | More folders to scan. `~/` is allowed. |
+| `watch_library` | `true` | Rescan when files change |
+| `replaygain` | `track` | `off`, `track`, or `album` |
+| `replaygain_preamp_db`, `replaygain_fallback_db` | `0` | Preamp, and the gain for untagged tracks |
+| `crossfade_ms` | `0` | Crossfade length. `0` is gapless. |
+| `start_view` | `albums` | View shown at start |
+| `cover_size` | `168` | Album grid cover size |
+| `accent_from_cover` | `true` | Take the accent color from the cover |
+| `show_lyrics` | `true` | Show lyrics |
+| `online_lyrics` | `true` | Fetch lyrics from LRCLIB for tracks with none of their own |
+| `reduce_motion` | `false` | Instant changes instead of fades, slides, and crossfades |
+| `spotify_client_id` | `""` | Your Spotify app's client ID |
+| `spotify_redirect_port` | `8898` | Port of the loopback redirect |
+| `spotify_receiver` | `true` | Run the librespot Connect receiver |
+| `spotify_receiver_name` | `""` | Device name. Empty uses the machine's name. |
+| `spotify_bitrate` | `kbps_320` | `kbps_96`, `kbps_160`, or `kbps_320` |
+
+The library database is `$XDG_DATA_HOME/otter-music/library.db`. Covers are cached in `$XDG_CACHE_HOME/otter-music/covers`.
+
+## Lyrics
+
+A track's own lyrics come first: an `.lrc` file beside it, then embedded lyrics. When a track has none, and for every Spotify track, `otter-music` asks [LRCLIB](https://lrclib.net), a free lyrics database that needs no account or key. It sends only the track's artist, title, album, and duration. Requests never hold up playback.
+
+Answers are cached in `$XDG_CACHE_HOME/otter-music/lyrics/`, so a track found once needs no network again. A "not found" answer is kept for 7 days. Set `online_lyrics = false` to make no requests at all.
+
+## Spotify
+
+`otter-music` uses a Spotify app key of your own, because Spotify gives no shared key for desktop players. Starting and controlling playback needs Spotify Premium.
+
+<Steps>
+  <Step title="Create a Spotify app">
+    Sign in at the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and choose **Create app**. Any name and description work. Tick **Web API**.
+  </Step>
+  <Step title="Add the redirect URI">
+    Under **Redirect URIs**, add exactly `http://127.0.0.1:8898/callback` and save. If you change `spotify_redirect_port`, use that port instead.
+  </Step>
+  <Step title="Add the client ID">
+    Copy the app's **Client ID** (not the secret) into `~/.config/otter-shell/otter-music.conf`:
+
+    ```conf
+    spotify_client_id = "0123456789abcdef0123456789abcdef"
+    ```
+  </Step>
+  <Step title="Log in">
+    Open the Spotify control at the foot of the sidebar (**Ctrl+D**) and choose **Log in**. Your browser opens Spotify's consent page, then returns to `otter-music`. Tokens are stored in `$XDG_STATE_HOME/otter-music/spotify-token.json`, readable only by you. **Log out** deletes them.
+  </Step>
+</Steps>
+
+To make this computer a Spotify Connect device, install librespot, restart `otter-music`, open the Spotify control, and choose **Link this computer**. librespot asks for its own one-time Spotify sign-in and keeps its credentials in `$XDG_CACHE_HOME/otter-music/librespot`. Audio then plays through `otter-music`, so its volume, transport, and MPRIS follow it. Without librespot, plays go to your active Spotify device, or the device list opens so you can pick one.

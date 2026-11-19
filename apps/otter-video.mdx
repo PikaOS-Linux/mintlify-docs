@@ -1,0 +1,95 @@
+---
+title: "otter-video"
+sidebarTitle: "Video player"
+description: "Otter Shell's video player: zero-copy VA-API decoding, subtitles, track menus, chapters, resume, MPRIS, and mpv-style keys."
+---
+
+`otter-video` is Otter Shell's local video player. The picture fills the window, letterboxed. The controls (a floating panel with the timeline and buttons, plus the title) fade in when you move the pointer or press a key, and fade out after a moment.
+
+`otter-video` is part of the `otter-shell` metapackage. To install it on its own:
+
+```bash
+pikman install otter-video
+```
+
+For hardware decoding, install your GPU's VA-API driver. The package recommends `mesa-va-drivers` and the Intel media driver.
+
+## Launching
+
+```bash
+otter-video movie.mkv              # play a file
+otter-video a.mp4 b.mp4            # play a list of files
+otter-video --start=90 movie.mkv   # start at 90 seconds
+otter-video --pause movie.mkv      # open paused
+otter-video --fullscreen movie.mkv # open fullscreen
+otter-video --hwdec=no movie.mkv   # decode in software
+```
+
+One file plays with the other videos in its folder as the playlist, in [otter-files](/apps/otter-files) order. Several files make the playlist themselves. You can also open files by drag and drop, or through the otter-files picker: **Ctrl+O**, the folder button at the top left of the controls, or the **Open** button in an empty window.
+
+A video that ends starts again by default. **L** turns that off and on for the window. With it off, the end of a video does what `at_end` says.
+
+## Playback
+
+<CardGroup cols={2}>
+  <Card title="Hardware decoding" icon="microchip">
+    VA-API frames go to the compositor as dma-bufs without a copy. If the compositor cannot take them, the file reopens in software decoding at the same position. HDR10 and HLG are passed to the compositor where it supports them, and tone-mapped to SDR where it does not.
+  </Card>
+  <Card title="Subtitles" icon="closed-captioning">
+    The file's own tracks, plus `.srt`, `.ass`, `.ssa`, `.vtt`, or `.sup` files with the same name beside it (`movie.srt`, `movie.en.srt`). You can also drop a subtitle file on the window.
+  </Card>
+  <Card title="Resume" icon="clock-rotate-left">
+    Each file continues where you left it. The player remembers the 256 most recent files in `$XDG_STATE_HOME/otter-shell/otter-video-resume`.
+  </Card>
+  <Card title="MPRIS" icon="music">
+    Registers as `org.mpris.MediaPlayer2.otter_video.instance<pid>` with metadata, seeking, rate, volume, next and previous, and fullscreen. The idle daemon is inhibited while a video plays.
+  </Card>
+</CardGroup>
+
+You can also set the speed from 0.25x to 4x with the pitch kept, raise the volume up to 150%, and adjust subtitle and audio delay. A-B loop, frame step, and aspect override are available too. Screenshots are saved as PNG in your Pictures folder.
+
+## Keys
+
+`otter-video` follows mpv's defaults. Press **?** to see them all.
+
+| Key | Action |
+| --- | --- |
+| **Space**, **p** | Play or pause |
+| **Left** / **Right** | Seek 5 seconds |
+| **Down** / **Up** | Seek 60 seconds |
+| **PgDn** / **PgUp** | Previous or next chapter |
+| **,** / **.** | Frame step |
+| `[` `]` `{` `}`, **Backspace** | Speed |
+| **9** / **0**, **m** | Volume, mute |
+| **j** / **J** | Subtitle track |
+| **#** | Audio track |
+| **z** / **Z** | Subtitle delay |
+| **Ctrl+-** / **Ctrl++** | Audio delay |
+| **l** | A-B loop |
+| **L** | Loop the file on or off |
+| **s** / **S** | Screenshot, with or without subtitles |
+| **A** | Aspect |
+| **f**, double click | Fullscreen (**Esc** leaves it) |
+| `<` / `>` | Previous or next file |
+| **o** | Show progress |
+| **Ctrl+O** | Open |
+| **q** | Quit |
+
+A click on the picture plays or pauses. The wheel sets the volume.
+
+## Configuration
+
+`otter-video` reads `~/.config/otter-shell/otter-video.conf` and reloads it when it changes. It also reloads the theme. The **Video** page in [otter-settings](/desktop/otter-settings) edits the same file.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `decoding` | `hardware` | `hardware` (VA-API with software fallback) or `software` |
+| `autoplay` | `true` | Play as soon as a file opens |
+| `resume_playback` | `true` | Continue each file where you left it |
+| `at_end` | `repeat` | When a video ends: `repeat` it, play the `next` one in the folder, or `stop` |
+| `volume_percent` | `100` | Start volume, 0 to 150. Above 100 boosts. |
+| `seek_short_ms`, `seek_long_ms` | `5000`, `60000` | **Left**/**Right** and **Down**/**Up** steps, 100 to 600000 |
+| `controls_hide_ms` | `1500` | How long the controls stay after the pointer stops, 300 to 10000 |
+| `autoload_subtitles` | `true` | Load `name.srt`, `.ass`, `.ssa`, or `.vtt` beside a file without subtitles |
+| `screenshot_subtitles` | `true` | Draw the shown subtitles into screenshots |
+| `screenshot_dir` | `""` | Where screenshots go. Empty is the Pictures folder. |

@@ -1,0 +1,100 @@
+---
+title: "otter-edit"
+sidebarTitle: "Text editor"
+description: "Otter Shell's text editor: tabs, split view, multiple carets, syntax highlighting, spell checking, and printing, for files of any size."
+---
+
+`otter-edit` is Otter Shell's text editor. It covers gedit's feature set and adds split view, multiple carets, spell checking, and printing. It opens files of any size without freezing. Its memory grows with your edits, not with the file. A multi-gigabyte file, or a 100 MB minified line, shows its first screen at once and stays responsive while you scroll, search, edit, and save.
+
+`otter-edit` is part of the `otter-shell` metapackage. To install it on its own:
+
+```bash
+pikman install otter-edit
+```
+
+## Launching
+
+```bash
+otter-edit                      # reopen the last session, or start a new document
+otter-edit --new                # start with a new document
+otter-edit notes.txt            # open a file
+otter-edit main.c:120           # open a file at line 120
+otter-edit file:///tmp/log.txt  # open a URI
+```
+
+Without files, `otter-edit` reopens the documents of your last session when `restore_session` is on, or starts a new document. You can also open files by drag and drop, from the side panel, from the recent list (**F10**), or with **Ctrl+O**, which uses the [otter-files](/apps/otter-files) picker. **Save as** uses the same picker.
+
+## Editing
+
+<CardGroup cols={2}>
+  <Card title="Multiple carets" icon="i-cursor">
+    **Ctrl+click** adds a caret. **Ctrl+Alt+Up/Down** add one on the row above or below. **Ctrl+D** selects the word under the caret, then each next occurrence. **Alt+drag** makes a column selection. Typing, deleting, pasting, and line commands act at every caret as one undo step. **Escape** keeps only the primary caret.
+  </Card>
+  <Card title="Find and replace" icon="magnifying-glass">
+    An inline bar (**Ctrl+F**, **Ctrl+H**) with regular expressions and case and whole-word toggles. Matches are found on a worker thread, then highlighted and counted. **Replace all** is one undo step. **Ctrl+I** goes to a line, as `line[:column]`.
+  </Card>
+  <Card title="Line commands" icon="list">
+    Sort, join, duplicate, move up and down, and delete lines. Change case (upper, lower, title). Comment and uncomment with the language's comment syntax. Insert the date and time.
+  </Card>
+  <Card title="Text in any script" icon="language">
+    Combining marks, emoji sequences, and flags count as one character. CJK characters take two cells. Hebrew and Arabic are reordered and shaped. Input methods work through `zwp_text_input_v3`, with the preedit shown at the caret.
+  </Card>
+</CardGroup>
+
+Auto-indent is on by default. **Tab** and **Shift+Tab** indent and unindent the lines a selection touches. **Home** and **End** stop at the indentation and at the last non-blank character first. **Insert** toggles overwrite mode, and a middle click pastes the primary selection.
+
+## View
+
+Each pane has its own tabs. Split side by side with **Ctrl+Alt+V** or stacked with **Ctrl+Alt+H**. One document can show in both panes, each with its own carets and scroll position.
+
+The view also offers line numbers, current-line highlighting, a right margin, whitespace marks, bracket matching, word wrap (**Alt+Z**), an overview map, and font zoom (**Ctrl** with **+**, **−**, **0**, or the wheel). **F9** toggles the side panel, which lists the open documents and a file browser rooted at the document's folder.
+
+The status bar shows the language, indentation, line and column (and the number of carets), encoding, line endings, and INS/OVR. Click an item to change it. Syntax highlighting covers 35 languages. The editor detects the language from the modeline, the file name, `#!`, and the first line, and you can pick another from the status bar. Colors come from your [theme](/configuration/themes).
+
+## Files
+
+- A large UTF-8 file opens right away. Its lines are counted in the background, so line numbers and the scrollbar are approximate until the count finishes.
+- A file in another encoding, such as UTF-16 or Windows-1252, shows its converted start read-only while the rest converts.
+- Saving writes a temporary file beside the target, syncs it, and renames it over the target. Mode, owner, and symlinks are kept. With `create_backup`, the previous file is kept as `name~`.
+- When another program changes an open file, a reload bar appears.
+- With `autosave` on, documents that have a file are saved after your edits rest for `autosave_interval_s` seconds.
+- **Ctrl+P** prints through the desktop portal's Print interface. **F10** also offers **Export as PDF**.
+- **F7** turns on spell checking, which underlines misspelt words in plain text and in code comments and strings. Right-click a word for suggestions. Dictionaries are the system's Hunspell dictionaries.
+
+The session and recent files live in `$XDG_STATE_HOME/otter-shell/otter-edit-session` and `otter-edit-recent`.
+
+## Keys
+
+`otter-edit` uses gedit's shortcuts where gedit has one. Press **F1** to see all of them.
+
+## Configuration
+
+`otter-edit` reads `~/.config/otter-shell/otter-edit.conf` and reloads it when it changes. It also reloads the theme.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `font_family` | `"monospace"` | Text font. Any Fontconfig family works. A monospace font keeps columns straight. |
+| `font_size` | `14` | Font size, 6 to 72 |
+| `ligatures` | `false` | Programming ligatures such as `->` and `!=`, where the font has them |
+| `tab_width` | `4` | Columns a tab advances to, 1 to 16 |
+| `insert_spaces` | `true` | **Tab** inserts spaces up to the next tab stop |
+| `auto_indent` | `true` | A new line starts with the indentation of the one before |
+| `word_wrap` | `false` | Wrap long lines |
+| `show_line_numbers` | `true` | Line numbers |
+| `highlight_current_line` | `true` | Highlight the caret's line |
+| `margin_guide` | `false` | Faint guide line at `right_margin_column` |
+| `right_margin_column` | `80` | Column of the margin guide |
+| `show_whitespace` | `none` | Whitespace marks: `none`, `trailing`, or `all` |
+| `bracket_matching` | `true` | Highlight matching brackets |
+| `show_overview_map` | `false` | Overview of the whole document beside the text |
+| `highlight_syntax` | `true` | Syntax highlighting |
+| `smooth_scrolling` | `true` | Smooth scrolling |
+| `caret_blink` | `true` | Blinking caret |
+| `smart_home_end` | `true` | **Home** and **End** stop at the first and last non-blank character first |
+| `show_side_panel` | `false` | Side panel with the folder's files and the open documents |
+| `spell_check` | `false` | Check spelling |
+| `spell_language` | `""` | Dictionary, such as `en_US`. Empty follows the locale. |
+| `autosave` | `false` | Save documents that have a file after a pause |
+| `autosave_interval_s` | `60` | Autosave pause in seconds, 5 to 3600 |
+| `create_backup` | `false` | Keep the previous version of a saved file as `name~` |
+| `restore_session` | `true` | Reopen the last session's documents when started without files |

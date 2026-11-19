@@ -84,7 +84,7 @@ Screenshot and color-picker tools (`otter-screenshot`, `otter-pick`, `otter-shot
 Zenith's `debian/control` defines these direct dependencies:
 
 - **`otter-shell-core`**: `xdg-desktop-portal-otter`, `otter-bar`, `otter-launcher`, `otter-term`, `otter-wallpaper`, `otter-osd`, `otter-notifications`, `otter-polkit`, `otter-idle`, `otter-lock`, `otter-logout`, `otter-theme-gen`, `otter-search`, `otter-clip`, `otter-weather`, `otter-screenshot`, `otter-rec`, `otter-overview`, `otter-shell-fonts`.
-- **`otter-shell`**: `otter-shell-core`, `otter-files`, `otter-dock`, `otter-taskbar`, `otter-keybindhelp`, `otter-settings`, `otter-pkg`, `otter-monitor`, `otter-jade`, `otter-clicker`, `otter-shot`, `otter-cal`, `otter-calc`, `otter-emoji`, `otter-note`, `otter-pick`, `otter-timer`, `otter-greeter`, `otter-shell-plugins`, `otter-plugin-factory`, `otter-nightlight`.
+- **`otter-shell`**: `otter-shell-core`, `otter-files`, `otter-dock`, `otter-taskbar`, `otter-keybindhelp`, `otter-settings`, `otter-pkg`, `otter-monitor`, `otter-jade`, `otter-clicker`, `otter-shot`, `otter-cal`, `otter-calc`, `otter-emoji`, `otter-note`, `otter-pick`, `otter-timer`, `otter-greeter`, `otter-shell-plugins`, `otter-plugin-factory`, `otter-nightlight`, `otter-music`, `otter-video`, `otter-image-viewer`, `otter-edit`.
 - **`otter-shell-extras`**: `otter-transcribe`, `otter-vox`, `otter-assist`, `otter-assistant`, `otter-assist-data`, `otter-assist-model`, `otter-transcribe-model`, `otter-vox-model`.
 
 Dependencies of those packages can pull in more packages. For example, `otter-shell-plugins` depends on `otter-bluetooth-plugin`, and the portal backend depends on `otter-files` and `otter-pick`. The core metapackage is not a strict exclusion list for desktop apps.
@@ -136,10 +136,14 @@ Installed directly or transitively by `pikman install otter-shell`:
 | `otter-shell-plugins`                                        | Example Lua bar widgets and launcher providers                                   |
 | `otter-bluetooth-plugin`                                     | Bluetooth applet for the bar (pulled by `otter-shell-plugins`)                   |
 | `otter-plugin-factory`                                       | `opf` CLI to scaffold and pack plugins                                           |
+| [`otter-music`](/apps/otter-music)                           | Music player for the local library and Spotify                                   |
+| [`otter-video`](/apps/otter-video)                           | Video player                                                                     |
+| [`otter-image-viewer`](/apps/otter-image-viewer)             | Picture, animation, and video viewer                                             |
+| [`otter-edit`](/apps/otter-edit)                             | Text editor                                                                      |
 
 **Not in the base metapackage** (install via `otter-shell-extras`): `otter-transcribe`, `otter-vox`, `otter-assist`, `otter-assistant`, `otter-assist-data`, `otter-assist-model`, `otter-transcribe-model`, and `otter-vox-model`.
 
-`otter-browser`, its engine packages, `otter-installer`, `otter-first-setup`, and `otter-welcome` exist in zenith but are not dependencies of these shell metapackages. `otter-cue` and `otter-hypr` are not standalone end-user packages in `debian/control`.
+`otter-browser`, its engine packages, `otter-installer`, `otter-first-setup`, `otter-welcome`, [`otter-kernel-manager`](/apps/otter-kernel-manager), and [`otter-device-manager`](/apps/otter-device-manager) exist in zenith but are not dependencies of these shell metapackages. `otter-cue` and `otter-hypr` are not standalone end-user packages in `debian/control`.
 
 ## Packages in `otter-gaming-utils`
 
