@@ -18,8 +18,10 @@ Zoolander is a Wayland compositor that you configure in Lua. It is built on [Zoo
 | Overview | A native, workspace-aware overview, toggled with `zl.toggle_overview()`. |
 | Decorations | Optional server-side decorations with title bars and buttons. They can follow the Otter Shell theme. |
 | Effects | Blur behind translucent windows and layers, rounded corners, shadows, inactive dimming and animations. |
+| Shaders | GLSL shaders, built in or your own, on the whole screen, on one application's windows, or as an open and close transition. Wobbly windows, a burn close effect, the Kamehameha and a drift race between workspaces build on them. See [Effects](/zoolander/configuring/effects). |
+| Switchers | An Alt-Tab window switcher with live thumbnails, a desktop cube of workspaces and a sphere of windows or workspaces. See [Window switchers](/zoolander/configuring/switchers). |
 | Input | libinput devices, tablets, touch, gestures, and input methods over input-method v1 and v2. |
-| Control | A local control socket and the `zoolanderctl` command for status, reload, workspace queries, reports on monitors, windows and layer surfaces, and Lua `eval`. |
+| Control | A local control socket and the `zoolanderctl` command for status, reload, workspace queries, reports on monitors, windows and layer surfaces, Lua `eval`, and `action` to run any bindable action. |
 | Configuration | One Lua file, `init.lua`, with optional modules beside it. Saving a file reloads the config. A failed reload keeps the previous one. |
 
 ## How Zoolander relates to Zooland

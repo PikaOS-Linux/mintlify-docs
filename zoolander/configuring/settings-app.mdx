@@ -1,7 +1,7 @@
 ---
 title: "Zoolander Settings"
 sidebarTitle: "Settings app"
-description: "zoolander-settings edits your Zoolander Lua config from a graphical app: displays, keyboard and shortcuts, pointer, look, animations, workspaces and layouts, rules and startup."
+description: "zoolander-settings edits your Zoolander Lua config from a graphical app: displays, keyboard and shortcuts, pointer, look, effects, shaders, animations, workspaces and layouts, switchers, rules and startup."
 ---
 
 `zoolander-settings` is a graphical settings app for Zoolander. It edits the Lua files in `~/.config/zoolander/` in place and asks the compositor to check and reload them. Only the values you change are rewritten. Comments, formatting and the rest of your code stay as you wrote them.
@@ -81,16 +81,19 @@ The window works down to 360 × 320. Below 980 px wide the sidebar gets narrower
 | System | Mouse & Touchpad | `zl.set_pointer` and `zl.set_floating` |
 | Look | Windows & Borders | `zl.set_window_style` |
 | Look | Effects | `zl.set_blur` and `zl.set_dim` |
-| Look | Animations | `zl.set_animations_enabled`, `zl.set_animations` and every `zl.set_animation_leaf` |
+| Look | Desktop effects | `zl.set_wobbly`, `zl.set_burn` and `zl.set_kamehameha` |
+| Look | Shaders | `zl.set_screen_shader` and your own `zl.add_shader` shaders |
+| Look | Animations | `zl.set_animations_enabled`, `zl.set_animations`, every `zl.set_animation_leaf` and `zl.set_drift` |
 | Look | Decorations | `zl.set_ssd` |
 | Behaviour | Workspaces & Layouts | Layouts, layout options, workspace rules, the workspace swipe and the overview |
+| Behaviour | Window switchers | `zl.set_window_switcher`, `zl.set_cube` and `zl.set_sphere` |
 | Behaviour | Window Rules | `zl.add_window_rule` and the layer rules |
 | Behaviour | Startup & Environment | Programs started with the session and `zl.set_env` |
 | Behaviour | Sound | `zl.set_bell_sound` |
 | Behaviour | XWayland | `zl.set_xwayland` |
 | Behaviour | Graphics | `zl.set_render_gpu` |
 
-The option names, ranges and defaults behind each control are on [Variables](/zoolander/configuring/variables), [Animations](/zoolander/configuring/animations), [Layouts](/zoolander/configuring/layouts) and the other configuring pages.
+The option names, ranges and defaults behind each control are on [Variables](/zoolander/configuring/variables), [Animations](/zoolander/configuring/animations), [Effects](/zoolander/configuring/effects), [Window switchers](/zoolander/configuring/switchers), [Layouts](/zoolander/configuring/layouts) and the other configuring pages.
 
 ### Displays
 
@@ -113,6 +116,7 @@ The shortcut list shows every key bind by category with its keys, a search field
 
 - The shortcut field captures the next combination you press. <kbd>Esc</kbd> cancels and <kbd>Backspace</kbd> clears it. A combination already in use offers to replace that bind.
 - **Action** runs a command through `/bin/sh`, or one of the compositor's actions picked from a grouped list, with a control for each of its arguments. The **Display** group has **Toggle HDR** (`zl.toggle_hdr`) and **Set HDR mode** (`zl.set_hdr`), each with an output that defaults to `focused`, and the **Media & Hardware** chip lists them. See [Toggle HDR](/zoolander/configuring/monitors#toggle-hdr).
+- The effect and switcher actions are in the same list. **Windows** has **Kamehameha**, **Toggle wobbly windows** and **Wobble focused window**. **Workspaces** has **Turn desktop cube** and **Drift to workspace**. **Focus** has **Switch windows** and **Sphere switcher**, and **Display** has **Toggle screen shader**. Turn on **Repeat while held** for the three switchers. See [Window switchers](/zoolander/configuring/switchers).
 - **Works on the lock screen** and **Repeat while held** set the `locked` and `repeating` options. **Description** sets the text that cheat sheets show.
 - **Delete** removes the bind.
 
@@ -125,6 +129,23 @@ Three cards edit `zl.set_pointer`. **Pointer** has left-handed buttons, the acce
 ### Windows & Borders, Effects and Decorations
 
 **Windows & Borders** groups `zl.set_window_style` into gaps, borders (each gradient as one row of two colours and an angle), corners, opacity and shadow. **Effects** holds blur and dimming. **Decorations** groups `zl.set_ssd` into title bars, title text, bar and border colours, and buttons.
+
+### Desktop effects
+
+The page edits `zl.set_wobbly`, `zl.set_burn` and `zl.set_kamehameha`, with a control for each option. Colours are swatches that open a picker. The Kamehameha's **sound** is a choice of **Built-in**, **None** or **File…**, and the file field has a **Browse** button that tells you when the file is missing. See [Effects](/zoolander/configuring/effects).
+
+### Shaders
+
+The page starts with the screen shader (`zl.set_screen_shader`): the shader, its four parameters and whether it is on.
+
+Below it is the list of your own shaders. Add one by name, then give it a file or type its GLSL into the editor. You can rename or remove a shader later.
+
+- The GLSL editor is a multi-line box in a monospace font. <kbd>Enter</kbd> and <kbd>Tab</kbd> type into it, and <kbd>Esc</kbd> or a click elsewhere leaves it. It takes a source up to 256 KiB and writes it to your config in Lua long brackets.
+- A shader with neither a file nor a source cannot be applied.
+- A rename reaches every setting that names the shader.
+- A new shader is written above the first call that names it, in whichever file that call is.
+
+Wherever an option names a shader, the control is a dropdown of the built-in shaders and your own. Where a transition is meant, as for a close effect, it lists the transitions. The shaders that the cube, the sphere, the Kamehameha and the drift race draw with never appear. See [Shaders](/zoolander/configuring/effects#shaders).
 
 ### Animations
 
@@ -146,6 +167,8 @@ Every leaf starts with the `ease_out_cubic` curve and a `percent` of 20.
 
 To switch workspaces vertically, open **Animations** > **Workspaces** and set **Style** to **Slide top** or **Slide bottom**.
 
+The **Drift** card edits `zl.set_drift`, the drift race between workspaces. To use it for every switch, open **Workspaces** and set **Style** to **Drift**. See [Drift](/zoolander/configuring/effects#drift).
+
 The curve editor draws the Bézier curve on a grid. Drag its two handles or move them with the arrow keys, type a value as `cubic-bezier(x1, y1, x2, y2)`, or pick a preset: Linear, Ease, Ease in, Ease out, Ease in-out, Fluent decelerate or Overshoot. A box moving along a track previews the timing.
 
 ### Workspaces & Layouts
@@ -162,9 +185,13 @@ The curve editor draws the Bézier curve on a grid. Drag its two handles or move
 
 Scrolling's **Column widths** (`width_presets`) is one text field. The app shows the list as percentages, such as `33.3%, 66.7%, 100%`. You can type percentages (`50%`), fractions (`1/3`) or plain numbers (`0.25`), separated by commas, semicolons or spaces, in any order. The app sorts them into rising order. A list it cannot write is refused with the message `Not saved: 1 to 8 rising values, each 0.1% to 100%`. That happens when an entry is not a number or is out of range, when two entries are equal, or when there are none or more than eight.
 
+### Window switchers
+
+The page edits the Alt-Tab panel (`zl.set_window_switcher`), the desktop cube (`zl.set_cube`) and the sphere (`zl.set_sphere`). The binds that open them are on **Keyboard & Shortcuts**. See [Window switchers](/zoolander/configuring/switchers).
+
 ### Window Rules
 
-Each window rule shows what it matches and its actions as chips. Rules written as literal `zl.add_window_rule` calls, or through a helper that takes the same arguments, open an edit sheet with the match, the pattern, a switch per action and the content type.
+Each window rule shows what it matches and its actions as chips. Rules written as literal `zl.add_window_rule` calls, or through a helper that takes the same arguments, open an edit sheet with the match, the pattern and a control for every action the schema lists. That includes the **Shader** dropdown with its four parameters, and **Close effect**.
 
 **Add rule** opens the same sheet with every action the schema offers. **Add** stays disabled, with the hint **A rule needs a pattern and at least one action**, until the rule has both. The app then writes the rule:
 

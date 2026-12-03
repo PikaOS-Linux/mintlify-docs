@@ -404,6 +404,44 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "h", function() zl.toggle_hdr() end, { descr
 
 The change lasts until the config reloads. To keep it, set `hdr` in the monitor's `zl.output_rule`. See [Toggle HDR](/zoolander/configuring/monitors#toggle-hdr).
 
+### Window switchers
+
+The switchers stay open while you hold the modifiers, so bind them with `repeating = true`. Letting go confirms the selection.
+
+```lua
+local hold = { repeating = true }
+
+-- Alt+Tab window switcher
+zl.bind(zl.MOD_ALT, zl.KEY_TAB, function() zl.switch_windows("next") end, hold)
+zl.bind(zl.MOD_ALT + zl.MOD_SHIFT, zl.KEY_TAB, function() zl.switch_windows("prev") end, hold)
+
+-- Desktop cube
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_LEFT, function() zl.cube("prev") end, hold)
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_RIGHT, function() zl.cube("next") end, hold)
+
+-- Sphere of windows
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_TAB, function() zl.sphere("next") end, hold)
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT + zl.MOD_SHIFT, zl.KEY_TAB, function() zl.sphere("prev") end, hold)
+```
+
+While a switcher is open, binds on other keys do nothing until it closes. See [Window switchers](/zoolander/configuring/switchers#hold-and-release).
+
+### Effects
+
+```lua
+local mod = zl.MOD_LOGO
+
+zl.bind(mod + zl.MOD_SHIFT, "k", function() zl.kamehameha() end, { description = "Kamehameha" })
+zl.bind(mod + zl.MOD_SHIFT, "w", function() zl.toggle_wobbly() end, { description = "Toggle wobbly windows" })
+zl.bind(mod + zl.MOD_SHIFT, "g", function() zl.toggle_screen_shader() end, { description = "Toggle screen shader" })
+
+-- Drift to the next or previous workspace
+zl.bind(mod + zl.MOD_CTRL + zl.MOD_ALT, zl.KEY_RIGHT, function() zl.drift("next") end)
+zl.bind(mod + zl.MOD_CTRL + zl.MOD_ALT, zl.KEY_LEFT, function() zl.drift("prev") end)
+```
+
+`zl.toggle_screen_shader` needs a shader set with `zl.set_screen_shader` first. No key bind acts while a Kamehameha runs. See [Effects](/zoolander/configuring/effects).
+
 ### Zoom a Canvas with the wheel
 
 ```lua
@@ -416,5 +454,6 @@ zl.bind_axis(zl.MOD_LOGO, zl.AXIS_DOWN, function() zl.layout("zoom", -1) end)
 ## Related
 
 - [Dispatchers](/zoolander/configuring/dispatchers): the actions you call from binds.
+- [Window switchers](/zoolander/configuring/switchers) and [Effects](/zoolander/configuring/effects): the switcher and effect actions and their options.
 - [Variables](/zoolander/configuring/variables): `zl.set_keyboard` for repeat rate and keymap, and `zl.set_pointer` for `follow_mouse`.
 - [Lua API](/zoolander/configuring/lua-api): every `zl` function.

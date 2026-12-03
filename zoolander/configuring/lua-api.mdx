@@ -41,8 +41,40 @@ See [Animations](/zoolander/configuring/animations).
 | --- | --- |
 | `zl.set_animations(options)` | Common animation baseline: enabled, duration and easing for the classic leaves. |
 | `zl.set_animations_enabled(enabled)` | Turn all animations on or off. |
-| `zl.set_animation_leaf(leaf, options)` | Configure one animation leaf, such as `windows_in`, `workspaces`, `layers`, `camera`, `layout` or `windows_minimize`. |
+| `zl.set_animation_leaf(leaf, options)` | Configure one animation leaf, such as `windows_in`, `workspaces`, `layers`, `camera`, `layout` or `windows_minimize`. `windows_in` and `windows_out` take a `shader`, and `workspaces` takes the `cube` and `drift` styles. |
 | `zl.set_reduced_motion(enabled)` | Make spatial camera and layout motion instant. Also covered in [Layouts](/zoolander/configuring/layouts#reduced-motion). |
+
+## Effects
+
+Shaders and the effects built on them. See [Effects](/zoolander/configuring/effects).
+
+| Function | Description |
+| --- | --- |
+| `zl.add_shader(name, options)` | Register a GLSL shader of your own from a `path` or inline `source`. Set `animated` when it reads the time. |
+| `zl.shaders() -> list` | Every shader name the config can use: the built-in ones, then yours. |
+| `zl.set_screen_shader(name_or_options)` | Draw every output through a shader. Options: `shader`, `params`, `enabled`. `nil` or `false` clears it. |
+| `zl.toggle_screen_shader() -> boolean` | Turn the screen shader off, or back on. Returns whether one is drawn now. |
+| `zl.set_burn(options)` | Windows burn away as they close, and burn in with `on_open`. |
+| `zl.set_wobbly(options)` | Wobbly windows: spring, friction, mesh grid and when windows wobble. |
+| `zl.toggle_wobbly() -> boolean` | Turn wobbly windows on or off. Returns whether they are on now. |
+| `zl.wobble() -> boolean` | Give the focused window a wobble. |
+| `zl.set_kamehameha(options)` | Timing, sound, colours and `force` for the Kamehameha. |
+| `zl.kamehameha() -> boolean` | Destroy the focused window with an energy wave, then ask it to close. |
+| `zl.set_drift(options)` | Length, sound, beat and look of the drift workspace race. |
+| `zl.drift(direction) -> boolean` | Switch to the `next` or `prev` workspace as a drift race. |
+
+## Window switchers
+
+See [Window switchers](/zoolander/configuring/switchers).
+
+| Function | Description |
+| --- | --- |
+| `zl.set_window_switcher(options)` | The Alt-Tab panel: scope, order, thumbnails, titles, icons and dimming. |
+| `zl.switch_windows(direction) -> boolean` | Open the window switcher one step `next` or `prev`, or step it while it is open. |
+| `zl.set_cube(options)` | The desktop cube: zoom, tilt, timing, colours and transparency. |
+| `zl.cube(direction) -> boolean` | Open the desktop cube one side `next` or `prev`, or turn it while it is open. |
+| `zl.set_sphere(options)` | The sphere switcher: content, scope, size, backdrop and glow. |
+| `zl.sphere(direction [, content]) -> boolean` | Open the sphere one tile `next` or `prev`, or step it. `content` is `windows` or `workspaces`. |
 
 ## Binds
 
@@ -109,7 +141,7 @@ See [Window rules](/zoolander/configuring/window-rules).
 
 | Function | Description |
 | --- | --- |
-| `zl.add_window_rule(match, pattern, actions) -> true` | Match windows by `app_id`, `title` or `tag` and apply actions. |
+| `zl.add_window_rule(match, pattern, actions) -> true` | Match windows by `app_id`, `title` or `tag` and apply actions, including `shader`, `shader_params` and `close_effect`. |
 | `zl.add_layer_blur_rule(namespace, ignore_alpha)` | Blur behind matching layer surfaces. |
 | `zl.add_layer_no_animation_rule(namespace)` | Turn off animations for matching layer surfaces. |
 | `zl.add_layer_animation_rule(namespace, style)` | Set the animation style for matching layer surfaces. |
@@ -178,4 +210,11 @@ For other keys, pass a numeric XKB keysym, or a one-character printable string t
 ```sh
 zoolanderctl eval 'return zl.window_count()'
 zoolanderctl eval 'return zl.layout("preset", 1)'
+```
+
+[`zoolanderctl action`](/zoolander/ipc/zoolanderctl#action) runs one bindable action by name, with no Lua to write:
+
+```sh
+zoolanderctl action switch_windows next
+zoolanderctl action workspace 3
 ```

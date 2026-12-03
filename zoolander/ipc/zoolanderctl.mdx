@@ -18,6 +18,7 @@ zoolanderctl reload
 zoolanderctl workspace 3
 zoolanderctl clients-json
 zoolanderctl eval 'return zl.window_count()'
+zoolanderctl action switch_windows next
 ```
 
 `zoolanderctl help`, `-h` or `--help` prints the command list.
@@ -32,6 +33,7 @@ zoolanderctl eval 'return zl.window_count()'
 | `reload` | Reload the config now. | `OK reload ok`, or `ERR` and the error message |
 | `workspace NAME` | Whether a workspace has windows. | `OK occupied`, `OK empty` or `ERR unknown workspace` |
 | `eval LUA` | Run Lua in the live config runtime and return its first result. | `OK <result>` or `ERR <error>` |
+| `action NAME [ARGS...]` | Run one action that a bind can call, by name. | `OK true` or `OK false` for most, or `ERR <reason>` |
 | `monitors` | Every output: monitor identity, layout, current mode and mode list, scanout, direct scanout, HDR and colour state. | `OK N outputs`, then a report |
 | `monitors-json` | The same as one line of JSON, including outputs that are turned off. | `OK json`, then one JSON line |
 | `clients` | Every window: identifier, app_id, title, pid, workspace, output, geometry and state. | `OK N clients`, then a report |
@@ -110,6 +112,57 @@ zoolanderctl eval "local o={} for _,b in ipairs(zl.bindings()) do o[#o+1]=b.mods
 Errors come back as `ERR` with the Lua message. The chunk is named `eval`, so a syntax error reads `ERR eval:1: ...`. Replies are limited to 96 KiB.
 
 Changes made with `eval` last until the next reload replaces the runtime.
+
+### action
+
+`action NAME [ARGS...]` runs the action `zl.NAME`, with the words after the name as its arguments. It covers every action a bind can call, so a script, a panel button or another program can do what a key does. You write no Lua for it.
+
+```bash
+$ zoolanderctl action switch_windows next
+OK true
+$ zoolanderctl action workspace 3
+OK true
+$ zoolanderctl action move_floating 20 0
+OK false
+```
+
+The reply is what the function returned. Most actions return `true` when they did something and `false` when there was nothing to act on, such as `move_floating` with a tiled window focused.
+
+Each word is passed as the kind of argument the action takes:
+
+| Argument kind | How you write it | Example |
+| --- | --- | --- |
+| Text or a choice | A bare word. `workspace 3` names the workspace `"3"`. | `action focus_direction left` |
+| Number | Digits, with an optional sign and decimal point. | `action move_floating 20 -4` |
+| Boolean | `true` or `false`. | `action move_window_workspace 2 true` |
+| Text in last place | The rest of the line, spaces included. | `action exec_command otter-term -e htop` |
+
+`zl.layout` actions put their action name first: `action layout focus left`.
+
+The switcher and effect actions:
+
+```bash
+zoolanderctl action switch_windows next        # Alt-Tab panel, stays open until a key or click
+zoolanderctl action cube next                  # desktop cube
+zoolanderctl action sphere next workspaces     # sphere of workspaces
+zoolanderctl action drift next                 # drift race to the next workspace
+zoolanderctl action kamehameha
+zoolanderctl action toggle_wobbly
+zoolanderctl action wobble
+zoolanderctl action toggle_screen_shader
+```
+
+A switcher opened this way has no modifier held, so it stays open until you press <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Esc</kbd>, or click. See [Window switchers](/zoolander/configuring/switchers#hold-and-release).
+
+`NAME` is any function in the [dispatcher reference](/zoolander/configuring/dispatchers#dispatcher-reference), plus `layout`, `toggle_hdr` and `set_hdr`. `zoolander --config-schema` lists them all under `actions`. Setters such as `zl.set_wobbly` and queries are not actions. Use `eval` for those.
+
+| Error reply | Cause |
+| --- | --- |
+| `ERR usage: action NAME [ARGS...]` | No name given. |
+| `ERR unknown action` | `NAME` is not a bindable action. |
+| `ERR argument must be a number` | A number argument got something else. |
+| `ERR argument must be true or false` | A boolean argument got something else. |
+| `ERR too many arguments` | More words than the action takes. |
 
 ### monitors
 
@@ -256,7 +309,7 @@ The socket speaks newline-delimited text:
 2. You send one command per line. A trailing `\r` is ignored.
 3. The server sends one line per command, starting with `OK ` or `ERR `. `monitors`, `clients` and `layers` follow that line with a multi-line report, and their `-json` forms with one line of JSON.
 
-You can send several commands on one connection. The command word and its argument are separated by spaces or tabs. Everything after the command word is the argument, so `eval` receives the rest of the line unchanged.
+You can send several commands on one connection. The command word and its argument are separated by spaces or tabs. Everything after the command word is the argument, so `eval` and `action` receive the rest of the line unchanged.
 
 | Limit | Value |
 | --- | --- |
@@ -298,5 +351,11 @@ until zoolanderctl ping >/dev/null 2>&1; do sleep 0.2; done
 Move to workspace 2 only if it already has windows:
 
 ```bash
-zoolanderctl workspace 2 | grep -q occupied && zoolanderctl eval 'zl.workspace("2")'
+zoolanderctl workspace 2 | grep -q occupied && zoolanderctl action workspace 2
+```
+
+Open the sphere of workspaces from a panel button or a launcher entry:
+
+```bash
+zoolanderctl action sphere next workspaces
 ```

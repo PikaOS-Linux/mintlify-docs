@@ -4,9 +4,9 @@ sidebarTitle: "Example config"
 description: "The starter config Zoolander ships and copies into place on first start, file by file, and the built-in emergency config."
 ---
 
-Zoolander ships a commented starter config in `/usr/share/zoolander/config`. On first start it copies the starter into `~/.config/zoolander/`, so this is the config you begin with. See [Starter config](/zoolander/installation#starter-config) for when the copy happens. The files below are the starter as Zoolander 0.1.30 installs it.
+Zoolander ships a commented starter config in `/usr/share/zoolander/config`. On first start it copies the starter into `~/.config/zoolander/`, so this is the config you begin with. See [Starter config](/zoolander/installation#starter-config) for when the copy happens. The files below are the starter as the current Zoolander installs it.
 
-The starter keeps the emergency config's bindings and startup programs, and shows every window rule action, per-output HDR and an HDR toggle bind by example. Uncomment a line to use it.
+The starter keeps the emergency config's bindings and startup programs. It binds the [window switchers](/zoolander/configuring/switchers), and shows every window rule action, per-output HDR, an HDR toggle bind and the [effects](/zoolander/configuring/effects) by example. Uncomment a line to use it.
 
 The [Zoolander repository](https://git.pika-os.com/otter-shell/zoolander) keeps the starter in `config/starter`. It also has the author's own desktop config in `config/ferreo`, with a `split_workspaces.lua` module that gives each monitor its own numbered set of workspaces. That one is one person's setup, not a built-in profile.
 
@@ -34,8 +34,8 @@ Saving a file under `shell/` does not reload the config. Run `zoolanderctl reloa
 `windows.lua` writes its floating rules through a local `rule` function. It takes the actions in the order of the [positional form](/zoolander/configuring/window-rules#positional-form) of `zl.add_window_rule`, and its parameters are named after the actions:
 
 ```lua
-local function rule(match, pattern, float, dim_around, no_animation, idle_inhibit, fullscreen, content, border_size, rounding, shadow, decorate, workspace, follow, confine_cursor, force_game_hdr)
-    zl.add_window_rule(match, pattern, float or false, dim_around or false, no_animation or false, idle_inhibit or false, fullscreen or false, content, border_size, rounding, shadow, decorate, workspace, follow or false, confine_cursor or false, force_game_hdr or false)
+local function rule(match, pattern, float, dim_around, no_animation, idle_inhibit, fullscreen, content, border_size, rounding, shadow, decorate, workspace, follow, confine_cursor, force_game_hdr, no_minimize)
+    zl.add_window_rule(match, pattern, float or false, dim_around or false, no_animation or false, idle_inhibit or false, fullscreen or false, content, border_size, rounding, shadow, decorate, workspace, follow or false, confine_cursor or false, force_game_hdr or false, no_minimize or false)
 end
 
 rule("app_id", "^(zoolander-settings)$", true)
@@ -83,6 +83,25 @@ zl.set_layout("dwindle", 0.6, 1)
 -- Column widths that zl.cycle_column_width steps through in Scrolling:
 -- zl.set_scrolling({ width_presets = { 1/3, 1/2, 2/3, 1 } })
 
+-- The overview: smaller workspaces closer together show several at once, and
+-- a workspace whose windows reach past the screen shows two of them at full
+-- size, Super+scroll over it for the rest (0 fits them all):
+-- zl.set_overview({ scale = 0.35, gap = 8, visible_windows = 2 })
+
+-- The Alt+Tab window switcher: list only the current workspace's windows, in
+-- larger tiles:
+-- zl.set_window_switcher({ scope = "workspace", thumbnail_height = 200 })
+
+-- The desktop cube (Super+Alt+Left/Right): pull it further back, tip it more
+-- and let the far sides show through:
+-- zl.set_cube({ zoom = 0.7, tilt = 16, transparent = true, opacity = 0.6 })
+-- Turn the cube on every workspace switch, too:
+-- zl.set_animation_leaf("workspaces", { style = "cube", duration = 320 })
+
+-- The sphere switcher (Super+Alt+Tab; arrows move over it, a drag turns it):
+-- only the current workspace's windows, no stars behind it, drifting round:
+-- zl.set_sphere({ scope = "workspace", backdrop = "blur", auto_spin = 4 })
+
 -- Input ----------------------------------------------------------------------
 
 -- Keyboard layout names left out come from /etc/default/keyboard.
@@ -100,6 +119,9 @@ zl.set_pointer({
     accel_profile = "flat",
     sensitivity = 0,
     follow_mouse = "click",
+    -- Touchpads only: tap to click and content that follows the fingers.
+    -- tap_to_click = true,
+    -- natural_scroll = true,
 })
 
 -- Looks ----------------------------------------------------------------------
@@ -136,6 +158,22 @@ zl.set_animation_leaf("workspaces", { duration = 250, easing = "ease_in_out_cubi
 -- Turn every animation off:
 -- zl.set_animations_enabled(false)
 
+-- Shaders --------------------------------------------------------------------
+
+-- Windows burn away as they close. on_open burns them in as well.
+-- zl.set_burn({ enabled = true, duration_ms = 900, color = "#ff6b0d", color_end = "#d91a05", scale = 1, direction = "up", sparks = true, on_open = false })
+
+-- Or let a shader draw a window's opening and closing. Built in: dissolve, burn.
+-- zl.set_animation_leaf("windows_out", { duration = 350, shader = "dissolve" })
+
+-- The whole screen through a shader. Built in: grayscale, invert, crt, crt_flicker.
+-- zl.set_screen_shader({ shader = "crt", params = { 0.25, 0.35 } })
+-- zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, string.byte("g"), function() zl.toggle_screen_shader() end)
+
+-- A shader of your own, from a file beside this one; docs/LUA-API.md has the
+-- contract. Use it by name anywhere a built-in one goes.
+-- zl.add_shader("glow", { path = "glow.frag", animated = true })
+
 -- Shell profile --------------------------------------------------------------
 
 -- A shell profile (pika-shell-profiles) installs its bindings, rules and
@@ -167,6 +205,22 @@ if not shell_starts_programs then
         zl.exec_command("otter-bar")
     end)
 end
+
+-- Wobbly windows -------------------------------------------------------------
+
+-- Windows deform like jelly while you drag them and spring back when you let
+-- go, at rest again within two seconds. on_snap wobbles a window that is
+-- maximized, restored, snapped to an edge or re-tiled; on_open and on_focus as
+-- it opens and as it takes focus.
+-- zl.set_wobbly({ enabled = true, spring = 8, friction = 3, grid = 12, max_stretch = 0.5, on_move = true, on_resize = true, on_snap = false, on_open = false, on_focus = false })
+-- zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, string.byte("w"), function() zl.toggle_wobbly() end)
+
+-- Or run every workspace switch as a drift race: the windows leave as cars and
+-- the new workspace's drift in. sound is "builtin", whose drums the picture
+-- pulses on, "none", or a WAV file of your own, with beat_ms and beats to pulse
+-- the picture in time with it. A touchpad swipe slides instead.
+-- zl.set_animation_leaf("workspaces", { style = "drift" })
+-- zl.set_drift({ duration_ms = 5000, sound = "builtin", volume = 0.8, sound_start_ms = 260, beat_ms = 470, beats = 9, max_cars = 12, drift_angle = 35, smoke = 0.7, skid_marks = true, underglow = "rainbow", night = 0.6, shake = 6, arrive = true })
 ```
 
 ## monitors.lua
@@ -200,6 +254,11 @@ zl.set_presentation({
 --     vrr = "fullscreen_game",
 -- })
 -- zl.output_rule({ output = "HDMI-A-1", enabled = false })
+
+-- A wide-gamut monitor in its native colour mode that looks oversaturated
+-- in SDR: map colour into the primaries its EDID reports. Not for a monitor
+-- in its own sRGB mode.
+-- zl.output_rule({ output = "DP-1", color_profile = "edid" })
 
 -- HDR per output. bitdepth 10 also scans SDR out at 10 bits; the sdr_*
 -- fields set how SDR content looks while the output is in HDR; the
@@ -235,7 +294,7 @@ See [Monitors](/zoolander/configuring/monitors) for every `zl.output_rule` field
 -- working on the lock screen; options.repeating repeats it while held.
 -- Binding a key again replaces the earlier binding.
 
-local SUPER, SHIFT = zl.MOD_LOGO, zl.MOD_SHIFT
+local SUPER, SHIFT, ALT = zl.MOD_LOGO, zl.MOD_SHIFT, zl.MOD_ALT
 
 zl.bind(SUPER, zl.KEY_RETURN, function() zl.exec_command("otter-term") end, { description = "Terminal" })
 zl.bind(SUPER, "d", function() zl.exec_command("otter-launcher") end, { description = "Application launcher" })
@@ -244,6 +303,28 @@ zl.bind(SUPER, "f", function() zl.toggle_fullscreen() end, { description = "Full
 zl.bind(SUPER, "v", function() zl.toggle_floating() end, { description = "Float window" })
 zl.bind(SUPER, zl.KEY_TAB, function() zl.toggle_overview() end, { description = "Overview" })
 zl.bind(SUPER + SHIFT, "q", function() zl.exec_command("otter-logout") end, { description = "Log out" })
+
+-- Alt+Tab opens the window switcher on the previous window and steps on while
+-- Alt is held; letting go of Alt goes to the selected window.
+zl.bind(ALT, zl.KEY_TAB, function() zl.switch_windows("next") end, { description = "Next window", repeating = true })
+zl.bind(ALT + SHIFT, zl.KEY_TAB, function() zl.switch_windows("prev") end, { description = "Previous window", repeating = true })
+
+-- Super+Alt+Left/Right opens the desktop cube and turns it while Super and
+-- Alt are held; letting go shows the workspace facing you. Super+Alt+Tab does
+-- the same with the sphere of windows (Super+Tab is the overview).
+zl.bind(SUPER + ALT, zl.KEY_LEFT, function() zl.cube("prev") end, { description = "Cube: previous workspace", repeating = true })
+zl.bind(SUPER + ALT, zl.KEY_RIGHT, function() zl.cube("next") end, { description = "Cube: next workspace", repeating = true })
+zl.bind(SUPER + ALT, zl.KEY_TAB, function() zl.sphere("next") end, { description = "Sphere: next window", repeating = true })
+zl.bind(SUPER + ALT + SHIFT, zl.KEY_TAB, function() zl.sphere("prev") end, { description = "Sphere: previous window", repeating = true })
+-- Destroy the focused window with an energy wave, then close it. sound is
+-- "builtin", "none" or a WAV file of your own. Escape calls it off while it
+-- charges. force disconnects a client that will not close, unless it has other
+-- windows or a panel on screen.
+-- zl.set_kamehameha({ charge_ms = 3450, blast_ms = 4100, sound = "builtin", volume = 0.8, window_scale = 0.45, dim = 0.5, shake = 8, color = "#7fd8ff", side = "right", force = false })
+-- zl.bind(SUPER + SHIFT, "k", function() zl.kamehameha() end, { description = "Kamehameha" })
+-- Drift to the next or previous workspace, whatever the workspaces animation is:
+-- zl.bind(SUPER + zl.MOD_CTRL + ALT, zl.KEY_RIGHT, function() zl.drift("next") end, { description = "Drift: next workspace" })
+-- zl.bind(SUPER + zl.MOD_CTRL + ALT, zl.KEY_LEFT, function() zl.drift("prev") end, { description = "Drift: previous workspace" })
 
 -- Focus with Super+arrow; move the window with Super+Shift+arrow.
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
@@ -281,7 +362,7 @@ zl.bind_mouse(SUPER, 273, function() zl.begin_resize() end, { description = "Res
 --     { description = "Raise volume", locked = true, repeating = true })
 ```
 
-See [Binds](/zoolander/configuring/binds) and [Dispatchers](/zoolander/configuring/dispatchers).
+See [Binds](/zoolander/configuring/binds), [Dispatchers](/zoolander/configuring/dispatchers) and [Window switchers](/zoolander/configuring/switchers).
 
 ## windows.lua
 
@@ -290,8 +371,8 @@ See [Binds](/zoolander/configuring/binds) and [Dispatchers](/zoolander/configuri
 --
 -- zl.add_window_rule(match, pattern, actions) applies actions to the windows
 -- it matches. match is "app_id", "title" or "tag" (`zoolanderctl clients`
--- shows each window's). pattern is an exact name, or ^(...)$ in which .* is
--- the only wildcard and \ escapes the next character. Every rule that
+-- shows each window's). pattern is an exact name, or ^(...)$ (the
+-- parentheses are optional) in which .* is the only wildcard and \ escapes the next character. Every rule that
 -- matches contributes: on/off actions add up, and for single values (content,
 -- workspace, sizes) the later rule wins.
 
@@ -299,8 +380,8 @@ See [Binds](/zoolander/configuring/binds) and [Dispatchers](/zoolander/configuri
 -- order zl.add_window_rule's positional form does, and its parameters are
 -- named after the actions, which lets zoolander-settings edit and delete the
 -- rules written through it. Leave out trailing arguments you don't need.
-local function rule(match, pattern, float, dim_around, no_animation, idle_inhibit, fullscreen, content, border_size, rounding, shadow, decorate, workspace, follow, confine_cursor, force_game_hdr)
-    zl.add_window_rule(match, pattern, float or false, dim_around or false, no_animation or false, idle_inhibit or false, fullscreen or false, content, border_size, rounding, shadow, decorate, workspace, follow or false, confine_cursor or false, force_game_hdr or false)
+local function rule(match, pattern, float, dim_around, no_animation, idle_inhibit, fullscreen, content, border_size, rounding, shadow, decorate, workspace, follow, confine_cursor, force_game_hdr, no_minimize)
+    zl.add_window_rule(match, pattern, float or false, dim_around or false, no_animation or false, idle_inhibit or false, fullscreen or false, content, border_size, rounding, shadow, decorate, workspace, follow or false, confine_cursor or false, force_game_hdr or false, no_minimize or false)
 end
 
 -- Dialog-like apps float: settings, the portal's file picker, volume control
@@ -325,6 +406,7 @@ zl.add_window_rule("title", "^(Picture-in-Picture)$", { float = true })
 --     float = true,            -- open floating, at the size the app asks for
 --     dim_around = true,       -- dim everything else while it is open
 --     no_animation = true,     -- open and close without animating
+--     no_minimize = true,      -- never minimize, whoever asks
 --     idle_inhibit = true,     -- keep the screen awake while it is open
 --     fullscreen = true,       -- open fullscreen
 --     content = "photo",       -- "none", "photo", "video" or "game"
@@ -341,8 +423,7 @@ zl.add_window_rule("title", "^(Picture-in-Picture)$", { float = true })
 -- zl.add_window_rule("app_id", "^(spotify)$", { workspace = "special:music" })
 --
 -- Keep the pointer inside a focused game, so it cannot drift onto another
--- monitor. A game's own pointer lock decides where the pointer goes inside
--- the window, but cannot take it out.
+-- monitor. A game's own pointer lock still wins while it holds one.
 -- zl.add_window_rule("app_id", "^(steam_app_.*)$", { confine_cursor = true })
 --
 -- force_game_hdr tells a game its output is in HDR mode while the output
@@ -354,6 +435,13 @@ zl.add_window_rule("title", "^(Picture-in-Picture)$", { float = true })
 -- 100 nits.
 -- zl.add_window_rule("app_id", "^(steam_app_.*)$", { force_game_hdr = true })
 --
+-- Draw one application's windows through a shader (init.lua lists them), and
+-- choose how they close: "none" for the plain animation even with zl.set_burn
+-- on, or a shader's name.
+-- zl.add_window_rule("app_id", "^(mpv)$", { shader = "grayscale", shader_params = { 0.2 } })
+-- zl.add_window_rule("app_id", "^(foot)$", { close_effect = "burn" })
+-- zl.add_window_rule("app_id", "^(steam_app_.*)$", { close_effect = "none" })
+--
 -- Match the tag a Wayland app gives a window (xdg-toplevel-tag):
 -- zl.add_window_rule("tag", "^(settings)$", { float = true })
 
@@ -363,7 +451,7 @@ zl.add_window_rule("title", "^(Picture-in-Picture)$", { float = true })
 -- zl.add_layer_animation_rule("^(otter-notifications)$", "slide right")
 ```
 
-Inside `^(...)$`, `.*` is the only wildcard and `\` escapes one character. In a Lua string you write that backslash as `\\`. See [Window rules](/zoolander/configuring/window-rules).
+Inside `^(...)$`, `.*` is the only wildcard and `\` escapes one character. The parentheses are optional. In a Lua string you write that backslash as `\\`. See [Window rules](/zoolander/configuring/window-rules).
 
 ## exec.lua
 

@@ -1,7 +1,7 @@
 ---
 title: "Animations"
 sidebarTitle: "Animations"
-description: "Turn Zoolander animations on, tune each animation leaf with durations, easing, Bezier curves and styles, and control layer surface animations."
+description: "Turn Zoolander animations on, tune each animation leaf with durations, easing, Bezier curves, styles and shaders, and control layer surface animations."
 ---
 
 Zoolander splits its animations into nine leaves. Each leaf has its own on/off switch, duration, curve and style. A global switch sits above them all. You set them from `~/.config/zoolander/init.lua`.
@@ -106,6 +106,7 @@ Unlike the other setters, this one does not merge with the current values. Each 
 | `curve` | A cubic Bezier curve. Takes priority over `easing`. See [Bezier curves](#bezier-curves). | table | the current curve |
 | `style` | How the leaf moves the surface. See [Styles](#styles). Only read by leaves that use a style. | enum | `"slide"`, or `"minimize"` for `windows_minimize` |
 | `percent` | Start size for `popin`, as a percentage of the final size. Range `1..100`. Only read when `style` is also set. | int | `20` |
+| `shader` | A shader that draws the transition in place of `style`. Only `windows_in` and `windows_out` read it. See [Shader transitions](#shader-transitions). | string | none |
 
 ```lua
 zl.set_animation_leaf("windows_in", {
@@ -146,7 +147,7 @@ zl.set_animation_leaf("windows_move", { duration = 350, curve = { x1 = 0.1, y1 =
 
 ### Styles
 
-`style` accepts these strings, plus `minimize` for the `windows_minimize` leaf. The directional slides accept a space or an underscore: `"slide left"` and `"slide_left"` are the same.
+`style` accepts these strings, plus `minimize` for the `windows_minimize` leaf and `cube` and `drift` for the `workspaces` leaf. The directional slides accept a space or an underscore: `"slide left"` and `"slide_left"` are the same.
 
 | Style | `windows_in` and `windows_out` | `layers` | `workspaces` |
 | --- | --- | --- | --- |
@@ -169,6 +170,37 @@ zl.set_animation_leaf("workspaces", { duration = 250, style = "slide_top" })
 During a slide, each workspace is clipped to its own output. Windows parked past the output's edge, such as Scrolling columns out of view, stay hidden while the two workspaces move.
 
 The `windows_move`, `fade`, `camera` and `layout` leaves ignore `style`.
+
+### Workspace styles
+
+Two more styles exist for the `workspaces` leaf only. Any other leaf, and a layer animation rule, refuses them.
+
+| Style | Effect |
+| --- | --- |
+| `cube` | Turns the [desktop cube](/zoolander/configuring/switchers#desktop-cube) from the old workspace's side to the new one's, stepping back a little on the way. |
+| `drift` | Runs the switch as a street race. The old workspace's windows leave as drift cars and the new one's drift in and park. |
+
+```lua
+zl.set_animation_leaf("workspaces", { style = "cube", duration = 320 })
+```
+
+`cube` takes its look from `zl.set_cube`: `fov`, `tilt`, `background`, `cap_color`, `show_panels` and `quality`. It steps back half as far as `zoom` says. With reduced motion on, it becomes `fade`.
+
+```lua
+zl.set_animation_leaf("workspaces", { style = "drift" })
+```
+
+`drift` ignores the leaf's `duration` and curve. Its length, look and sound come from [`zl.set_drift`](/zoolander/configuring/effects#drift). With reduced motion on, or with `zl.set_drift({ enabled = false })`, it becomes `slide`.
+
+### Shader transitions
+
+`shader` names a shader that draws a window's opening or closing in place of `style`. It takes a built-in shader such as `dissolve` or `burn`, or one you registered with `zl.add_shader`.
+
+```lua
+zl.set_animation_leaf("windows_out", { duration = 350, shader = "dissolve" })
+```
+
+The window stays where it is while the shader runs over the leaf's `duration` and along its curve. Docks, menus and tooltips keep the plain animation. See [Open and close transitions](/zoolander/configuring/effects#open-and-close-transitions) for the details, and [Burn](/zoolander/configuring/effects#burn) for a close effect with options of its own.
 
 ### Minimize
 
@@ -197,7 +229,7 @@ Layer shell surfaces are identified by their namespace, such as `otter-notificat
 | `zl.add_layer_animation_rule(namespace, style)` | Gives matching surfaces their own style instead of the `layers` leaf style. `style` takes the same strings as [Styles](#styles). |
 | `zl.add_layer_no_animation_rule(namespace)` | Turns animation off for matching surfaces. |
 
-`namespace` is either an exact name or an anchored pattern `^(...)$`. Inside the pattern, `.*` is the only wildcard and `\` escapes the next character. Other regular expression syntax is rejected. Patterns are 1 to 127 bytes long.
+`namespace` is either an exact name or an anchored pattern `^...$`, with or without parentheses around the inside. Inside the pattern, `.*` is the only wildcard and `\` escapes the next character. Other regular expression syntax is rejected. Patterns are 1 to 127 bytes long.
 
 How rules combine:
 

@@ -1,7 +1,7 @@
 ---
 title: "Dispatchers"
 sidebarTitle: "Dispatchers"
-description: "The zl action functions you call from binds and event handlers: run commands, close, float, pin and move windows, switch workspaces and monitors, and quit."
+description: "The zl action functions you call from binds and event handlers: run commands, close, float, pin and move windows, switch workspaces and monitors, open the switchers, trigger effects, and quit."
 ---
 
 Dispatchers are the `zl` functions that act on the running compositor. You usually call them from a [bind](/zoolander/configuring/binds) callback:
@@ -65,9 +65,19 @@ Window dispatchers act on the focused window:
 | [`zl.move_window_workspace`](#move_window_workspace) | `name [, follow [, address]]` | Moves a window to a workspace. |
 | [`zl.toggle_special_workspace`](#toggle_special_workspace) | `name` | Shows or hides a special workspace. |
 | [`zl.workspace_on_monitor`](#workspace_on_monitor) | `monitor, workspace` | Shows a workspace on a named monitor. |
+| [`zl.switch_windows`](#switch_windows) | `direction` | Opens the Alt-Tab window switcher, or steps it. |
+| [`zl.cube`](#cube) | `direction` | Opens the desktop cube, or turns it. |
+| [`zl.sphere`](#sphere) | `direction [, content]` | Opens the sphere switcher, or steps it. |
+| [`zl.drift`](#drift) | `direction` | Switches to the neighbouring workspace as a drift race. |
+| [`zl.kamehameha`](#kamehameha) | none | Destroys the focused window with an energy wave, then asks it to close. |
+| [`zl.toggle_wobbly`](#toggle_wobbly) | none | Turns wobbly windows on or off. |
+| [`zl.wobble`](#wobble) | none | Gives the focused window a wobble. |
+| [`zl.toggle_screen_shader`](#toggle_screen_shader) | none | Turns the screen shader off, or back on. |
 | [`zl.quit`](#quit) | none | Exits Zoolander. |
 
-`direction` is always one of the strings `"left"`, `"right"`, `"up"` or `"down"`.
+For the focus and movement dispatchers, `direction` is one of the strings `"left"`, `"right"`, `"up"` or `"down"`. The switchers and `zl.drift` take `"next"` or `"prev"`.
+
+Every dispatcher in this table also runs from a shell with [`zoolanderctl action`](/zoolander/ipc/zoolanderctl#action).
 
 ## Running commands
 
@@ -299,6 +309,118 @@ zl.workspace_on_monitor(monitor, workspace) -> boolean
 ```
 
 Shows `workspace` on the monitor named `monitor`, such as `"DP-1"`. See [Workspaces](/zoolander/configuring/workspaces#workspace_on_monitor).
+
+## Switchers
+
+The three switchers work like Alt-Tab. Each stays open while you hold the modifiers, and letting go confirms the selection. Bind them with `repeating = true`. See [Window switchers](/zoolander/configuring/switchers) for the keys, the pointer actions and every option.
+
+### switch_windows
+
+```lua
+zl.switch_windows(direction) -> boolean
+```
+
+Opens the Alt-Tab window switcher one step from the focused window, or steps it while it is open. `direction` is `"next"` or `"prev"`. Returns `false` when the switcher is turned off, there is no window to list, the session is locked or you are dragging a window.
+
+```lua
+zl.bind(zl.MOD_ALT, zl.KEY_TAB, function() zl.switch_windows("next") end, { repeating = true })
+zl.bind(zl.MOD_ALT + zl.MOD_SHIFT, zl.KEY_TAB, function() zl.switch_windows("prev") end, { repeating = true })
+```
+
+### cube
+
+```lua
+zl.cube(direction) -> boolean
+```
+
+Opens the desktop cube one side from the workspace shown, or turns it while it is open. `direction` is `"next"` or `"prev"`, and `"right"` and `"left"` mean the same. Returns `false` when the cube is turned off, the output has a single workspace, the session is locked or you are dragging a window.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_RIGHT, function() zl.cube("next") end, { repeating = true })
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_LEFT, function() zl.cube("prev") end, { repeating = true })
+```
+
+### sphere
+
+```lua
+zl.sphere(direction [, content]) -> boolean
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `direction` | `"next"` or `"prev"`. | string | required |
+| `content` | `"windows"` or `"workspaces"`. | string | the `content` of `zl.set_sphere` |
+
+Opens the sphere switcher one tile from the window or workspace in use, or steps it while it is open. Returns `false` when the sphere is turned off, there is nothing to list, the session is locked or you are dragging a window.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, zl.KEY_TAB, function() zl.sphere("next") end, { repeating = true })
+zl.bind(zl.MOD_LOGO, "w", function() zl.sphere("next", "workspaces") end, { repeating = true })
+```
+
+## Effects
+
+These dispatchers trigger the effects you set up on [Effects](/zoolander/configuring/effects).
+
+### drift
+
+```lua
+zl.drift(direction) -> boolean
+```
+
+Switches to the neighbouring workspace as a drift race, whatever style the `workspaces` animation has. `direction` is `"next"` or `"prev"`, and `"right"` and `"left"` mean the same. Returns `false` when the output has a single workspace.
+
+The switch is an ordinary one when animations are off, the drift is turned off, reduced motion is on, or Zoolander draws in software. See [Drift](/zoolander/configuring/effects#drift).
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_CTRL + zl.MOD_ALT, zl.KEY_RIGHT, function() zl.drift("next") end)
+zl.bind(zl.MOD_LOGO + zl.MOD_CTRL + zl.MOD_ALT, zl.KEY_LEFT, function() zl.drift("prev") end)
+```
+
+### kamehameha
+
+```lua
+zl.kamehameha() -> boolean
+```
+
+Destroys the focused window with an energy wave, then asks it to close as `zl.close_window` does. <kbd>Esc</kbd> calls it off while it charges. Returns `false`, and does nothing, when it cannot start. [Kamehameha](/zoolander/configuring/effects#kamehameha) lists those cases.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "k", function() zl.kamehameha() end)
+```
+
+### toggle_wobbly
+
+```lua
+zl.toggle_wobbly() -> boolean
+```
+
+Flips the `enabled` option of `zl.set_wobbly`. Returns whether wobbly windows are on now.
+
+### wobble
+
+```lua
+zl.wobble() -> boolean
+```
+
+Gives the focused window a wobble. Returns `false` when wobbly windows are off or that window may not wobble, such as a fullscreen one.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "w", function() zl.toggle_wobbly() end)
+zl.bind(zl.MOD_LOGO, "j", function() zl.wobble() end)
+```
+
+### toggle_screen_shader
+
+```lua
+zl.toggle_screen_shader() -> boolean
+```
+
+Turns the screen shader off, or back on with the shader and parameters it had. Returns whether a shader is drawn now. Set the shader first with [`zl.set_screen_shader`](/zoolander/configuring/effects#screen-shader).
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "g", function() zl.toggle_screen_shader() end)
+```
 
 ## Session
 

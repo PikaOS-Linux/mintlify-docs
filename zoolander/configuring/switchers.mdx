@@ -1,0 +1,245 @@
+---
+title: "Window switchers"
+sidebarTitle: "Window switchers"
+description: "Set up the Alt-Tab window switcher, the desktop cube and the sphere switcher: their binds, the keys and pointer actions that work while one is open, and every option."
+---
+
+Zoolander has three switchers. The window switcher is the Alt-Tab panel. The desktop cube turns an output's workspaces into the sides of a prism, and the sphere puts windows or workspaces on a globe you can spin.
+
+All three work like Alt-Tab. They stay open while you hold the modifiers, and letting go confirms the selection.
+
+| Switcher | Opens with | Options | Starter bind |
+| --- | --- | --- | --- |
+| [Window switcher](#window-switcher) | `zl.switch_windows(direction)` | `zl.set_window_switcher` | <kbd>Alt</kbd> + <kbd>Tab</kbd> |
+| [Desktop cube](#desktop-cube) | `zl.cube(direction)` | `zl.set_cube` | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Left</kbd> or <kbd>Right</kbd> |
+| [Sphere](#sphere) | `zl.sphere(direction [, content])` | `zl.set_sphere` | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Tab</kbd> |
+
+The [starter config](/zoolander/configuring/example-config#keybindslua) makes these binds. If your config is older, add them yourself:
+
+```lua
+local SUPER, SHIFT, ALT = zl.MOD_LOGO, zl.MOD_SHIFT, zl.MOD_ALT
+local hold = { repeating = true }
+
+zl.bind(ALT, zl.KEY_TAB, function() zl.switch_windows("next") end, hold)
+zl.bind(ALT + SHIFT, zl.KEY_TAB, function() zl.switch_windows("prev") end, hold)
+
+zl.bind(SUPER + ALT, zl.KEY_LEFT, function() zl.cube("prev") end, hold)
+zl.bind(SUPER + ALT, zl.KEY_RIGHT, function() zl.cube("next") end, hold)
+
+zl.bind(SUPER + ALT, zl.KEY_TAB, function() zl.sphere("next") end, hold)
+zl.bind(SUPER + ALT + SHIFT, zl.KEY_TAB, function() zl.sphere("prev") end, hold)
+```
+
+## Hold and release
+
+A switcher remembers which modifiers you held when it opened. Letting go of all of them confirms the selection. So <kbd>Alt</kbd> + <kbd>Tab</kbd>, pressed and released, switches to the previous window. Hold <kbd>Alt</kbd> and press <kbd>Tab</kbd> again to walk further back.
+
+Either of a modifier's two keys keeps the switcher open. It confirms when the last one comes up.
+
+A switcher you open with no modifier held is sticky. That happens with `zoolanderctl action switch_windows next`, or from a hot corner. It stays open until <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Esc</kbd> or a click ends it.
+
+```lua
+zl.bind_hot_corner(0, zl.CORNER_TOP_RIGHT, function() zl.sphere("next") end)
+```
+
+While a switcher is open, the keyboard belongs to it:
+
+- No key reaches the focused window.
+- The arrow keys, <kbd>Enter</kbd>, <kbd>Space</kbd> and <kbd>Esc</kbd> are the switcher's, whatever you bound to them with the held modifier.
+- A bind on any other key does nothing until the switcher has closed. Binds of `zl.switch_windows`, `zl.cube` and `zl.sphere` are the exception. They step the open switcher or replace it with their own.
+
+Opening a switcher closes the command sheet, the window picker and the overview. Opening one of those closes the switcher.
+
+With [reduced motion](/zoolander/configuring/variables#reduced-motion) on, nothing in the switchers animates.
+
+## Window switcher
+
+`zl.switch_windows(direction)` opens the window switcher one step from the focused window, or steps it while it is open. `direction` is `"next"` or `"prev"`.
+
+The switcher is a panel in the middle of the focused output, over the dimmed screen. Each window gets a tile with its icon, its title and a live thumbnail. The panel takes its colours from the decoration theme, and the selected tile is framed in the active border colour.
+
+It returns `false` when the switcher is turned off, there is no window to list, the session is locked or you are dragging a window.
+
+### Keys and pointer
+
+| Input | Action |
+| --- | --- |
+| The bind that opened it, or any other bind of `zl.switch_windows` | Step the selection. It wraps at either end. |
+| <kbd>Tab</kbd>, <kbd>Shift</kbd> + <kbd>Tab</kbd> | Step forward and back. |
+| <kbd>Left</kbd>, <kbd>Right</kbd> | Step along the row. |
+| <kbd>Up</kbd>, <kbd>Down</kbd> | Move between rows. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Go to the selected window. |
+| <kbd>Esc</kbd> | Close with focus where it was. |
+| Click a tile | Go to that window. |
+| Click outside the panel | Close. |
+
+Going to a window focuses and raises it and shows its workspace. A minimized window comes back.
+
+### Options
+
+```lua
+zl.set_window_switcher({ scope = "workspace", thumbnail_height = 200 })
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `enabled` | `false` makes `zl.switch_windows` do nothing and return `false`. | bool | `true` |
+| `scope` | Which windows are listed. `all` lists every window. `workspace` lists those of the workspace shown on the focused output, pinned windows too. `output` lists those of the focused output on any of its workspaces. | enum | `all` |
+| `order` | `recent` lists windows by when they last had keyboard focus, so one step goes back to the previous window. `stacking` lists them as the layouts hold them: tiles in layout order, then floating windows from back to front, output by output. | enum | `recent` |
+| `include_minimized` | List minimized windows. | bool | `true` |
+| `thumbnails` | `false` shows each window's icon in place of its content. | bool | `true` |
+| `thumbnail_height` | Height of a thumbnail in pixels, `80..400`. Tiles shrink when the windows do not fit the screen at this size. Past the smallest size, the rows scroll with the selection. | int | `160` |
+| `show_titles` | Show the title line of each tile. | bool | `true` |
+| `show_icons` | Show the icon beside the title. | bool | `true` |
+| `dim` | How dark the screen behind the panel goes, `0..1`. | float | `0.35` |
+| `hover_select` | Moving the pointer over a tile selects it. A click chooses a tile either way. | bool | `false` |
+| `max_columns` | The most tiles in a row, `1..12`. | int | `6` |
+
+Options you leave out keep their values.
+
+The list is fixed when the switcher opens. A window that closes meanwhile leaves the list, and the selection moves to its neighbour.
+
+A window whose client set no icon shows its application's icon. Zoolander looks for a desktop entry named like the app ID in the XDG application directories, and then for a theme icon of that name.
+
+## Desktop cube
+
+`zl.cube(direction)` opens the desktop cube one side from the workspace shown, or turns it while it is open. `direction` is `"next"` or `"prev"`. `"right"` and `"left"` mean the same.
+
+The cube holds the regular workspaces of the focused output, in their order, as the sides of an upright prism. Four workspaces make a cube. Three make a triangular prism, and two make a slab with a workspace on each face. Each side is a live picture of its workspace, with the workspace's name written faintly under it.
+
+It returns `false` when the cube is turned off, the output has a single workspace, the session is locked or you are dragging a window.
+
+### Keys and pointer
+
+| Input | Action |
+| --- | --- |
+| The bind that opened it, or any other bind of `zl.cube` | Turn one side. It carries on past the last side to the first. |
+| <kbd>Tab</kbd>, <kbd>Shift</kbd> + <kbd>Tab</kbd>, <kbd>Left</kbd>, <kbd>Right</kbd> | Turn one side. |
+| Mouse wheel, either way or sideways | Turn one side per notch. |
+| Touchpad scroll | Turn one side for the same amount of travel. |
+| Drag, with the pointer or a finger on a touchscreen | Turn the cube freely. On release it settles on the nearest side. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>, or a click or tap on a side | Go to that workspace. The cube comes forward until the side fills the screen. |
+| <kbd>Esc</kbd>, or a click beside the cube | Turn back to the workspace it opened on and close. |
+
+### Options
+
+```lua
+zl.set_cube({ zoom = 0.7, tilt = 16, transparent = true })
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `enabled` | `false` makes `zl.cube` do nothing and return `false`. | bool | `true` |
+| `zoom` | The size the facing side is drawn at while the cube is open, as a share of the screen. Range `0.4..0.95`. | float | `0.75` |
+| `tilt` | Degrees the cube tips forward, `0..45`. On a 16:9 screen the top shows from about 15 degrees. | float | `18` |
+| `rotate_ms` | How long a turn to the next side takes, `50..2000`. | int | `300` |
+| `zoom_ms` | How long the cube takes to step back when it opens and to come forward when it closes, `0..2000`. | int | `250` |
+| `fov` | The camera's field of view from the top of the screen to the bottom, in degrees, `30..90`. Wider deepens the perspective. | float | `50` |
+| `background` | Laid over the desktop behind the cube. Its alpha is how much of the desktop it hides, so `#000000ff` is plain black. | colour | `#080a1273` |
+| `cap_color` | The top and bottom of the cube. | colour | `#334266` |
+| `transparent` | The sides facing away show through those in front. | bool | `false` |
+| `opacity` | Opacity of every side while `transparent` is on, `0..1`. | float | `0.6` |
+| `show_panels` | Panels and overlays are part of each side. `false` leaves them where they are, drawn over the cube. | bool | `true` |
+| `quality` | The share of the output's resolution a side is drawn at, `0.25..1`. Below `1` the sides are softer and cheaper. | float | `1` |
+| `spin_on_drag` | Holding a button and moving the pointer turns the cube. `false` makes a press choose the side under it at once. | bool | `true` |
+
+Options you leave out keep their values. Write colours as `#RRGGBB`, or `#RRGGBBAA` to set the alpha.
+
+A side is drawn again only when something on its workspace changes, and only while it faces the camera. An open cube that nobody turns costs nothing.
+
+### The cube as a workspace animation
+
+The same cube is a style of the `workspaces` animation leaf. Every ordinary workspace switch then turns the cube from the old workspace's side to the new one's:
+
+```lua
+zl.set_animation_leaf("workspaces", { style = "cube", duration = 320 })
+```
+
+See [Animations](/zoolander/configuring/animations#workspace-styles).
+
+## Sphere
+
+`zl.sphere(direction [, content])` opens the sphere one tile from the window or workspace in use, or steps it while it is open. `direction` is `"next"` or `"prev"`. `content` is `"windows"` or `"workspaces"`. Leave it out and the sphere shows what `zl.set_sphere` says.
+
+```lua
+-- A second bind for the sphere of workspaces
+zl.bind(zl.MOD_LOGO, "w", function() zl.sphere("next", "workspaces") end, { repeating = true })
+```
+
+The tiles sit in staggered rings on a glass globe that fills most of the screen's height. Each tile is a live picture of its window or workspace. The selected tile is larger and framed in the active border colour, and a pill under it shows the window's icon and title with its application and workspace. For a workspace, the pill shows its name and how many windows it holds.
+
+When the sphere opens, the windows on screen fly from where they are onto the globe. Choosing a window sends its tile back to where the window is. Choosing a workspace grows its tile until it fills the screen.
+
+It returns `false` when the sphere is turned off, there is nothing to list, the session is locked or you are dragging a window.
+
+### Keys and pointer
+
+| Input | Action |
+| --- | --- |
+| The bind that opened it, or any other bind of `zl.sphere` | Step through the tiles in order. |
+| <kbd>Tab</kbd>, <kbd>Shift</kbd> + <kbd>Tab</kbd> | Step through the tiles in order. |
+| Mouse wheel | Step one tile per notch. |
+| <kbd>Left</kbd>, <kbd>Right</kbd> | Move along the selected tile's ring. |
+| <kbd>Up</kbd>, <kbd>Down</kbd> | Move to the nearest tile of the ring above or below. |
+| Move the pointer over a tile | Mark it. |
+| Click | Choose the nearest tile under the pointer. |
+| Drag | Turn the sphere freely. When it comes to rest, the tile nearest the front is selected. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Choose the selected tile. |
+| <kbd>Esc</kbd>, or a click beside the sphere | Close with focus where it was. |
+
+### Options
+
+```lua
+zl.set_sphere({ scope = "workspace", backdrop = "blur", auto_spin = 4 })
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `enabled` | `false` makes `zl.sphere` do nothing and return `false`. | bool | `true` |
+| `content` | What `zl.sphere` shows when you call it without a second argument: `windows` or `workspaces`. | enum | `windows` |
+| `scope` | Which windows are tiles: `all`, `workspace` or `output`, as in the window switcher. They are always listed most recently focused first. | enum | `all` |
+| `include_minimized` | Minimized windows are tiles. Choosing one brings it back. | bool | `true` |
+| `radius` | The radius of the globe's outline, as a share of the smaller side of the screen. Range `0.2..0.48`. | float | `0.45` |
+| `tile_size` | How much of its room a tile takes, `0.3..1`. | float | `0.9` |
+| `rows` | Rings of tiles, one above another, `0..8`. `0` takes as many as suit the number of tiles. | int | `0` |
+| `rotate_ms` | How long the sphere takes to bring a tile to the front, `50..2000`. A tile flying onto the sphere or back takes the same time. | int | `360` |
+| `backfaces` | Tiles on the far side show their backs through the globe. `false` hides them. | bool | `true` |
+| `shell` | Draw the glass globe. Needs the Vulkan renderer. | bool | `true` |
+| `backdrop` | What is behind the sphere. `dim` darkens the desktop. `blur` blurs it as well. `stars` blurs it under a field of stars and a glow in the active border colours. `blur` and `stars` need the Vulkan renderer. | enum | `stars` |
+| `dim` | How dark the desktop behind the sphere goes, `0..1`. | float | `0.55` |
+| `glow` | How bright the globe's rim, the light around it and the selected tile's frame are, `0..1`. | float | `0.6` |
+| `tile_lift` | How far off the globe the tiles float, as a share of its radius. Range `0..0.2`. | float | `0.04` |
+| `label` | Show the selected tile's name in a pill under it. | bool | `true` |
+| `fov` | The camera's field of view in degrees, `30..90`. A wider one makes the near side of the globe bulge more. | float | `50` |
+| `auto_spin` | Degrees a second the sphere sways about its own axis while nothing else turns it, `0..90`. `0` leaves it still, and the display idle while it is open. | float | `0` |
+
+Options you leave out keep their values.
+
+## Without Vulkan
+
+The window switcher works on the software renderer. The cube and the sphere step down:
+
+| Switcher | In software |
+| --- | --- |
+| Desktop cube | Drawn without its lighting, caps and edge highlights. Every step is shown at once. |
+| Sphere | The tiles are drawn as they are over the darkened desktop, with no globe, blur or stars. Every step is shown at once. |
+
+See [Vulkan falls back to software](/zoolander/troubleshooting#vulkan-falls-back-to-software).
+
+## Run a switcher from a script
+
+Each switcher is an action of the control socket:
+
+```bash
+zoolanderctl action switch_windows next
+zoolanderctl action cube next
+zoolanderctl action sphere next workspaces
+```
+
+No modifier is held when a script opens a switcher, so it is sticky. See [`zoolanderctl action`](/zoolander/ipc/zoolanderctl#action).
+
+## Related
+
+- [Binds](/zoolander/configuring/binds): `repeating`, hot corners and modifiers.
+- [Effects](/zoolander/configuring/effects): shaders, wobbly windows, the burn, the Kamehameha and the drift race.
+- [Zoolander Settings](/zoolander/configuring/settings-app#window-switchers): the **Window switchers** page.
