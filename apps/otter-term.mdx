@@ -86,6 +86,7 @@ padding_y = 4
 
 keybinds_copy = "ctrl+shift+c"
 keybinds_paste = "ctrl+shift+v"
+keybinds_search = "ctrl+shift+f"
 
 url_enabled = true
 url_underline = true
@@ -110,9 +111,17 @@ bell_visual = false
 
 ## Color palette
 
-Cell colors come from `colors_*` keys in `otter-term.conf`: `foreground`, `background`, `cursor`, `selection_background`, `url_foreground`, and the 16 ANSI colors (`black` through `bright_white`). Defaults give a complete palette. Palette changes hot-reload on save.
+Cell colors come from `colors_*` keys in `otter-term.conf`: `foreground`, `background`, `cursor`, `selection_background`, `url_foreground`, `search_match_background`, `search_current_background`, and the 16 ANSI colors (`black` through `bright_white`). Defaults give a complete palette. Palette changes hot-reload on save.
 
 Theme profiles do not change the terminal palette. When generated colors are enabled, [otter-theme-gen](/desktop/otter-theme-gen) supplies the terminal colors through its `otter_term` template.
+
+## Search
+
+<kbd>Ctrl+Shift+F</kbd> (`keybinds_search`) opens a search bar at the top right of the focused pane. It searches the scrollback and the screen as you type, shows the match count as `n/m`, and scrolls to the current match. While the bar is open, typing, pasting and IME text go into the query and nothing reaches the shell.
+
+Matching ignores case unless the query has a capital letter. The newest match is current first. <kbd>Enter</kbd> or <kbd>F3</kbd> steps to the next older match, and <kbd>Shift+Enter</kbd> or <kbd>Shift+F3</kbd> to the next newer one. Both wrap at either end. <kbd>Backspace</kbd> edits the query. <kbd>Escape</kbd> closes the bar and puts the view back where it was. Switching tab or pane also closes it.
+
+Every visible match is tinted with `colors_search_match_background`, and the current one with `colors_search_current_background`. The search keeps up with new output, and a long scrollback never holds up typing while it runs.
 
 ## Keyboard shortcuts
 
@@ -120,8 +129,9 @@ Theme profiles do not change the terminal palette. When generated colors are ena
 | ------------------------------------------ | -------------------------------------------------------- |
 | Copy selection                             | <kbd>Ctrl+Shift+C</kbd>                                  |
 | Paste                                      | <kbd>Ctrl+Shift+V</kbd>                                  |
+| Search scrollback                          | <kbd>Ctrl+Shift+F</kbd>                                  |
 | New tab                                    | <kbd>Ctrl+Shift+T</kbd>                                  |
 | Close tab or split (quits on the last one) | <kbd>Ctrl+Shift+W</kbd>                                  |
 | Split pane                                 | Right-click → **Split Horizontal** or **Split Vertical** |
 
-Change the copy and paste shortcuts with `keybinds_copy` and `keybinds_paste`. The right-click menu also has **Copy URL**, **Copy Path**, **Copy Last Output**, **Close Tab/Split**, **Clear**, **Clear Scrollback**, and **Reset**.
+Change the copy, paste and search shortcuts with `keybinds_copy`, `keybinds_paste` and `keybinds_search`. The right-click menu also has **Copy URL**, **Copy Path**, **Copy Last Output**, **Close Tab/Split**, **Clear**, **Clear Scrollback**, and **Reset**.

@@ -106,7 +106,7 @@ Inside the anchored form:
 | `dim_around` | Dim everything behind the window. The strength is the `around` value of `zl.set_dim`. | bool | `false` |
 | `no_animation` | Turn off open, close and move animations for the window. | bool | `false` |
 | `idle_inhibit` | Keep the session from going idle while the window exists. | bool | `false` |
-| `content` | Content type hint: `none`, `photo`, `video` or `game`. Zoolander passes it to a display that supports content types when the window is shown fullscreen on its own. With `vrr = "fullscreen_content"`, VRR turns on for `video` and `game`. | string | `none` |
+| `content` | Content type: `none`, `photo`, `video` or `game`, in place of the one the client declares through `wp_content_type_v1`. Left out, the client's type stays. It decides `vrr = "fullscreen_game"` and `immediate_fullscreen = "game"`: `game` opts an app in, `none` takes a game out. Zoolander also passes it to a display that supports content types when the window is shown fullscreen on its own. See [Content type](/zoolander/configuring/variables#content-type). | string | the client's |
 | `border_size` | Border width in pixels for this window, `0..64`. | int | the global `border_size` |
 | `rounding` | Corner radius in pixels for this window, `0..128`. | int | the global `rounding` |
 | `shadow` | Turn the window's shadow on or off, overriding `shadow.enabled`. | bool | the global setting |

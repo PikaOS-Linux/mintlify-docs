@@ -76,6 +76,8 @@ zl.set_keyboard({
 | `natural_scroll` | Touchpads only. Content moves with your fingers. Mouse wheels keep scrolling the usual way. | bool | `false` |
 | `disable_while_typing` | Touchpads only. Ignores a built-in touchpad for a moment after each key press. External touchpads don't support it. | bool | `true` |
 
+The settings apply to every mouse and touchpad from its first event at startup, and to devices you plug in later.
+
 `follow_mouse` values:
 
 - `disabled` (`0`): moving the pointer does not change keyboard focus. Click a window to focus it.
@@ -141,8 +143,8 @@ Nothing rises while:
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
-| `allow_tearing` | Allows tearing page flips. A frame only tears when the output supports async page flips, a single window covers the output in fullscreen, and either `immediate_fullscreen` is on or the client asks to tear. | bool | `false` |
-| `immediate_fullscreen` | With `allow_tearing`, lets every fullscreen window tear, even one that did not ask to. | bool | `false` |
+| `allow_tearing` | The switch for tearing page flips. See [Tearing](#tearing). | bool | `false` |
+| `immediate_fullscreen` | With `allow_tearing`, which fullscreen windows tear. See [Tearing](#tearing). Also accepts `true` (`on`) and `false` (`off`). | enum: `off`, `on`, `game` | `"off"` |
 | `vrr` | Variable refresh rate. See the list below. Also accepts `0..3`. | enum: `off` (0), `always` (1), `fullscreen` (2), `fullscreen_game` (3) | `"off"` |
 | `direct_scanout` | Lets a fullscreen client buffer go straight to the display plane, skipping composition, when nothing else needs drawing. | bool | `true` |
 | `hdr` | HDR output mode on HDR-capable outputs. See the list below. | enum: `off`, `auto`, `always` | `"auto"` |
@@ -155,7 +157,7 @@ Nothing rises while:
 - `off`: never use adaptive sync.
 - `always`: use adaptive sync on every output that supports it.
 - `fullscreen`: use it while a fullscreen window covers the output.
-- `fullscreen_game`: use it while a fullscreen window covers the output and says through its content type that it is a game. Video stays at the fixed rate.
+- `fullscreen_game`: use it while a fullscreen window covers the output and its [content type](#content-type) is `game`. Video stays at the fixed rate.
 
 `hdr` values:
 
@@ -163,11 +165,27 @@ Nothing rises while:
 - `auto`: switch to HDR when a single fullscreen window that covers the output has HDR content. Without a fullscreen window, switch when any visible window has HDR content.
 - `always`: drive HDR-capable outputs in HDR all the time.
 
+### Tearing
+
+`allow_tearing` is the master switch for tearing, and it only works on outputs whose driver can flip asynchronously. Even then, only the one window that covers an output, with nothing drawn over it, presents without waiting for vblank. Desktop frames, other windows and the cursor keep the same pacing with tearing on or off.
+
+`immediate_fullscreen` picks which of those windows tear:
+
+- `off`: only windows that ask for it through `wp_tearing_control_v1`.
+- `on`: every one.
+- `game`: windows whose [content type](#content-type) is `game`, and windows that ask.
+
+`zl.presentation()` returns `immediate_fullscreen` as one of these names, even when you set it with `true` or `false`. In [Zoolander Settings](/zoolander/configuring/settings-app) it is a dropdown with **Off**, **All fullscreen windows** and **Games**.
+
+### Content type
+
+A window's content type is `none`, `photo`, `video` or `game`. It is what the client declares through `wp_content_type_v1`, unless a [`content` window rule](/zoolander/configuring/window-rules) sets one instead. `content = "game"` opts in an app that declares nothing, and `content = "none"` takes out an app that calls itself a game. The content type decides both `vrr = "fullscreen_game"` and `immediate_fullscreen = "game"`. [`zoolanderctl clients`](/zoolander/ipc/zoolanderctl#clients) shows each window's content type, where it came from, and whether it tears and runs at a variable refresh rate.
+
 ```lua
 zl.set_presentation({
     allow_tearing = true,
-    immediate_fullscreen = true,
-    vrr = "fullscreen",
+    immediate_fullscreen = "game",
+    vrr = "fullscreen_game",
     hdr = "auto",
 })
 ```

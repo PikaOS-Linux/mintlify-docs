@@ -56,6 +56,7 @@ The status bar shows the language, indentation, line and column (and the number 
 - A large UTF-8 file opens right away. Its lines are counted in the background, so line numbers and the scrollbar are approximate until the count finishes.
 - A file in another encoding, such as UTF-16 or Windows-1252, shows its converted start read-only while the rest converts.
 - Saving writes a temporary file beside the target, syncs it, and renames it over the target. Mode, owner, and symlinks are kept. With `create_backup`, the previous file is kept as `name~`.
+- Undo back to the text you last saved and the document counts as unmodified again, so the tab's dot and the question on close go away. Editing after you undo past a save keeps the document modified until you save. A change of encoding or line endings keeps the document modified until you save.
 - When another program changes an open file, a reload bar appears.
 - With `autosave` on, documents that have a file are saved after your edits rest for `autosave_interval_s` seconds.
 - **Ctrl+P** prints through the desktop portal's Print interface. **F10** also offers **Export as PDF**.

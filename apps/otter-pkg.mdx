@@ -16,6 +16,8 @@ Launch from [otter-launcher](/desktop/otter-launcher) or the **Otter Packages** 
 
 Search names and descriptions from an in-memory index. Start a query with `?` for apt patterns. You can filter installed, upgradable, automatic, held, broken, and selected packages. Detail views show versions, repositories, dependencies, reverse dependencies, installed files, reasons, and change notes. In-app **Help** covers the UI.
 
+The mouse's back thumb button does what the page's **Back** button does, on pages that show one, so it never leaves a running job. The forward thumb button opens the page you went back from, until you go somewhere else. You can drag scrollbar thumbs on the app page and the package lists.
+
 ## Changing packages
 
 You can install, update, reinstall, remove, purge, hold, and switch automatic/manual state. Chosen versions are allowed, including downgrades when apt permits them.
@@ -36,7 +38,7 @@ Package work holds a logind idle inhibitor and releases it afterward, including 
 
 ## Update tray
 
-`otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window. Closing the window leaves monitoring active.
+`otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
 
 The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password.
 

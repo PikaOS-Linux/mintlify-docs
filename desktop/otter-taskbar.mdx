@@ -8,17 +8,17 @@ description: "Windows-style taskbar with grouped windows, Start, clock, tray, an
 
 ## Features
 
-- Grouped running windows, plus pinned apps
+- Grouped running windows, plus pinned apps. A pinned app and its running windows share one button, even when the windows report the desktop entry's `StartupWMClass` as their app ID
 - Start control (Otter icon) with keyboard search. Escape or a click outside dismisses it
 - Task view in Start launches [otter-overview](/desktop/otter-overview). In a Zoolander session it opens Zoolander's own overview with `zoolanderctl eval "zl.toggle_overview()"` instead
-- Clock and date. Left-click the clock for a calendar above the bar, or beside a left or right one
+- Clock and date. On the bottom edge the clock is as wide as its longer line, sized so it does not change width as the time and date change. Left-click the clock for a calendar above the bar, or beside a left or right one
 - System tray (StatusNotifierItem). Tray menus support Escape, arrows, Tab, Home/End, and Enter or Space
 - Twelve-pixel Show Desktop strip. First click minimizes live windows; the next click restores those same handles
 - Hover previews, content-sized and centered on the app button. They use `ext-image-copy-capture-v1` when the compositor has it. Otherwise you get a placeholder.
 - Drop a `text/uri-list` or GNOME copied-files payload on an app button to launch that app with those URIs
 - Middle-click a pinned button to launch a new instance. Right-click for Launch, New Window, desktop actions, per-window focus, Close, and Pin/Unpin
 - Drag pinned buttons to reorder them. Only the user taskbar config is rewritten
-- Optional workspace buttons (ext-workspace, Otter tags, Niri, and Hyprland)
+- Optional workspace buttons (ext-workspace, Otter tags, Niri, and Hyprland). The active button moves as soon as you switch, even to an empty workspace
 - Optional ordering of running apps by window position on Niri and Hyprland
 - Lua widgets between the app buttons and the tray (see [Lua widgets](#lua-widgets))
 
@@ -86,8 +86,8 @@ start_menu_height = 560
 | `vertical_width`                          | Column width in pixels on the left or right edge. Default 48                                                               |
 | `auto_hide`                               | Opt-in. Default `false`                                                                                                    |
 | `auto_hide_delay`                         | Hide delay in milliseconds. Default 500                                                                                    |
-| `button_width`                            | Task button width. Default 160                                                                                             |
-| `icon_size`                               | App icon size. Default 24                                                                                                  |
+| `button_width`                            | Widest a labelled task button gets. Default 160                                                                            |
+| `icon_size`                               | Icon size of app buttons and Start rows, kept within the bar. Default 24                                                   |
 | `sort_running_by_position`                | Order unpinned running apps by their first tiled window on Niri and Hyprland. Pinned buttons keep their order. Default off |
 | `pinned_apps`                             | Comma-separated desktop ids. Empty by default                                                                              |
 | `show_labels`                             | Show window titles on buttons. Default on                                                                                  |
@@ -101,6 +101,10 @@ start_menu_height = 560
 | `lua_widget_capabilities`                 | Capabilities granted to Lua widgets, comma-separated. Default none                                                         |
 | `preview_refresh_ms`                      | Hover preview refresh interval. Default 1000                                                                               |
 | `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 420 and 560                                                                                     |
+
+A labelled app button is as wide as its icon and title need, up to `button_width`. The theme's small spacing separates every part of the bar. When the apps outgrow the bar, the widest buttons shrink first, and then all buttons share the room equally.
+
+An app's icon comes from its desktop entry. The taskbar matches the entry by desktop id, then by `StartupWMClass`, then by a reverse-DNS alias. Without an entry, it looks up the app ID as an icon name. An app with no icon at all shows a placeholder window icon.
 
 For compact icon-only buttons, set `show_labels = false` and `button_background = false`. Hover and keyboard focus stay visible.
 

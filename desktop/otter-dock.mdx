@@ -16,6 +16,7 @@ description: "Magnification dock with pinned apps, auto-hide, window previews, a
 - Window preview thumbnails when the compositor exposes `ext_image_copy_capture`
 - Wheel paging when an app has more preview windows than one popup page
 - Right-click: Open, New Window, focus a window, Quit, Keep in Dock / Remove from Dock
+- On Zoolander and Hyprland, the right-click menu also lists **Move to &lt;output&gt;** for each other output, which moves the app's windows there. No Wayland protocol moves a window between outputs, so the dock uses the compositor's IPC
 - Click an active app to minimize it. Badges show minimized window counts
 - Optional ordering of running apps by window position on Niri and Hyprland
 - Lua widget tiles from [plugins](/desktop/plugins) that list `provides = ["dock"]`, shown after the apps behind a separator

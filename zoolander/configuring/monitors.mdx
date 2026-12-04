@@ -98,6 +98,8 @@ zl.output_rule({ output = "DP-2", width = 2560, height = 1440, refresh = 240, x 
 | `"flipped_180"` | Mirror, then rotate 180 degrees. |
 | `"flipped_270"` | Mirror, then rotate 270 degrees. |
 
+A rotated or flipped output keeps the hardware cursor. Zoolander turns the cursor image to match the output, so the pointer moves without waiting for a frame to be drawn.
+
 ```lua
 zl.output_rule({
     output = "HDMI-A-1",
@@ -117,7 +119,11 @@ zl.output_rule({ output = "HDMI-A-1", enabled = false })
 
 ### Primary output
 
-`primary = true` makes the output the primary one. X11 windows and popups that do not pick an output open on it, and `zoolanderctl monitors` lists it first. Without such a rule, the first output that connected is primary. Only one rule may set it. A rule with `enabled = false` cannot, and raises `zl.output_rule: a disabled output cannot be primary`.
+`primary = true` makes the output the primary one. X11 windows and popups that do not pick an output open on it, and `zoolanderctl monitors` lists it first. Xwayland also reports it as the primary RandR output, so X11 games that size their window and fullscreen mode to the primary monitor use it.
+
+Without such a rule, a built-in panel (`eDP`, `LVDS` or `DSI`) is primary. Without one of those, the output whose connector name sorts first is primary, so `DP-1` beats `DP-2` whichever lit up first. The other outputs follow in the same order, and that order is the one monitor indexes use. Until you first move the pointer, it rests in the middle of the primary output, so the first windows, the greeter and X11 games open there.
+
+Only one rule may set it. A rule with `enabled = false` cannot, and raises `zl.output_rule: a disabled output cannot be primary`.
 
 ### Presentation per output
 
@@ -188,7 +194,7 @@ With an `output`, the fields apply to that monitor alone, over its `zl.output_ru
 
 A value set this way lasts until the config reloads. The reload gives every monitor back the presentation its config gives it. Zoolander keeps the value by connector name, so a monitor that is unplugged and plugged back in keeps it. `zoolanderctl monitors-json` reports the values each monitor runs with, these included.
 
-`zl.presentation` returns the presentation in force: the global one without `output`, or what that monitor runs with. The table has `allow_tearing`, `immediate_fullscreen`, `direct_scanout` and `partial_damage` as booleans, `vrr`, `hdr` and `sdr_eotf` as names, and the `sdr_*` numbers. For a monitor, it also has `color_profile`, and `bitdepth`, `min_luminance`, `max_luminance` and `max_avg_luminance` when a rule or a call set them. Left out, the driver picks the depth and the EDID gives the luminances.
+`zl.presentation` returns the presentation in force: the global one without `output`, or what that monitor runs with. The table has `allow_tearing`, `direct_scanout` and `partial_damage` as booleans, `immediate_fullscreen`, `vrr`, `hdr` and `sdr_eotf` as names, and the `sdr_*` numbers. For a monitor, it also has `color_profile`, and `bitdepth`, `min_luminance`, `max_luminance` and `max_avg_luminance` when a rule or a call set them. Left out, the driver picks the depth and the EDID gives the luminances.
 
 ```lua
 zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "h", function()
@@ -313,7 +319,7 @@ The [split workspaces recipe](/zoolander/configuring/workspaces#split-workspaces
 | `zl.monitor_at_cursor_index()` | none | Zero-based index of the monitor under the pointer, or `-1` when the pointer is in a gap or before startup. |
 | `zl.focus_monitor(direction)` | `"left"`, `"right"`, `"up"` or `"down"` | Moves focus and the pointer to the nearest monitor in that direction. See [Dispatchers](/zoolander/configuring/dispatchers#focus_monitor). |
 
-Indexes follow the order in which outputs connected. Disconnected outputs are skipped, so an index can change after hotplug. Look monitors up by `name` if you need a stable key.
+Indexes follow the [primary order](#primary-output): the primary output first, then built-in panels, then connector names. Disconnected outputs are skipped, so an index can change after hotplug. Look monitors up by `name` if you need a stable key.
 
 The active monitor is the one with focus. A monitor becomes active when keyboard focus lands on one of its windows, or when the pointer moves onto it, even if it has no windows.
 

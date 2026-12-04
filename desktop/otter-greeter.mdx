@@ -63,6 +63,8 @@ To host the greeter on Hyprland, comment out the Zoolander line and uncomment th
 
 `otter-greeter-zoolander.lua` is a greeter-only Zoolander config. It turns off XWayland, server-side decorations, borders, gaps, blur, and animations. Its `startup` handler launches `otter-wallpaper`, `otter-theme-gen`, and `otter-greeter-ui`. `otter-greeterd` sets `XDG_CURRENT_DESKTOP=Zoolander` in the greeter environment.
 
+With several monitors, the login screen shows on each of them. On Zoolander, typing goes to the one under the pointer, and the pointer starts in the middle of the [primary output](/zoolander/configuring/monitors#primary-output).
+
 ## Authentication
 
 - PAM handles password authentication

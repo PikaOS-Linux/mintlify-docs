@@ -51,6 +51,9 @@ longitude = -0.1276
 cache_path = ""
 write_cache = true
 watch_seconds = 900
+temperature_unit = auto     # auto, celsius or fahrenheit
+wind_speed_unit = auto      # auto, kmh or mph
+precipitation_unit = auto   # auto, mm or inch
 ```
 
 - `auto_location`: `true` derives city and coordinates from your public IP (via `ipapi.co`) before fetching. Command-line locations still win
@@ -59,5 +62,8 @@ watch_seconds = 900
 - `cache_path`: cache file location. Empty uses the default XDG cache location
 - `write_cache`: write the bar widget cache after each fetch
 - `watch_seconds`: refresh interval in seconds. `0` fetches once and exits. Config reloads between refreshes, so you can change location without restarting the daemon
+- `temperature_unit`, `wind_speed_unit`, `precipitation_unit`: the unit each reading shows in. Set each one on its own. An unknown value makes the whole file invalid, and `otter-weather` ignores it with a warning
+
+`auto` follows your measurement locale: `LC_ALL`, else `LC_MEASUREMENT`, else `LANG`. United States and Liberia locales (`en_US`, `en_LR`) use Fahrenheit, mph and inches. Myanmar (`my_MM`) uses mph and inches with Celsius. Every other locale is metric. The cache records the units it was written in, so the bar widget and `--layer` label each reading in the units it was written in.
 
 <Tip>Find your coordinates at [Open-Meteo's geocoding API](https://open-meteo.com/en/docs/geocoding-api) or use a site like [latlong.net](https://www.latlong.net).</Tip>

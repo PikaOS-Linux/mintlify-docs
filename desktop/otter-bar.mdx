@@ -14,7 +14,7 @@ description: "Status bar for workspaces, tray, volume, MPRIS, battery, and other
 - Battery via UPower (auto-hides when no battery)
 - Brightness from `/sys/class/backlight/`
 - Power profiles (power-profiles-daemon / tuned-ppd)
-- CPU, temperature, memory, and network widgets
+- CPU, CPU temperature (`cpu_temp`), GPU temperature (`gpu_temp`), memory, and network widgets
 - Volume via PipeWire with scroll-to-adjust and device popup
 - MPRIS media player: left-click opens playback controls; middle-click toggles play/pause. Intentionally blurred artwork covers the full popup with aspect-preserving cropping.
 - System tray (StatusNotifierItem) with context menus
@@ -80,6 +80,12 @@ dnd_enabled = true
 
 Widget color fields are optional. Omit them to inherit from [theme.conf](/configuration/themes). Saving `theme.conf` updates bar widget colors without editing `otter-bar.conf`.
 
+### Section sizes
+
+Each layout section takes the room its widgets need. The left section packs from the left edge and the right section from the right edge. The center section stays centred on the bar, unless that would overlap a neighbour, and then it moves aside. A crowded section grows into space that an emptier one leaves. `layout_padding` (default `8`) is the gap between widgets and between sections.
+
+A section only drops widgets when all the widgets need more than the whole bar. Then any section that needs no more than an equal share keeps all of its widgets, and the others split the rest. Side bars lay out the same way.
+
 ### Left and right bars
 
 Set `general_position = left` or `right` to run the bar down the side of the screen. It is useful on ultrawide monitors, where width is cheaper than height.
@@ -116,7 +122,9 @@ Add `nightlight` to any layout section. Left-click enables or disables [otter-ni
 
 ### Keyboard layout
 
-Add `keyboard_layout` to a layout section to show the current XKB layout. Set `keyboard_layout_notify_on_change = true` to show layout changes through `otter-osd`. Niri and Hyprland report layouts over native IPC. Other compositors rely on Wayland keyboard events.
+Add `keyboard_layout` to a layout section to show the current XKB layout. Set `keyboard_layout_notify_on_change = true` to show layout changes through `otter-osd`. Set `keyboard_layout_short_name = true` to show the layout's short name in capitals, such as `EN` or `FR`, instead of its full name. The change popup keeps the full name.
+
+On [Zoolander](/zoolander/overview), the bar follows layout changes over Zoolander's control socket, whichever window has focus. Niri and Hyprland report layouts over native IPC. Other compositors rely on Wayland keyboard events, so updates in the background depend on the compositor.
 
 ### System tray
 
@@ -125,6 +133,12 @@ Set `system_tray_always_show = true` to show tray icons without the expand butto
 With more than one output, each bar expands and collapses its own tray. Clicking the expand button changes only the bar you clicked. The width eases over `system_tray_animation_duration` milliseconds (default `750`), stepped on that output's frame callbacks.
 
 Tray menus blur only their visible panels when theme blur is on. Reserved space beside a cascading submenu stays clear.
+
+A tray menu opens at once from the last layout the app sent, even when the app is slow to answer, and the bar never waits on it. A menu taller than its popup, such as Steam's, keeps its scroll position while the app updates it.
+
+### Temperature widgets
+
+`cpu_temp` shows the CPU temperature. `gpu_temp` shows the first GPU sensor it finds (amdgpu, nouveau, xe or i915), so both temperatures can sit on the bar. The two widgets look the same and take the same keys, with the `cpu_temp_` or `gpu_temp_` prefix. The value changes color at `warning_temp` and `critical_temp`: `70` and `85` for the CPU, `80` and `95` for the GPU. Click either one to list every hwmon sensor.
 
 ### Weather widget
 

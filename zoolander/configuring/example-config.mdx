@@ -236,6 +236,9 @@ end
 --   vrr: "off", "always", "fullscreen" (while one window covers the output)
 --        or "fullscreen_game" (only while that window is a game)
 --   hdr: "off", "auto" (while HDR content is on screen) or "always"
+--   allow_tearing: lets a window covering an output skip vblank; nothing else
+--        changes. Which ones: those asking for it, every one with
+--        immediate_fullscreen = "on", or games too with immediate_fullscreen = "game"
 zl.set_presentation({
     vrr = "off",
     hdr = "auto",
@@ -302,6 +305,8 @@ zl.bind(SUPER, "q", function() zl.close_window() end, { description = "Close win
 zl.bind(SUPER, "f", function() zl.toggle_fullscreen() end, { description = "Fullscreen" })
 zl.bind(SUPER, "v", function() zl.toggle_floating() end, { description = "Float window" })
 zl.bind(SUPER, zl.KEY_TAB, function() zl.toggle_overview() end, { description = "Overview" })
+zl.bind(SUPER, "r", function() zl.cycle_column_width("next") end, { description = "Next column width" })
+zl.bind(SUPER + SHIFT, "r", function() zl.cycle_column_width("previous") end, { description = "Previous column width" })
 zl.bind(SUPER + SHIFT, "q", function() zl.exec_command("otter-logout") end, { description = "Log out" })
 
 -- Alt+Tab opens the window switcher on the previous window and steps on while
@@ -392,8 +397,8 @@ rule("app_id", "^(com.saivert.pwvucontrol)$", true)
 rule("app_id", "^(org.pulseaudio.pavucontrol)$", true)
 rule("app_id", "^(nm-connection-editor)$", true)
 
--- Steam games and gamescope count as games, which vrr = "fullscreen_game"
--- in monitors.lua goes by.
+-- Steam games and gamescope count as games, which vrr = "fullscreen_game" and
+-- immediate_fullscreen = "game" go by; content = "none" takes a game out.
 zl.add_window_rule("app_id", "^(steam_app_.*)$", { content = "game" })
 zl.add_window_rule("app_id", "^(gamescope)$", { content = "game" })
 -- mpv is video, and keeps the screen awake while it is open.

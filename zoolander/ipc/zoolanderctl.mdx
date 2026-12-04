@@ -32,11 +32,13 @@ zoolanderctl action switch_windows next
 | `status` | Reload counters, config state, decoration state and renderer. | `OK reloads=N fails=N config_ok=BOOL ssd=on\|off renderer="..."` |
 | `reload` | Reload the config now. | `OK reload ok`, or `ERR` and the error message |
 | `workspace NAME` | Whether a workspace has windows. | `OK occupied`, `OK empty` or `ERR unknown workspace` |
+| `keyboard-layout` | The active keyboard layout: its group index, a tab, and its name. | `OK keyboard-layout 0<TAB>English (US)`, or `ERR no keyboard` |
+| `watch-keyboard-layout` | The same, then one line each time the layout changes, until you close the connection. | The `OK` line, then `EVENT keyboard-layout 1<TAB>English (UK)` lines |
 | `eval LUA` | Run Lua in the live config runtime and return its first result. | `OK <result>` or `ERR <error>` |
 | `action NAME [ARGS...]` | Run one action that a bind can call, by name. | `OK true` or `OK false` for most, or `ERR <reason>` |
 | `monitors` | Every output: monitor identity, layout, current mode and mode list, scanout, direct scanout, HDR and colour state. | `OK N outputs`, then a report |
 | `monitors-json` | The same as one line of JSON, including outputs that are turned off. | `OK json`, then one JSON line |
-| `clients` | Every window: identifier, app_id, title, pid, workspace, output, geometry and state. | `OK N clients`, then a report |
+| `clients` | Every window: identifier, app_id, title, pid, workspace, output, geometry, state, pointer constraint, content type, tearing and VRR. | `OK N clients`, then a report |
 | `clients-json` | The same as one line of JSON. | `OK json`, then one JSON line |
 | `layers` | Every layer-shell surface, by output and layer. | `OK N layers`, then a report |
 | `layers-json` | The same as one line of JSON. | `OK json`, then one JSON line |
@@ -212,6 +214,8 @@ window <identifier> -> "Terminal"
   tag: ""
   group: none
   tab group: none
+  pointer: confine_cursor off, client constraint none
+  content: none (from client), tearing: false, vrr: false
 ```
 
 `clients-json` prints one line holding an array with an object per window:
@@ -229,6 +233,8 @@ window <identifier> -> "Terminal"
 | `floating`, `fullscreen`, `maximized`, `minimized`, `focused`, `urgent`, `pinned` | Window state flags. `focused` means keyboard focus. |
 | `group` | The spatial group the window belongs to as `{ id, kind, name }`, or `null`. |
 | `tab_group` | The tiled tab group as `{ id, front }`, or `null`. |
+| `content` | The window's [content type](/zoolander/configuring/variables#content-type) as `{ type, from }`. `type` is `none`, `photo`, `video` or `game`. `from` is `client` when the client declared it, or `rule` when a `content` window rule set it. |
+| `tearing`, `vrr` | Whether the window's frames tear and show at a variable refresh rate, as the output's next frame would decide them. |
 
 In the text form, an X11 window shows `kind: xwayland` and a `class:` and `instance:` line, and an unknown pid shows as `pid: unknown`.
 

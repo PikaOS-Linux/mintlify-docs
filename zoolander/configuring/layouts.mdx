@@ -235,7 +235,7 @@ zl.set_scrolling({ width_presets = { 1/3, 1/2, 2/3, 1 } })
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
-| `width_presets` | Widths `zl.cycle_column_width` steps through, as shares of the screen in `(0, 1]`. List 1 to 8 values in ascending order. On a vertical strip they are heights. | list of numbers | `{ 1/3, 2/3, 1 }` |
+| `width_presets` | Widths `zl.cycle_column_width` steps through, as shares of the screen in `(0, 1]`. List 1 to 8 values in ascending order. On a vertical strip they are heights. | list of numbers | `{ 1/3, 1/2, 2/3, 1 }` |
 
 A list that is empty, too long, out of order or out of range raises `zl.set_scrolling: width_presets must be 1..8 ascending fractions in (0, 1]`.
 
@@ -249,7 +249,7 @@ A list that is empty, too long, out of order or out of range raises `zl.set_scro
 
 All three return `true` when they acted. `zl.cycle_column_width` and `zl.move_column` act only in Scrolling.
 
-The `layouts.lua` module in `config/ferreo` binds them like this:
+The [starter config](/zoolander/configuring/example-config#keybinds-lua) binds <kbd>Super</kbd> + <kbd>R</kbd> and <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> to the next and previous width. The `layouts.lua` module in `config/ferreo` binds all three like this:
 
 | Keys | Action |
 | --- | --- |
@@ -289,6 +289,14 @@ In `dwindle`, `master_stack`, `grid`, `spiral` and `scrolling`, a pointer move k
 Hold <kbd>Alt</kbd> during the drag to float the window out of the tiling instead. Press <kbd>Esc</kbd> to put everything back.
 
 Floating windows, `monocle`, `floating` and the spatial layouts keep their own pointer moves. To drop a window on another workspace, see [Move windows in the overview](/zoolander/configuring/variables#move-windows-in-the-overview).
+
+## Stacking order
+
+In every layout, floating windows stack above the tiles. A window that opens or takes focus comes to the front of the tiles, or of the floating windows if it floats. Its dialogs come with it, so a dialog never ends up behind its parent window.
+
+A window you maximize out of a tile stays with the tiles. A window that opens after it shows in front of it, and focusing the maximized window covers the tiles again. Windows you floated by hand stay above every tile.
+
+Floating a window by hand, or tiling it again, moves it to its new place with the window move animation. A fullscreen window covers the layout's own chrome, such as Accordion's preview titles and trays.
 
 ## Tab groups
 

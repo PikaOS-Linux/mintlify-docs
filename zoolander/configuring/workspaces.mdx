@@ -229,7 +229,7 @@ Dim the windows behind an open special workspace with the `special` strength in 
 
 Zoolander has no built-in per-monitor workspace sets. The `split_workspaces.lua` module below is a user module from a working config. It is not part of Zoolander. Copy it beside your `init.lua` to use it.
 
-It gives each monitor its own numbered set. With `workspace_count = 5`, the first monitor owns workspaces 1 to 5, the second 6 to 10, and so on. Super+1 to Super+5 always pick from the active monitor's set.
+It gives each monitor its own numbered set. With `workspace_count = 5`, the first monitor owns workspaces 1 to 5, the second 6 to 10, and so on. Monitors take their sets in Zoolander's [monitor order](/zoolander/configuring/monitors#primary-output), primary first, not in the order they lit up. Super+1 to Super+5 always pick from the active monitor's set.
 
 ```lua
 -- init.lua
@@ -263,7 +263,7 @@ zl.bind_axis(zl.MOD_LOGO, zl.AXIS_UP, split.cycle_workspaces("prev"))
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `workspace_count` | Workspaces per monitor. | positive integer | required |
-| `monitor_priority` | Monitor names in slot order. The first name owns 1 to N, the second N+1 to 2N. Other monitors get the next free slot when first seen. | list of strings | `{}` |
+| `monitor_priority` | Monitor names in slot order. The first name owns 1 to N, the second N+1 to 2N. Other monitors take the slots after these, in monitor order. | list of strings | `{}` |
 | `enable_wrapping` | Wrap from the last workspace to the first, and back, when cycling. | boolean | `false` |
 | `keep_focused` | After a remap, keep the workspace each monitor showed, if it is still in that monitor's set. | boolean | `true` |
 | `enable_persistent_workspaces` | Mark every mapped workspace persistent. | boolean | `true` |
@@ -274,7 +274,7 @@ Each function except `setup` and `get_amount_of_workspaces` returns a callback f
 
 | Function | Arguments | Description |
 | --- | --- | --- |
-| `setup` | `options` | Stores the options and registers `config_reloaded`, `output_added` and `output_removed` handlers that map every monitor's set. |
+| `setup` | `options` | Stores the options and registers `config_reloaded`, `output_added` and `output_removed` handlers that map the monitors' sets. |
 | `workspace` | `index` | Switches to `index` (1 to N) in the active monitor's set. `"+1"` and `"-1"` step relative to the current one. |
 | `move_to_workspace` | `index` | Moves the focused window to `index` in the active monitor's set and follows it. |
 | `move_to_workspace_silent` | `index` | Same, without following. |
@@ -284,7 +284,7 @@ Each function except `setup` and `get_amount_of_workspaces` returns a callback f
 
 ### How it works
 
-The module uses only the public API. On each event, it walks the monitors with `zl.monitor_count` and `zl.monitor_info`. For each monitor, it creates the monitor's workspaces with `zl.workspace_on_monitor` and marks them with `zl.set_workspace_persistent`. Then it shows the workspace the monitor had before, or the first of its set. When a monitor disconnects, the module remembers that monitor's workspace and remaps the rest.
+The module uses only the public API. On each event, it walks the monitors with `zl.monitor_count` and `zl.monitor_info`. For each monitor, it creates the monitor's workspaces with `zl.workspace_on_monitor` and marks them with `zl.set_workspace_persistent`. Then it shows the workspace the monitor had before, or the first of its set. A reload maps every monitor again. An arriving monitor maps itself and any monitor whose set it moved. When a monitor disconnects, the module remembers that monitor's workspace and remaps the rest. The disconnected monitor keeps its set until the next monitor arrives or the config reloads.
 
 <Accordion title="split_workspaces.lua">
 
@@ -292,7 +292,6 @@ The module uses only the public API. On each event, it walks the monitors with `
 local module = {}
 local config
 local slots = {}
-local next_slot = 1
 local last_active = {}
 
 local function monitors()
@@ -303,15 +302,8 @@ local function monitors()
     return values
 end
 
-local function monitor_slot(name)
-    if slots[name] then return slots[name] end
-    slots[name] = next_slot
-    next_slot = next_slot + 1
-    return slots[name]
-end
-
 local function map_monitor(monitor)
-    local slot = assert(monitor_slot(monitor.name))
+    local slot = assert(slots[monitor.name])
     local first = (slot - 1) * config.workspace_count + 1
     local previous = tonumber(last_active[monitor.name] or monitor.active_workspace.name)
     last_active[monitor.name] = nil
@@ -332,6 +324,26 @@ local function map_all()
     for _, monitor in ipairs(monitors()) do map_monitor(monitor) end
 end
 
+-- Ranges follow zoolander's monitor order (the primary output first), never the order outputs arrived in, so a
+-- reload or a monitor waking up cannot hand one screen's workspaces to the other. An output that goes away keeps
+-- its range until the next output arrives or the config reloads. A reload maps every monitor; an arriving output
+-- maps itself and any monitor whose range it moved.
+local function assign(added)
+    local previous = slots
+    slots = {}
+    for index, name in ipairs(config.monitor_priority) do slots[name] = index end
+    local next_slot = #config.monitor_priority + 1
+    for _, monitor in ipairs(monitors()) do
+        if not slots[monitor.name] then
+            slots[monitor.name] = next_slot
+            next_slot = next_slot + 1
+        end
+    end
+    for _, monitor in ipairs(monitors()) do
+        if not added or monitor.name == added.name or slots[monitor.name] ~= previous[monitor.name] then map_monitor(monitor) end
+    end
+end
+
 local function output_removed(monitor)
     last_active[monitor.name] = monitor.active_workspace.name
     map_all()
@@ -339,7 +351,7 @@ end
 
 local function resolve(value)
     local monitor = assert(zl.monitor_info(zl.active_monitor_index()))
-    local first = (assert(monitor_slot(monitor.name)) - 1) * config.workspace_count + 1
+    local first = (assert(slots[monitor.name]) - 1) * config.workspace_count + 1
     local current = tonumber(monitor.active_workspace.name) or first
     if value == "+1" or value == "-1" then
         local target = current + tonumber(value)
@@ -369,14 +381,11 @@ function module.setup(value)
         names[name] = true
     end
     config = value
-    slots = {}
     last_active = {}
-    for index, name in ipairs(config.monitor_priority) do slots[name] = index end
-    next_slot = #config.monitor_priority + 1
     if config.keep_focused == nil then config.keep_focused = true end
     if config.enable_persistent_workspaces == nil then config.enable_persistent_workspaces = true end
-    zl.on("config_reloaded", map_all)
-    zl.on("output_added", map_monitor)
+    zl.on("config_reloaded", assign)
+    zl.on("output_added", assign)
     zl.on("output_removed", output_removed)
 end
 
@@ -405,7 +414,7 @@ function module.grab_rogue_windows()
         local active = assert(zl.monitor_info(zl.active_monitor_index()))
         local mapped = {}
         for _, monitor in ipairs(monitors()) do
-            local first = (assert(monitor_slot(monitor.name)) - 1) * config.workspace_count + 1
+            local first = (assert(slots[monitor.name]) - 1) * config.workspace_count + 1
             for index = first, first + config.workspace_count - 1 do mapped[tostring(index)] = true end
         end
         for _, window in ipairs(zl.get_windows()) do

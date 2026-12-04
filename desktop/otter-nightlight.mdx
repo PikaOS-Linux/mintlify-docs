@@ -63,9 +63,12 @@ start_hour = 20
 start_minute = 0
 end_hour = 6
 end_minute = 0
+transition_ms = 1000
 ```
 
 Times are local 24-hour clock.
+
+Every temperature change fades in over `transition_ms` milliseconds (default `1000`): turning Night Light on or off, a schedule start or end, and a new temperature. `0` switches at once. A change during a fade starts from the temperature on screen. The daemon only wakes up more often while a fade runs.
 
 ## Dependencies
 

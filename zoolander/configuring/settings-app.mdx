@@ -35,7 +35,7 @@ Each setting shows where its value comes from:
 | A locked control with **Set in file:line by code** | Code computes the value, for example from a variable or a function call. The **Open in editor** button opens that line. |
 | A **Default** badge | The config does not set it, so the default applies. Changing it inserts the value into your existing call for that setter, or adds a call when there is none. |
 
-Every changed value can be reset to its default, which removes it from the file again.
+Every changed value can be reset to its default, which removes it from the file again. A setting you switch back to the value it showed counts as unchanged, so Apply writes nothing for it.
 
 A curve or other table that several calls share by name, such as `local fluent_decel = { ... }`, is edited where the `local` defines it, so every call that uses it changes. To change one animation only, choose **Use a separate curve for this animation**. That call then gets a literal of its own when you apply.
 
@@ -104,7 +104,7 @@ The **Arrangement** card draws the enabled outputs to scale at their logical siz
 | Display | On or off, primary (where X11 apps and popups open), resolution grouped by aspect ratio, refresh rate, scale (with a custom slider) and orientation |
 | Colour & HDR | HDR mode, bit depth, SDR brightness and saturation with a preview, and under **Advanced HDR** the SDR white and black levels, the SDR transfer function and the display's own luminance values (**Use EDID** by default) |
 | Sync | Variable refresh rate |
-| All displays | The `zl.set_presentation` defaults that apply wherever an output sets nothing: tearing, immediate fullscreen, direct scanout, VRR, HDR, and under **Advanced** the SDR levels and partial repaints |
+| All displays | The `zl.set_presentation` defaults that apply wherever an output sets nothing: tearing, immediate fullscreen (**Off**, **All fullscreen windows** or **Games**), direct scanout, VRR, HDR, and under **Advanced** the SDR levels and partial repaints |
 
 A setting the output leaves unset shows what it inherits, such as **Inherits global (Auto)**, and the **Inherit** choice clears the output's own value. Choices the display does not support are disabled, for example HDR on a display without it. Real modes and capabilities come from the running compositor. Without it, the page shows your saved output rules only.
 
@@ -149,7 +149,7 @@ Wherever an option names a shader, the control is a dropdown of the built-in sha
 
 ### Animations
 
-The global switch heads the page, followed by the shared duration and easing of `zl.set_animations`. Each animation leaf is an expander with its on/off switch, a thumbnail of its curve and a summary. Open one to set its duration, style, `percent` and curve. A leaf the config never sets shows its built-in values:
+The global switch heads the page, followed by the shared duration and easing of `zl.set_animations`. When your config sets neither `zl.set_animations_enabled` nor `enabled` in `zl.set_animations`, the switch writes `enabled` into your `zl.set_animations` call, if you have one. Each animation leaf is an expander with its on/off switch, a thumbnail of its curve and a summary. Open one to set its duration, style, `percent` and curve. A leaf the config never sets shows its built-in values:
 
 | Leaf | On | Duration | Style |
 | --- | --- | --- | --- |
