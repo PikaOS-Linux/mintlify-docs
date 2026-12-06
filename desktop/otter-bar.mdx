@@ -23,6 +23,7 @@ description: "Status bar for workspaces, tray, volume, MPRIS, battery, and other
 - Keyboard layout indicator (`keyboard_layout`)
 - Weather from the `otter-weather` cache
 - Custom button widgets with an icon and a command
+- Auto-hide with a hide delay and a two-pixel edge target
 - HiDPI scaling per output
 
 ## Usage
@@ -65,6 +66,8 @@ general_height = 32
 general_position = top          # top, bottom, left or right
 general_vertical_width = 48     # width of a left or right bar
 general_padding = 8
+general_auto_hide = false       # slide off the edge when the pointer leaves
+general_auto_hide_delay = 500   # ms the pointer must be away before the bar hides
 
 # Comma-separated widget layout (left to right)
 layout_left = workspaces, active_window
@@ -85,6 +88,12 @@ Widget color fields are optional. Omit them to inherit from [theme.conf](/config
 Each layout section takes the room its widgets need. The left section packs from the left edge and the right section from the right edge. The center section stays centred on the bar, unless that would overlap a neighbour, and then it moves aside. A crowded section grows into space that an emptier one leaves. `layout_padding` (default `8`) is the gap between widgets and between sections.
 
 A section only drops widgets when all the widgets need more than the whole bar. Then any section that needs no more than an equal share keeps all of its widgets, and the others split the rest. Side bars lay out the same way.
+
+### Auto-hide
+
+Auto-hide is off by default. Set `general_auto_hide = true`, or switch on Auto Hide in [otter-settings](/desktop/otter-settings). It works like auto-hide on the [dock](/desktop/otter-dock) and [taskbar](/desktop/otter-taskbar). Once the pointer has been off the bar for `general_auto_hide_delay` milliseconds (default `500`), the bar slides off its edge and leaves a two-pixel strip. Touch that strip to bring the bar back.
+
+While auto-hide is on, the bar reserves no space, so windows use the whole screen and the bar slides in over them. The bar stays shown while one of its popups, menus, or tooltips is open, or while you type in a widget. Each monitor's bar hides on its own.
 
 ### Left and right bars
 
