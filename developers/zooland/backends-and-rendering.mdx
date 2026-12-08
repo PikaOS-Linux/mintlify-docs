@@ -151,14 +151,14 @@ The backend also parses EDID colorimetry, sets the connector `content type`, and
 
 ## Renderer contract
 
-`render.api.RendererVTable` has twelve operations, two capability flags, and optional entries such as guarded SHM:
+`render.api.RendererVTable` has twelve operations, two capability flags, and optional entries such as guarded SHM and kept backdrop blurs:
 
 ```text
 import_shm     update_shm     destroy_texture  import_dmabuf
 read_pixels    formats        begin_pass       wait_fence
 create_target  destroy_target clear_target     read_target
 samples_after_end  fences_dmabuf_reads  guarded_shm
-flush_uploads      release_fence
+flush_uploads      release_fence      blur_backdrops
 ```
 
 - Imports take plain `ShmSource` and `DmabufSource` descriptors. Their `from_buffer` functions adapt a core buffer.
@@ -172,9 +172,27 @@ flush_uploads      release_fence
 - `flush_uploads` sends texture copies queued since the last pass to the GPU on their own, so the next pass does not start with them. It does nothing inside a pass. Zoolander calls it once per event-loop turn that updated a texture, after that turn's repaints.
 - `release_fence` hands out a sync_file that signals once the GPU is done with every client dma-buf the passes so far sampled, or nothing when the renderer has none. The compositor gives it to explicit-sync release points at submit. See [dma-buf and explicit sync](/developers/zooland/architecture#dma-buf-and-explicit-sync).
 
-`begin_pass(target, damage)` accepts overlapping damage rectangles. The renderer clips and de-overlaps them, and may widen coverage to a bounding box. A `Pass` records solid rectangles, gradients, rounded borders, shadows, textures, blur, `occlude`, and `end`, in submission order.
+`begin_pass(target, damage)` accepts overlapping damage rectangles. The renderer clips and de-overlaps them, and may widen coverage to a bounding box. A `Pass` records solid rectangles, gradients, rounded borders, shadows, textures, blur, `occlude`, `backdrop`, and `end`, in submission order.
 
 `occlude` names target rectangles that later draws cover opaquely. Until the next call, draws skip them. A texture draw's `opaque_box` marks the part of its destination that is opaque, which draws without blending at full alpha. Both renderers derive culled and unblended areas from `render/pass_clip.otr`.
+
+### Kept backdrop blur
+
+`Pass.backdrop` says that everything the pass has drawn so far is the backdrop a `BlurBackdrop` names by `slot` and `key`. The caller changes the key whenever anything drawn before the call may differ. Zoolander uses one slot per output, with a key over the backdrop colour, the background and bottom layers (their surfaces' commits, placement and opacity), the output's geometry, scale and transform, and the blur settings.
+
+A renderer with `blur_backdrops` (Vulkan) keeps level 1 of a blur of that backdrop per slot. A later blur in the pass with the same chain (size, passes, resolution, contrast, vibrancy) whose reach no draw since has touched is finished from it: one draw inside the pass instead of a chain of levels, with the same pixels the chain gives. A pass with `capture` or `backdrop_only`, damaged whole and with no occluders while it draws the backdrop, makes the kept blur. A different key, chain, target size or format, or output colour drops it, as do the idle trim and `release_backdrop`. `kept_backdrop` reports a slot's key.
+
+With `backdrop_only`, every later blur in the pass with the backdrop's chain shows the backdrop alone, whatever was drawn over it before the blur. Vulkan finishes such blurs from the kept image, and the software renderer blurs a copy of the target taken at the `backdrop` call, so the two still match pixel for pixel. Without `backdrop_only`, the software renderer keeps nothing and blurs every time.
+
+### Linear blending on HDR outputs
+
+A pass whose target's output colour is HDR (PQ, HLG or extended linear) composites in linear light, as KWin and Mutter do. `color.linear_blend` names that light: the output's primaries, with 1 at 80 cd/m² as in scRGB. Every draw converts its content into it, including tone mapping and the SDR-on-HDR controls, so alpha, antialiased edges, shadows, translucency and blur mix light rather than perceptual codes. SDR outputs blend in their own encoding as before.
+
+Draws land in a twin that holds the frame in that light between passes, so partial repaint stays as cheap as in SDR. The pass's last step encodes its damage into the target with `color.prepare(color.encoded(light), output)`. The target keeps the output's own encoding, so direct scanout, the cursor plane, screen capture and the KMS colour state are unchanged. The twin is filled from the whole target, decoded, whenever it holds no frame for the pass's output colour: when new, for another colour, after a failed pass, or after a `copy_target` or `clear_target`. A pass in SDR frees it.
+
+A blur in linear light averages light, but its contrast, vibrancy, brightness and noise act on codes (the light against the output's SDR white raised to 1/2.2, `blur_params.linear_codes_power`), so they look as they do in SDR. Light past SDR white keeps its excess.
+
+The software renderer's twin is premultiplied `f32` light (`render/swrender_linear.otr`), and its drawing routines are generic over the canvas they write. The Vulkan renderer's twin is an `R16G16B16A16_SFLOAT` image (`render/vk_linear.otr`), allocated as a target at priority 1.0. Its blur levels and kept backdrop blur follow the twin's format, so they are FP16 too. The pass ends in the same submission with one more draw that copies the twin's damage 1:1, nearest and unblended, into the target through the encoding conversion.
 
 ### Software renderer
 
@@ -189,7 +207,8 @@ The software renderer (`render/swrender*.otr`) is the pixel reference. It sample
 - The pipelines every desktop frame draws with are built when a scanout or capture target of a new format is wrapped, so a cold driver cache compiles them while outputs are set up, not on the first frames. Other pipelines are built on first use. All are cached on disk under `zooland/` in a cache directory the compositor supplies. Zoolander passes `$XDG_CACHE_HOME`, or `~/.cache`.
 - A timeline semaphore decides when images, memory, and bindless slots are freed, and when a command slot can be reused. Each submission takes the slot of the oldest one the GPU has finished. While none has finished, the renderer adds a slot, up to eight, and only past that does the compositor wait. The grown slots are given back once the GPU is idle.
 - SHM damage is copied through a staging ring before `update_shm` returns. Copies queued outside a pass go to the GPU through `flush_uploads`. On an integrated or CPU device, a texture may live in host-visible memory instead.
-- After ten seconds without a pass, the staging ring, blur scratch images, and host-written textures are released.
+- Each blur runs its levels with the pass's rendering ended, each level moving its source and destination in one barrier command, and draws its last level into the resumed pass. A blur finished from a kept backdrop does not end the pass at all.
+- After three seconds without a pass, the staging ring, blur scratch images, kept backdrop blurs, and host-written textures are released.
 - 1:1 draws sample nearest and scaled draws filter linearly. Blur uses dual Kawase, so it is not pixel-identical to the software renderer.
 
 Optional device extensions are one table, `optional_extensions` in `render/vk_instance.otr`. Each entry sets a `Caps` field. An extension that gates a feature is enabled only when the driver reports that feature too, and device creation logs each one as `enabled` or `unavailable`. Code that uses an extension falls back when it is off:
@@ -233,7 +252,7 @@ Zoolander picks its backend in `otr/backend_bootstrap.otr`. It uses DRM when ask
 | Variable | Effect |
 | --- | --- |
 | `ZOOLAND_VK_VALIDATION=1` | Loads the Khronos validation layer |
-| `ZOOLAND_VK_TIMING=1` | Logs GPU time per part of a submit and per-frame counters once a second |
+| `ZOOLAND_VK_TIMING=1` | Logs GPU time per part of a submit and per-frame counters once a second. The counter line ends with `blur levels N kept M`: the blur levels drawn and the blurs finished from a kept backdrop in that second. |
 
 These switches in `render/vk_timing.otr` are for measurement only:
 
@@ -241,6 +260,7 @@ These switches in `render/vk_timing.otr` are for measurement only:
 | --- | --- |
 | `ZOOLAND_VK_DEBUG_NO_FOREIGN=1` | Never acquires or releases dma-buf images. This breaks the ownership rules. |
 | `ZOOLAND_VK_DEBUG_FULL_DAMAGE=1` | Every pass redraws its whole target |
+| `ZOOLAND_VK_DEBUG_NO_BLUR_CACHE=1` | Keeps no backdrop blur, so every blur runs its whole chain |
 | `ZOOLAND_VK_DEBUG_NO_HOST_TEXTURES=1` | Keeps SHM textures in device memory, filled by staging copies |
 | `ZOOLAND_VK_DEBUG_SOLID_TEXTURES=1` | Draws every texture as an opaque grey fill |
 | `ZOOLAND_VK_DEBUG_NONUNIFORM_TEXTURES=1` | Batches quads of different textures into one draw |

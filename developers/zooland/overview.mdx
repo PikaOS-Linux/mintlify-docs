@@ -31,7 +31,7 @@ The package root is `otr/` in the `zooland` repository. You import modules by th
 | Event loop | `loop/loop.otr`, `loop/timer.otr`, `loop/signal.otr` | epoll loop, timer heap on one timerfd, deferred calls, POSIX signals |
 | Server | `server.otr`, `library.otr`, `shared_host.otr` | Listening socket, clients, resources, registry, the semantic stores, and the host type handlers run with |
 | Core protocols | `core/` | `wl_compositor`, `wl_surface`, `wl_subcompositor`, `wl_shm`, `wl_output`, regions, callbacks, the surface commit pipeline |
-| Shells | `shell/` | `xdg_shell`, layer shell, session lock, Xwayland shell |
+| Shells | `shell/` | `xdg_shell`, layer shell, session lock, Xwayland shell, `xx_pip_v1` picture-in-picture |
 | Seat | `seat/` | `wl_seat`, pointer, keyboard, touch, grabs, data device, drag and drop, xkbcommon keymaps |
 | dma-buf | `dmabuf/` | `zwp_linux_dmabuf_v1`, feedback tables, `wl_drm`, the DRM syncobj manager |
 | Extensions | `ext/` | Every other protocol, each declared as a global descriptor in `ext/globals.otr` |

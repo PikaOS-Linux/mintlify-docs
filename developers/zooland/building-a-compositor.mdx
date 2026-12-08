@@ -213,6 +213,8 @@ pub fn layer(ctx: &mut H, _: u8, args: policy.Args) void {
 
 `register_layer_shell`, `register_session_lock`, and `register_xwayland_shell` follow the same pattern. The layer-shell and session-lock globals filter clients through their `authorize` hooks. The Xwayland shell global always filters through the host's Xwayland authorization.
 
+`shell.pip.role.register` publishes `xx_pip_shell_v1`. `get_pip` gives an `xdg_surface` the picture-in-picture role, which follows the `xdg_surface` configure flow. The role latches `set_origin` and `set_origin_rect` on commit and refuses the pip's own surface as its origin. It enforces the acknowledged `configure_bounds` (`invalid_size`), unmaps and resets on a null buffer, and checks move and resize serials. Its `policy` hook hears `policy.PipEvent`s: `new_pip`, `initial_commit`, `map`, `unmap`, `destroyed`, `app_id`, `size_committed`, `request_move` and `request_resize`. Answer `initial_commit` with `shell.pip.role.configure`, or refuse the surface with `close`. Without a hook, a surface is configured at the size it picks. Zoolander places pip windows in its own policy: the home corner, the on-top band, every workspace, and no focus on map.
+
 ### Extension globals
 
 Each extension module declares its globals as descriptors listed in `ext/globals.otr`. You choose which to publish. For each one:
