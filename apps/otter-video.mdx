@@ -1,7 +1,7 @@
 ---
 title: "otter-video"
 sidebarTitle: "Video player"
-description: "Otter Shell's video player: zero-copy VA-API decoding, subtitles, track menus, chapters, resume, MPRIS, and mpv-style keys."
+description: "Otter Shell's video player: zero-copy VA-API decoding, subtitles, track menus, chapters, resume, picture-in-picture, MPRIS, and mpv-style keys."
 ---
 
 `otter-video` is Otter Shell's local video player. The picture fills the window, letterboxed. The controls (a floating panel with the timeline and buttons, plus the title) fade in when you move the pointer or press a key, and fade out after a moment.
@@ -23,6 +23,7 @@ otter-video --start=90 movie.mkv   # start at 90 seconds
 otter-video --pause movie.mkv      # open paused
 otter-video --fullscreen movie.mkv # open fullscreen
 otter-video --hwdec=no movie.mkv   # decode in software
+otter-video --pip movie.mkv        # go to picture-in-picture once the first picture shows
 ```
 
 One file plays with the other videos in its folder as the playlist, in [otter-files](/apps/otter-files) order. Several files make the playlist themselves. You can also open files by drag and drop, or through the otter-files picker: **Ctrl+O**, the folder button at the top left of the controls, or the **Open** button in an empty window.
@@ -48,6 +49,22 @@ A video that ends starts again by default. **L** turns that off and on for the w
 
 You can also set the speed from 0.25x to 4x with the pitch kept, raise the volume up to 150%, and adjust subtitle and audio delay. A-B loop, frame step, and aspect override are available too. Screenshots are saved as PNG in your Pictures folder.
 
+## Picture-in-picture
+
+Where the compositor offers picture-in-picture windows through the experimental `xx_pip_v1` protocol, as [Zoolander](/zoolander/configuring/variables#picture-in-picture) and KWin do, the controls have a picture-in-picture button to the left of fullscreen. **i** does the same. Without the protocol, neither the button nor the key is there.
+
+The video moves into a small floating window that opens from the picture, and keeps playing without a pause or a copy. The main window stays open and shows **Playing in picture-in-picture** with a **Bring it back** button.
+
+The picture-in-picture window takes the size the compositor gives it, or 480 pixels wide at the picture's shape, within the compositor's bounds. The picture is letterboxed in it. In the window:
+
+- Hover to show play or pause, back to the window (top left) and close (top right).
+- Drag the picture to move the window. Drag the border or a corner to resize it.
+- Double-click, or use the back button, to return the video to the main window. The video also returns when the compositor closes the window.
+- The close button pauses the video and returns it to the main window.
+- Keys work as in the main window.
+
+`--pip` moves the video into picture-in-picture as soon as its first picture shows.
+
 ## Keys
 
 `otter-video` follows mpv's defaults. Press **?** to see them all.
@@ -70,6 +87,7 @@ You can also set the speed from 0.25x to 4x with the pitch kept, raise the volum
 | **s** / **S** | Screenshot, with or without subtitles |
 | **A** | Aspect |
 | **f**, double click | Fullscreen (**Esc** leaves it) |
+| **i** | Picture-in-picture |
 | `<` / `>` | Previous or next file |
 | **o** | Show progress |
 | **Ctrl+O** | Open |

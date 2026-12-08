@@ -1,7 +1,7 @@
 ---
 title: "Variables"
 sidebarTitle: "Variables"
-description: "Every global Zoolander setting: input, floating windows, presentation, Xwayland, overview, window style, decorations, blur, dim, bell, and output size."
+description: "Every global Zoolander setting: input, floating windows, picture-in-picture, presentation, Xwayland, overview, window style, decorations, blur, dim, bell, and output size."
 ---
 
 Zoolander reads its settings from Lua setter calls in `~/.config/zoolander/init.lua`. Each setter owns one group of options. This page lists every option of the global setters, with its type, range and default.
@@ -137,6 +137,37 @@ Nothing rises while:
 - a popup grab or an exclusive layer-shell keyboard grab is active
 - the screen is locked, the overview is open, or the window picker covers the windows
 
+## Picture-in-picture
+
+`zl.set_pip(table)` sets how picture-in-picture windows behave. Video players such as [otter-video](/apps/otter-video) open one through the experimental `xx_pip_v1` protocol, which KWin also has.
+
+A picture-in-picture window:
+
+- floats above every other window, fullscreen windows included, and above a special workspace that is showing
+- shows on every workspace
+- stays out of taskbars, foreign-toplevel lists, the window switchers, the window picker and the overview
+- does not take keyboard focus when it opens, and focus never falls back to it (click it to focus it)
+- opens on the active monitor in the `home_corner` of the work area, `margin` pixels in from both edges
+- grows out of the spot where the video was playing, when the app says where that was
+
+The app moves and resizes the window from a press on it. A moved window stays inside the work area. When the app resizes it, the window stays centred where it was, then goes back against each work-area edge it was resting on, `margin` pixels in. The app is offered a quarter of the work area's width and height as the largest size to open at, and picks its own size inside that.
+
+You cannot tile, maximize, fullscreen, minimize or unpin it. Window rules match it by `app_id` only, since it has no title or tag. Rules that change its state, such as `float`, `fullscreen` and `workspace`, are ignored.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `enabled` | Shows picture-in-picture windows. With `false`, Zoolander still advertises the protocol but tells each new picture-in-picture window it was closed before it appears. | bool | `true` |
+| `home_corner` | The corner of the work area a new window opens in. | enum: `top_left`, `top_right`, `bottom_left`, `bottom_right` | `"bottom_right"` |
+| `margin` | Logical pixels between the window and the work-area edges it opens against or snaps back to. Range `0..200`. | int | `20` |
+
+```lua
+zl.set_pip({ home_corner = "top_right", margin = 32 })
+```
+
+Browsers such as Firefox open picture-in-picture video as an ordinary window, not through this protocol. The starter config floats it with a title rule instead.
+
+You can also set these in the settings app, on the **Picture-in-picture** page.
+
 ## Presentation
 
 `zl.set_presentation(table)` controls tearing, variable refresh rate, direct scanout, HDR and repaint behaviour.
@@ -164,6 +195,8 @@ Nothing rises while:
 - `off`: always drive the output in SDR.
 - `auto`: switch to HDR when a single fullscreen window that covers the output has HDR content. Without a fullscreen window, switch when any visible window has HDR content.
 - `always`: drive HDR-capable outputs in HDR all the time.
+
+On an output in HDR, Zoolander blends the frame in linear light, in FP16 with `1` at 80 cd/m² as in scRGB, then encodes it to PQ or HLG for the display. Translucent windows, shadows, rounded corners and blur look the same in HDR as in SDR, without dark halos or murky glass. SDR outputs blend as before. The cost is an extra FP16 image per HDR output (about 16.6 MB at 1080p, 66 MB at 4K), freed when you leave HDR.
 
 ### Tearing
 
@@ -426,6 +459,7 @@ With `enabled`, Zoolander blurs the backdrop behind every translucent window. A 
 | `size` | Blur radius per pass. Range `1..40`. | int | `8` |
 | `passes` | Number of blur passes. More passes give a stronger, smoother blur at a higher GPU cost. Range `1..8`. | int | `1` |
 | `ignore_opacity` | Draws the blur at full strength whatever the surface's own opacity. With `false`, the blur fades with the surface opacity. | bool | `true` |
+| `backdrop_only` | Blurs only the wallpaper and the background and bottom layers. See [Blur only the wallpaper](#blur-only-the-wallpaper). | bool | `false` |
 | `popups` | Also blurs behind popups, such as menus and X11 override-redirect windows. | bool | `false` |
 | `popups_ignorealpha` | Popup pixels with alpha below this value get no blur. Range `0..1`. | float | `0.2` |
 | `input_methods` | Also blurs behind input method popups. | bool | `false` |
@@ -448,6 +482,20 @@ zl.set_blur({
     vibrancy_darkness = 0.25,
 })
 ```
+
+### Kept backdrop blur
+
+The Vulkan renderer keeps a blur of each monitor's still backdrop: the wallpaper and the background and bottom layers. A translucent window moving over it then costs one draw instead of a full blur, and the result is pixel-exact. Zoolander drops the kept blur when the backdrop or the blur settings change, and after three seconds without a frame. Where another window or a shadow lies under the blurred one, that blur runs in full.
+
+### Blur only the wallpaper
+
+With `backdrop_only = true`, a blurred window shows only the wallpaper and the background and bottom layers through its blur. Windows, shadows and anything else beneath it do not show through, so translucent windows stacked over one another do not see each other. In return, every blur is one draw from the kept backdrop blur, even for a translucent window that casts its own shadow.
+
+```lua
+zl.set_blur({ backdrop_only = true })
+```
+
+The settings app has it as **Blur only the wallpaper** on the **Effects** page.
 
 ## Dim
 

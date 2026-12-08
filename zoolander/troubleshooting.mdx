@@ -53,7 +53,7 @@ Set these before you start Zoolander:
 | Variable | Effect |
 | --- | --- |
 | `ZOOLAND_VK_VALIDATION=1` | Loads the Khronos Vulkan validation layer, if it is installed. |
-| `ZOOLAND_VK_TIMING=1` | Logs GPU time and frame counters once a second. |
+| `ZOOLAND_VK_TIMING=1` | Logs GPU time and frame counters once a second. Each counter line ends with `blur levels N kept M`: the blur levels drawn and the blurs finished from a [kept backdrop](/zoolander/configuring/variables#kept-backdrop-blur) in that second. |
 | `ZOOLAND_VK_ALLOW_UNMATCHED=1` | Lets the renderer use any Vulkan device, not only the one that drives the display. |
 
 ```bash
@@ -248,6 +248,10 @@ To run without the capability, remove it with `sudo setcap -r /usr/bin/zoolander
 An app that activates its own window, for example on a new chat message, only marks the window urgent. Focus moves only when the window that had keyboard focus asked for the activation, as when you click a link. `zoolanderctl clients` shows `urgent: true` for such a window until you focus it.
 
 A window whose app asked to open it without activating it opens behind the focused window and without keyboard focus. Click it, or switch to it, to bring it forward. See [Window activation](/zoolander/protocols#window-activation).
+
+## New windows open on my scratchpad
+
+New windows open on a special workspace while it is showing. Some apps, such as Spotify, activate their own window right after they start. If a rule parks such an app on a hidden special workspace, showing the workspace for that request would pull every later window onto it. Zoolander never shows a hidden special workspace for an app's own activation request. It marks the window urgent instead. Show the workspace from the taskbar, a switcher or `zl.toggle_special_workspace`. If new windows still land there, the special workspace is showing, so hide it with the same key. See [Special workspaces](/zoolander/configuring/workspaces#special-workspaces).
 
 ## Portals and screen sharing
 

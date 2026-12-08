@@ -102,7 +102,7 @@ Inside the anchored form:
 | `float` | Open the window floating. It opens at the size its client chose, kept inside the work area and within the window's own minimum and maximum size. | bool | `false` |
 | `fullscreen` | Make the window fullscreen. | bool | `false` |
 | `workspace` | Open the window on this workspace. The name is 1 to 127 bytes. `special` or `special:name` opens it on that special workspace, which Zoolander creates hidden if needed. With `rules_follow_pointer` in [`zl.set_pointer`](/zoolander/configuring/variables), a regular workspace on another monitor maps to the same position on the monitor under the pointer. | string | none |
-| `follow` | With `workspace`, also switch to that workspace when the window moves there. For a special workspace, `follow` shows it at once. Without `follow`, it stays hidden until `zl.toggle_special_workspace` shows it. Needs `workspace`. | bool | `false` |
+| `follow` | With `workspace`, also switch to that workspace when the window moves there. For a special workspace, `follow` shows it at once. Without `follow`, it stays hidden until `zl.toggle_special_workspace` shows it. The window's own app asking to be activated never shows it. Zoolander marks the window urgent instead. A taskbar or switcher still shows it. Needs `workspace`. | bool | `false` |
 | `dim_around` | Dim everything behind the window. The strength is the `around` value of `zl.set_dim`. | bool | `false` |
 | `no_animation` | Turn off open, close and move animations for the window. | bool | `false` |
 | `idle_inhibit` | Keep the session from going idle while the window exists. | bool | `false` |

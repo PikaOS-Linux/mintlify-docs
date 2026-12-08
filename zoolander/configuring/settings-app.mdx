@@ -87,6 +87,7 @@ The window works down to 360 × 320. Below 980 px wide the sidebar gets narrower
 | Look | Decorations | `zl.set_ssd` and `zl.set_titlebar_actions` |
 | Behaviour | Workspaces & Layouts | Layouts, layout options, workspace rules, the workspace swipe and the overview |
 | Behaviour | Window switchers | `zl.set_window_switcher`, `zl.set_cube` and `zl.set_sphere` |
+| Behaviour | Picture-in-picture | `zl.set_pip` |
 | Behaviour | Window Rules | `zl.add_window_rule` and the layer rules |
 | Behaviour | Startup & Environment | Programs started with the session and `zl.set_env` |
 | Behaviour | Sound | `zl.set_bell_sound` |
@@ -129,7 +130,7 @@ Three cards edit `zl.set_pointer`. **Pointer** has left-handed buttons, the acce
 
 ### Windows & Borders, Effects and Decorations
 
-**Windows & Borders** groups `zl.set_window_style` into gaps, borders (each gradient as one row of two colours and an angle), corners, opacity and shadow. **Effects** holds blur and dimming. **Decorations** groups `zl.set_ssd` into title bars, title text, bar and border colours, and buttons. Its **Title bar clicks** card picks what a double, middle and right click on a title bar do, from **Nothing**, **Maximize or restore**, **Minimize**, **Close**, **Lower behind other windows** and **Fullscreen or restore**. The choice applies to Zoolander's title bars and to the ones apps draw themselves. See [Title bar clicks](/zoolander/configuring/variables#title-bar-clicks).
+**Windows & Borders** groups `zl.set_window_style` into gaps, borders (each gradient as one row of two colours and an angle), corners, opacity and shadow. **Effects** holds blur and dimming. Its **Blur only the wallpaper** toggle sets `backdrop_only`, off by default. **Decorations** groups `zl.set_ssd` into title bars, title text, bar and border colours, and buttons. Its **Title bar clicks** card picks what a double, middle and right click on a title bar do, from **Nothing**, **Maximize or restore**, **Minimize**, **Close**, **Lower behind other windows** and **Fullscreen or restore**. The choice applies to Zoolander's title bars and to the ones apps draw themselves. See [Title bar clicks](/zoolander/configuring/variables#title-bar-clicks).
 
 ### Desktop effects
 
@@ -189,6 +190,10 @@ Scrolling's **Column widths** (`width_presets`) is one text field. The app shows
 ### Window switchers
 
 The page edits the Alt-Tab panel (`zl.set_window_switcher`), the desktop cube (`zl.set_cube`) and the sphere (`zl.set_sphere`). The binds that open them are on **Keyboard & Shortcuts**. See [Window switchers](/zoolander/configuring/switchers).
+
+### Picture-in-picture
+
+The page sets whether apps may open picture-in-picture windows (**Enabled**), the **Home corner** a new one opens in and its **Margin** from the edges of the work area. See [Picture-in-picture](/zoolander/configuring/variables#picture-in-picture).
 
 ### Window Rules
 

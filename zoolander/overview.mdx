@@ -13,11 +13,12 @@ Zoolander is a Wayland compositor that you configure in Lua. It is built on [Zoo
 | Backends | DRM/KMS on real hardware, nested as a window inside another Wayland compositor, or headless with no display. |
 | Rendering | Vulkan 1.3 on the GPU that drives the display. Falls back to a software renderer when Vulkan cannot drive it. Zoolander waits on a busy GPU only once eight of its submissions are still running there. Screen buffers use compressed layouts, such as AMD DCC and Intel CCS, where the driver and the display accept them. |
 | Presentation | HDR (`off`, `auto`, `always`), variable refresh rate, tearing for fullscreen games, and direct scanout. |
+| Picture-in-picture | Video windows over `xx_pip_v1` that float above everything, fullscreen windows too, on every workspace. See [Picture-in-picture](/zoolander/configuring/variables#picture-in-picture). |
 | X11 apps | Rootless Xwayland. It starts when the first X11 client connects and stops 10 seconds after the last one leaves. |
 | Layouts | Dwindle, master/stack, grid, monocle, spiral, scrolling and floating, plus the spatial layouts Canvas, Side Shelves, Islands, Lanes, Accordion, Workbench, Pairs and Anchors. |
 | Overview | A native, workspace-aware overview, toggled with `zl.toggle_overview()`. |
 | Decorations | Optional server-side decorations with title bars and buttons. They can follow the Otter Shell theme. |
-| Effects | Blur behind translucent windows and layers, rounded corners, shadows, inactive dimming and animations. |
+| Effects | Blur behind translucent windows and layers, rounded corners, shadows, inactive dimming and animations. HDR outputs blend in linear light, so these look as they do in SDR. |
 | Shaders | GLSL shaders, built in or your own, on the whole screen, on one application's windows, or as an open and close transition. Wobbly windows, a burn close effect, the Kamehameha and a drift race between workspaces build on them. See [Effects](/zoolander/configuring/effects). |
 | Switchers | An Alt-Tab window switcher with live thumbnails, a desktop cube of workspaces and a sphere of windows or workspaces. See [Window switchers](/zoolander/configuring/switchers). |
 | Input | libinput devices, tablets, touch, gestures, and input methods over input-method v1 and v2. |

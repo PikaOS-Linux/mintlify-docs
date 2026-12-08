@@ -144,7 +144,7 @@ Zoolander also searches `~/.icons`. For window icons without `ZL_ICON_THEME`, it
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `ZOOLAND_VK_VALIDATION` | `1` loads the Khronos validation layer, if it is installed. | `1` | off |
-| `ZOOLAND_VK_TIMING` | `1` logs GPU time and frame counters once a second. | `1` | off |
+| `ZOOLAND_VK_TIMING` | `1` logs GPU time and frame counters once a second. Each counter line ends with `blur levels N kept M`. | `1` | off |
 | `ZOOLAND_VK_ALLOW_UNMATCHED` | `1` lets the renderer use any Vulkan device, not only the one that drives the display. Zoolander logs a warning when it is set. | `1` | off |
 
 While the Vulkan renderer starts, Zoolander limits the Vulkan loader to the display's driver and turns off implicit layers. It does this by setting `VK_LOADER_DRIVERS_SELECT` and `VK_LOADER_LAYERS_DISABLE=~implicit~` for itself, and unsets them afterwards. If you already set `VK_DRIVER_FILES`, `VK_ICD_FILENAMES`, `VK_ADD_DRIVER_FILES`, `VK_LOADER_DRIVERS_DISABLE` or `VK_LOADER_DRIVERS_SELECT`, it leaves the driver choice alone. If you set `VK_LOADER_LAYERS_DISABLE`, it leaves the layers alone. The packaged binary runs with a file capability, so the loader ignores `VK_DRIVER_FILES` and `VK_ICD_FILENAMES` for it; see [Variables that apps or Zoolander do not see](/zoolander/troubleshooting#variables-that-apps-or-zoolander-do-not-see).
@@ -162,4 +162,5 @@ These change how the Vulkan renderer draws. They exist for measuring and debuggi
 | `ZOOLAND_VK_DEBUG_NONUNIFORM_TEXTURES` | `1` turns off the uniform texture sampling path. | `1` | off |
 | `ZOOLAND_VK_DEBUG_NO_HOST_TEXTURES` | `1` turns off host-memory textures. | `1` | off |
 | `ZOOLAND_VK_DEBUG_NO_FOREIGN` | `1` breaks buffer ownership rules. For measuring only. | `1` | off |
+| `ZOOLAND_VK_DEBUG_NO_BLUR_CACHE` | `1` keeps no [backdrop blur](/zoolander/configuring/variables#kept-backdrop-blur), so every blur runs in full. | `1` | off |
 | `ZOOLAND_VK_DEBUG_COPY` | Copy method for mapped memory: `stream`, `libc` or `mem`. | string | `stream` |

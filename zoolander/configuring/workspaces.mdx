@@ -206,6 +206,8 @@ zl.bind(zl.MOD_LOGO, "t", function() zl.toggle_special_workspace("term") end)
 
 `zl.workspace("special:term")` does the same as `zl.toggle_special_workspace("term")`.
 
+A window that a [window rule](/zoolander/configuring/window-rules#actions) puts on a hidden special workspace stays there when its own app asks to be activated, through X11's `_NET_ACTIVE_WINDOW`, `xdg_activation_v1` or `gtk_shell1`. Zoolander marks the window urgent and keeps the special workspace hidden, so windows that open later do not land on it. Activating the window from a taskbar or switcher still shows the special workspace.
+
 ### Moving windows on and off
 
 `zl.move_window_workspace` takes special names too. Give the full name, `"special"` or `"special:term"`: a bare `"term"` is a regular workspace. The window moves onto that special workspace, which Zoolander creates hidden if it does not exist yet. With `follow`, the special workspace opens and the window keeps focus.
