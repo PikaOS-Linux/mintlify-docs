@@ -34,9 +34,11 @@ An open context menu captures wheel input, including scrolling an overflowing me
 
 Press on blank space in the file view and drag to draw a selection box. Every item the box touches is selected as you drag. Hold <kbd>Ctrl</kbd> to toggle those items against the current selection, or <kbd>Shift</kbd> to add them to it. Hold the pointer above or below the pane and the view scrolls one row at a time, keeping items that scroll away inside the box. Box selection works in every view and in pickers that accept several files. Single-choice pickers ignore it.
 
-Dragging a selected file transfers the selection. An unmodified click without dragging selects only that file.
+Dragging a selected file transfers the selection. An unmodified click without dragging selects only that file. A plain drag copies. Hold <kbd>Shift</kbd> as you press to move instead.
 
-**Copy** (<kbd>Ctrl+C</kbd>) also offers the selected paths as text, so pasting into a terminal or text field gives the paths. **Copy Path** (<kbd>Ctrl+Shift+C</kbd> or the context menu) copies only the paths, one per line.
+You can drop files in the window they came from, in another `otter-files` window, or in another app. Drop onto a folder to put them inside it, or onto empty space to put them in the open folder. You can also drop onto a sidebar place, such as **Home** or a bookmark. Hover a tab while you drag to switch to it, then drop into that tab's folder. A drop back into the folder the drag started from does nothing.
+
+**Copy** (<kbd>Ctrl+C</kbd>) also offers the selected paths as text, so pasting into a terminal or text field gives the paths. **Copy Path** (<kbd>Ctrl+Shift+C</kbd> or the context menu) copies only the paths, one per line. **Copy Name** (<kbd>Ctrl+Alt+C</kbd> or the context menu) copies only the file names, one per line.
 
 **Open With** lets you choose an application for one launch. **Always Open** also saves that application as the MIME default through `xdg-mime`, preserving other associations.
 
@@ -92,6 +94,7 @@ The Otter desktop portal opens a dedicated Files picker for supported open, save
 | Ctrl+Shift+N                   | New folder                                      |
 | Ctrl+C / Ctrl+X / Ctrl+V       | Copy / cut / paste                              |
 | Ctrl+Shift+C                   | Copy Path                                       |
+| Ctrl+Alt+C                     | Copy Name                                       |
 | Delete / Shift+Delete          | Trash / permanently delete                      |
 | Ctrl+Z / Ctrl+Shift+Z          | Undo / redo                                     |
 | F3 / Space / F4                | Toggle split / Quick Preview / Open in Terminal |
@@ -124,7 +127,6 @@ Set `expand_places = true` to start each window with all Places visible. Set `th
 
 ## Current limitations
 
-- Dropping files onto a folder in the same window is not supported. Use cut/copy and paste instead.
 - The second split pane cannot browse an archive. If its remote location needs a password, focus that pane and refresh.
 - Archive creation and extraction have no percentage progress or cancel button.
 - Trash does not refresh automatically when another window trashes an item. Long original paths are truncated in the display.

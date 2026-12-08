@@ -159,6 +159,10 @@ otter-weather --watch 900 --write-cache &
 
 Set coordinates in `~/.config/otter-shell/otter-weather.conf`. See [otter-weather](/apps/otter-weather).
 
+### Media widget
+
+When a track title is wider than `mpris_max_title_width` (default `300` pixels), it scrolls back and forth while the track plays. `mpris_marquee_fps` sets how many times a second the bar redraws that scroll. The default is `30`, and values from `1` to `255` work. A higher value looks smoother but costs more CPU while the title moves. In [otter-settings](/desktop/otter-settings), set it with the **Title Scroll FPS** slider on the **Media** tab of the **Bar** page.
+
 ### Calendar popover
 
 Left-click the clock to open the calendar popover. Click the bar or outside the popover to close it. The popover lists today's agenda lines from `~/.config/otter-shell/agenda`, one `YYYY-MM-DD text` entry per line. Set `clock_agenda_path` to read another file.
