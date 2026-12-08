@@ -48,7 +48,7 @@ Clients start with the environment Zoolander was started with, not with changes 
 
 A child's environment holds at most 255 entries. If the inherited environment is larger, Zoolander drops the extra inherited entries and keeps your `zl.set_env` entries.
 
-Zoolander does not set `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE` or `XDG_SESSION_DESKTOP`. Set them with `zl.set_env`, or export them before you start Zoolander. The display manager may set `XDG_CURRENT_DESKTOP` from the session file's `DesktopNames=Zoolander`.
+Zoolander does not set `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE` or `XDG_SESSION_DESKTOP` for the clients it starts. Set them with `zl.set_env`, or export them before you start Zoolander. The display manager may set `XDG_CURRENT_DESKTOP` from the session file's `DesktopNames=Zoolander`. Programs that systemd or D-Bus start get their own copies; see [Session environment](#session-environment).
 
 ### Vulkan layer
 
@@ -72,6 +72,33 @@ zl.set_env("ZOOLANDER_WSI_DISABLE", "1")
 -- or
 zl.set_env("VK_LOADER_LAYERS_DISABLE", "VK_LAYER_ZOOLANDER_wsi")
 ```
+
+## Session environment
+
+Some programs are started by the systemd user manager or by D-Bus activation, not by Zoolander: portals, user services, and a keyring daemon's password prompt such as [otter-keyring](/desktop/otter-keyring). They need the session's display too. Once its Wayland socket and the Xwayland display are listening, Zoolander hands them these variables:
+
+| Name | Value |
+| --- | --- |
+| `WAYLAND_DISPLAY` | Zoolander's Wayland socket |
+| `DISPLAY`, `XAUTHORITY` | Xwayland's display and its Xauthority file, while Xwayland is enabled |
+| `XDG_CURRENT_DESKTOP` | Your `zl.set_env` value, else the value Zoolander was started with, else `Zoolander` |
+| `XDG_SESSION_TYPE` | `wayland` |
+
+Zoolander sends them to the systemd user manager (`SetEnvironment`) and to the D-Bus activation environment (`UpdateActivationEnvironment`) over the bus at `$XDG_RUNTIME_DIR/bus`. That is what `dbus-update-activation-environment --systemd` does, so your config does not need to run it. When you turn Xwayland on or off later, Zoolander sends the new set, and the manager drops `DISPLAY` and `XAUTHORITY` when Xwayland goes away. This runs on its own thread. A missing bus or user manager is logged and changes nothing else.
+
+At exit, Zoolander removes each variable from the user manager (`UnsetEnvironment`) if it still holds the value Zoolander set. Services started after the session ends then do not try to reach a display that is gone, and a value something else set in the meantime is kept. But the D-Bus activation environment keeps its copy, since the bus has no call that removes a variable. With dbus-broker that does not matter: it starts services through the user manager, with the manager's environment. dbus-daemon keeps its copy until the next session overwrites it.
+
+Only Zoolander on the DRM backend exports. A Zoolander nested in another compositor, or started headless, never changes the session it runs in. It also has to find the bus in `XDG_RUNTIME_DIR`, so a run with a private runtime directory, as in the tests, exports nothing.
+
+To turn it off:
+
+```lua
+zl.set_export_environment(false)
+```
+
+| Function | Description | Default |
+| --- | --- | --- |
+| `zl.set_export_environment(enabled)` | Export the display variables to the systemd user manager and D-Bus activation at start, and take the manager's copies back at exit. Read at start. | `true` |
 
 ## Session and paths
 
