@@ -134,7 +134,7 @@ Apps ask for focus through `xdg_activation_v1`. Zoolander moves focus only when 
 
 Every other activation only marks the window urgent. A chat app that activates itself on every new message does not take focus away while you type elsewhere. The window stays urgent until it gets keyboard focus. [`zoolanderctl clients`](/zoolander/ipc/zoolanderctl#clients) shows the urgent flag.
 
-An app can also ask, before its window first appears, that the window not be activated when it maps. Qt and SDL apps can do this when they show a window without activating it. Such a window opens without keyboard focus, so you keep typing where you were. When it and the focused window are both tiled, or both floating, it opens just behind the focused window instead of covering it.
+An app can also ask, before its window first appears, that the window not be activated when it maps. This is version 2 of the protocol, which is still a proposal upstream, so few apps use it yet. Such a window opens without keyboard focus, so you keep typing where you were. When it and the focused window are both tiled, or both floating, it opens just behind the focused window instead of covering it.
 
 ## Title bar clicks
 
