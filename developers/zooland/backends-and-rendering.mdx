@@ -151,12 +151,12 @@ The backend also parses EDID colorimetry, sets the connector `content type`, and
 
 ## Renderer contract
 
-`render.api.RendererVTable` has twelve operations, two capability flags, and optional entries such as guarded SHM and kept backdrop blurs:
+`render.api.RendererVTable` has eleven operations, two capability flags, and optional entries such as guarded SHM and kept backdrop blurs:
 
 ```text
 import_shm     update_shm     destroy_texture  import_dmabuf
-read_pixels    formats        begin_pass       wait_fence
-create_target  destroy_target clear_target     read_target
+read_pixels    formats        begin_pass       create_target
+destroy_target clear_target   read_target
 samples_after_end  fences_dmabuf_reads  guarded_shm
 flush_uploads      release_fence      blur_backdrops
 ```
