@@ -16,9 +16,12 @@ otter_crypto = { path = "../../otter-crypto/otr" }
 | `hash` | `Md5`, `Sha1`, `Sha256`, `Sha512` |
 | `hmac` | `HmacMd5`, `HmacSha1`, `HmacSha256`, `HmacSha512` and the generic `Hmac(H)` |
 | `aes`, `cmac` | AES-128 block cipher, CTR with a 32-bit big-endian counter, CBC-MAC, CMAC |
+| `cbc` | `Aes128Cbc`: AES-128-CBC over whole blocks and with PKCS#7 padding. Decryption is constant-time and slow, about a microsecond per byte, so use it for secrets and keyring files. |
+| `kdf` | `pbkdf2_sha256` (RFC 8018), and `iterated_sha256`, the key and IV derivation gnome-keyring's `.keyring` files use |
 | `aead` | `Aes128Gcm`, `ChaCha20Poly1305`, `XChaCha20Poly1305` |
 | `chacha`, `poly1305` | Raw ChaCha20 with a 64-bit nonce, and Poly1305 |
 | `x25519` | Key exchange |
+| `modp` | Diffie-Hellman over the RFC 2409 1024-bit MODP group, as the Secret Service's `dh-ietf1024-sha256-aes128-cbc-pkcs7` session uses |
 | `ed25519` | Keys, deterministic signing, verification |
 | `random`, `wipe` | OS randomness and clearing a value |
 

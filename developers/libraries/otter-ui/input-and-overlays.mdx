@@ -139,7 +139,7 @@ Feed it committed text with `commit_text` and composition text with `set_preedit
 
 ### Password fields
 
-Lock, greeter and polkit prompts share one key map, so that they behave the same.
+Lock, greeter, polkit and keyring prompts share one key map, so that they behave the same.
 
 ```otr
 fn on_key(field: &mut auth_input.AuthInput, key: &keyboard.KeyEvent) bool {
@@ -148,6 +148,8 @@ fn on_key(field: &mut auth_input.AuthInput, key: &keyboard.KeyEvent) bool {
 ```
 
 `password_key` handles Shift selection, Ctrl+A and word movement, and offers no copy or cut. `AuthInput.clear_sensitive()` wipes the buffer.
+
+`otter_ui.dialog_buttons.Buttons` tracks the pointer on such a dialog's Cancel and submit buttons. A press arms a button, and a release over the armed button activates it. A press dragged off its button activates nothing.
 
 ## Lua
 

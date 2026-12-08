@@ -31,6 +31,8 @@ Autostart these for a working desktop:
 | `otter-transcribe`                        | Optional    | Speech transcription (needs `otter-shell-extras`)             |
 | `otter-assist`                            | Optional    | Local AI backend for Otter Assistant (`otter-shell-extras`)   |
 
+Do not autostart [otter-keyring](/desktop/otter-keyring). systemd and D-Bus start it, and its PAM module unlocks your login keyring when you log in. Its password prompt needs `WAYLAND_DISPLAY` in the systemd user manager's environment. Zoolander exports it for you. If your compositor does not, run `dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP` from its autostart.
+
 Do not autostart one-shot apps: `otter-launcher`, `otter-overview`, `otter-switcher`, `otter-keybindhelp`, `otter-logout`, `otter-screenshot`, `otter-pkg`, `otter-files`. Bind hotkeys or launch from the menu instead.
 
 If you want one bottom launcher, run **either** `otter-dock` **or** `otter-taskbar`. Both packages install. You choose which to start.
@@ -39,7 +41,7 @@ If you want one bottom launcher, run **either** `otter-dock` **or** `otter-taskb
 
 ### Zoolander
 
-Zoolander reads Lua from `~/.config/zoolander/init.lua`. Start the daemons from a `startup` handler. They then run once the compositor is live and get its socket environment:
+Zoolander reads Lua from `~/.config/zoolander/init.lua`. Start the daemons from a `startup` handler. They then run once the compositor is live and get its socket environment. On the DRM backend Zoolander also hands its display variables to systemd and D-Bus itself (see [Session environment](/zoolander/configuring/environment-variables#session-environment)), so the `dbus-update-activation-environment` line is only needed when you turn that off:
 
 ```lua
 zl.on("startup", function()

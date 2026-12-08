@@ -1,0 +1,105 @@
+---
+title: "Otter Keyring"
+sidebarTitle: "Otter Keyring"
+description: "Passwords and Keys: browse, search, edit and delete saved passwords, and manage keyrings, with any Secret Service."
+---
+
+**Otter Keyring** (`otter-keyring-gui`, generic name **Passwords and Keys**) shows your keyrings and the passwords apps have saved in them. You can lock, unlock, create, edit and delete both. It talks to whatever Secret Service your session runs: [otter-keyring](/desktop/otter-keyring), gnome-keyring or another implementation.
+
+`otter-keyring-gui` is part of `otter-shell-core`, so `otter-shell` installs it too. So do `pika-zoolander-desktop` and `pika-zoolander-desktop-slim`. To install it on its own:
+
+```bash
+pikman install otter-keyring-gui
+```
+
+## Usage
+
+```bash
+otter-keyring-gui
+```
+
+Or open **Otter Keyring** from [otter-launcher](/desktop/otter-launcher). Searching for "seahorse" finds it too.
+
+## Window
+
+### Sidebar
+
+The sidebar lists your keyrings. Each shows an open or closed lock for its state, and the default keyring is marked **Default**. **New Keyring** sits at the bottom.
+
+Below 980 px the sidebar narrows. Below 700 px it turns into a ☰ menu over the page, like [otter-settings](/desktop/otter-settings).
+
+### Keyring header
+
+The header shows the keyring's name and state, with these buttons:
+
+| Button | Action |
+| --- | --- |
+| **Unlock** / **Lock** | Unlock or lock the keyring |
+| **New Password** | Add a password. Disabled while the keyring is locked. |
+| **Change Password** | Change the keyring's password |
+| **Set as Default** | Point the `default` alias at this keyring |
+| **Delete Keyring** | Delete the keyring and every password in it, after asking |
+
+**Change Password** needs an otter-keyring extension, so it stays disabled with gnome-keyring. The in-memory session keyring has no password to change either.
+
+The search field keeps passwords whose name, or any attribute key or value, contains your text. Case does not matter.
+
+### Passwords and details
+
+The password list sits beside the detail pane. When the content area is narrower than 640 px, the two take turns.
+
+The detail pane shows:
+
+- the name, which you can edit
+- the kind, read from the app's libsecret schema: Password, Network password, Secure note and others
+- the secret, hidden until you click **Show**, and editable after that
+- the attributes
+- the created and modified dates
+
+**Copy** puts the secret on the clipboard, and **Save** stores a changed name or secret. **Delete** asks before it removes the password.
+
+### New passwords and keyrings
+
+**New Password** takes a name, the password, and optional attributes written as `key=value, key=value`. It stores them under the `org.freedesktop.Secret.Generic` schema unless your attributes name an `xdg:schema`.
+
+**New Keyring** takes a name. The service then asks for the new keyring's password in its own dialog.
+
+Otter Keyring never asks for a keyring password itself. Every unlock, new keyring and password change goes through the service's prompt, which is [otter-keyring-prompt](/desktop/otter-keyring#when-an-app-asks) with otter-keyring.
+
+### Empty states and errors
+
+The window says so while it connects, when no keyring service is running, when there are no keyrings, and when a keyring is empty, locked, or has no matches for your search. If the service stops, the window notices, and picks it up again when it comes back.
+
+A failed operation shows a banner with the service's reason until you dismiss it. If you dismiss a password prompt, nothing changes and no error shows.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move focus, starting in the sidebar |
+| `Enter` / `Space` | Activate the focused control |
+| `Up` / `Down` | Move through the passwords |
+| `Ctrl+F` | Search |
+| `Ctrl+N` | New password |
+| `F2` | Rename the shown password |
+| `Ctrl+S` | Save |
+| `Ctrl+C` | Copy the secret |
+| `Ctrl+L` | Lock or unlock the keyring |
+| `Delete` | Delete the shown password |
+| `Page Up` / `Page Down`, `Home` / `End` | Scroll the list or the details |
+| `Escape` | Close a dialog, the menu or a form, or hide the shown password. In the search field, clear it. |
+| `Ctrl+Q` | Quit |
+
+## Privacy
+
+Secrets travel over a `plain` Secret Service session, because the session bus belongs to you alone. A secret read for the shown password is zeroed when the window drops it, and so are text fields that held passwords.
+
+## Troubleshooting
+
+Run it with `OTTER_KEYRING_GUI_LOG=debug` for debug logging:
+
+```bash
+OTTER_KEYRING_GUI_LOG=debug otter-keyring-gui
+```
+
+If the window says the keyring service is not running, see [otter-keyring troubleshooting](/desktop/otter-keyring#troubleshooting).

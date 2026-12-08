@@ -48,6 +48,7 @@
               "desktop/otter-logout",
               "desktop/otter-idle",
               "desktop/otter-polkit",
+              "desktop/otter-keyring",
               "desktop/otter-keybindhelp",
               "desktop/otter-jade"
             ]
@@ -60,6 +61,7 @@
               "apps/otter-pkg",
               "apps/otter-browser",
               "apps/otter-monitor",
+              "apps/otter-keyring-gui",
               "apps/otter-screenshot",
               "apps/otter-rec",
               "apps/otter-clip",

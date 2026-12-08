@@ -1,0 +1,180 @@
+---
+title: "otter-keyring"
+sidebarTitle: "Keyring"
+description: "Secret Service daemon that replaces gnome-keyring, with a login-password PAM module and a Wayland password prompt."
+---
+
+`otter-keyring` keeps your saved passwords. Browsers and most desktop apps store secrets through the freedesktop Secret Service API (so does `secret-tool`), and `otter-keyring` serves that API in place of gnome-keyring. It has three parts:
+
+- `otter-keyring-daemon`: the session's `org.freedesktop.secrets` service
+- `otter-keyring-prompt`: the password dialog, a layer-shell overlay
+- `pam_otter_keyring.so`: a PAM module that unlocks the login keyring with your login password
+
+There is no SSH agent, PKCS#11 or GPG support. To browse and edit what the keyring holds, use [Otter Keyring](/apps/otter-keyring-gui).
+
+## Installation
+
+`otter-keyring` is part of `otter-shell-core`, so `otter-shell` installs it too. So do the PikaOS Zoolander desktop metapackages, `pika-zoolander-desktop` and `pika-zoolander-desktop-slim`. To install it on its own:
+
+```bash
+pikman install otter-keyring
+```
+
+The package replaces gnome-keyring: it conflicts with `gnome-keyring` and provides it, so installing one removes the other. The package also registers its PAM module with `pam-auth-update`.
+
+<Warning>
+If you installed `gnome-keyring` by hand, an upgrade keeps it and holds `otter-shell-core` back, because apt will not remove a package you asked for. Install the metapackage explicitly so apt may swap the two:
+
+```bash
+pikman install otter-shell-core
+```
+
+Or mark gnome-keyring as automatically installed, then upgrade again:
+
+```bash
+sudo apt-mark auto gnome-keyring
+```
+</Warning>
+
+## How it starts
+
+You do not autostart `otter-keyring` in your compositor. The package ships systemd user units and a D-Bus activation file:
+
+| File | Role |
+| --- | --- |
+| `otter-keyring.socket` | Listens on `$XDG_RUNTIME_DIR/otter-keyring/control` and starts the daemon when the PAM module connects |
+| `otter-keyring.service` | Runs `otter-keyring-daemon` and owns `org.freedesktop.secrets` |
+| `org.freedesktop.secrets.service` | Starts the daemon through systemd when an app first calls the Secret Service |
+
+Without systemd, the daemon binds the control socket itself.
+
+The daemon never takes the bus name from another owner. If gnome-keyring is already running, the daemon logs that and exits.
+
+## Unlocking
+
+### At login
+
+At login, `pam_otter_keyring.so` passes your login password over the control socket. The daemon unlocks the login keyring with it, or creates the login keyring on the first login. The socket accepts only peers running as your user.
+
+When you change your password with `passwd`, the PAM module sends the old and new passwords, and the daemon re-encrypts the login keyring under the new one. The keyring keeps unlocking at login.
+
+### When an app asks
+
+A locked keyring that an app needs opens `otter-keyring-prompt` on your focused output. The dialog depends on what the app asked for:
+
+| Dialog | When it appears |
+| --- | --- |
+| **Unlock Keyring** | An app wants a locked keyring |
+| **New Keyring Password** | An app creates a keyring. You type the new password twice. |
+| **Change Keyring Password** | An app, such as Otter Keyring, changes a keyring's password. You give the current password and the new one twice. |
+| **Set Up Your Keyring** | No login keyring exists yet. See [Installed during a session](#installed-during-a-session). |
+
+A wrong password asks again and says so. Closing the dialog tells the app that you dismissed it.
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Submit |
+| `Escape` | Cancel |
+| `Tab` / `Shift+Tab` | Move between password fields |
+
+The password fields use the same keys as the lock screen, greeter and polkit dialog. Copy and cut are off.
+
+The prompt's layer namespace is `otter-keyring-prompt`. On Zoolander, a blur rule matches it:
+
+```lua
+zl.add_layer_blur_rule("^(otter-keyring-prompt)$", 0.5)
+```
+
+### The prompt needs your display
+
+The daemon usually starts at login, before your compositor runs, so it has no `WAYLAND_DISPLAY` of its own. It reads the display variables from the systemd user manager's environment when it opens a prompt. With no display there, it dismisses the prompt.
+
+[Zoolander](/zoolander/configuring/environment-variables#session-environment) exports these variables for you. If your compositor does not, run this from its autostart:
+
+```bash
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+```
+
+### Installed during a session
+
+If you install `otter-keyring` while logged in, PAM has not seen your password yet, so there is no login keyring. The first app that needs one gets a **Set Up Your Keyring** dialog. It asks for your **login password**, never a new keyring password.
+
+The daemon checks that password with PAM through its own service file, `/etc/pam.d/otter-keyring`, which uses `pam_unix` alone. A wrong password asks again. Once it matches, the daemon creates the login keyring with it, so the keyring unlocks at every later login. Your gnome-keyring login keyring is imported with the same password.
+
+### One dialog per keyring
+
+Apps that ask for a keyring while its dialog is open, or while its password is being checked, wait for that dialog and get its result. When you dismiss the dialog, the other waiting requests are dismissed with it.
+
+For 60 seconds after a dismissal, new requests for that keyring are dismissed without a dialog. A program that retries in a loop cannot keep the dialog on screen. The Secret Service has no way to tell a person's request from a program's, so the cool-down applies to every app.
+
+The log names the client behind each prompt: its bus name, PID and process name.
+
+## Keyrings
+
+| Keyring | Behavior |
+| --- | --- |
+| `login` | Aliased as `default`, so apps that ask for the default keyring get it. Created on its first unlock. |
+| `session` | Kept in memory and never locked. It is gone when the session ends. |
+| Others | Keyrings that apps create, and gnome-keyring keyrings that are not imported yet. |
+
+## Importing from gnome-keyring
+
+The daemon reads gnome-keyring's files and never writes them. They stay as gnome-keyring left them.
+
+- **Login keyring.** When the daemon creates its login keyring and `~/.local/share/keyrings/login.keyring` exists, it opens that file with the same password and copies every item with its label, attributes, secret and times. If the password does not open it, gnome-keyring's login keyring stays available as a keyring of its own.
+- **Other keyrings.** Every other `*.keyring` file in that folder shows up as a locked keyring. The first unlock asks for its password and imports it.
+
+## Storage
+
+Keyrings live in `$XDG_DATA_HOME/otter-keyring/`, by default `~/.local/share/otter-keyring/`, with mode `0700`:
+
+- `<name>.keyring`: one file per keyring, mode `0600`
+- `aliases`: lines of `<alias> <keyring>`
+
+Each file is encrypted with XChaCha20-Poly1305 under a key derived from the keyring's password with PBKDF2-HMAC-SHA256. The encrypted part holds labels, secrets and attributes. What stays outside is enough to search by: item IDs and times, and a salted hash of each attribute. So a search still finds an item in a locked keyring. The app gets it back marked locked and asks to unlock it, which brings up the prompt.
+
+Every change rewrites the whole file through a synced temporary file and a rename.
+
+## Test it
+
+```bash
+secret-tool store --label="Test" service demo
+secret-tool lookup service demo
+```
+
+The first command reads a secret from the terminal, and the second should print it back.
+
+## Troubleshooting
+
+Read the daemon's log:
+
+```bash
+journalctl --user -u otter-keyring
+```
+
+For more detail, set `OTTER_KEYRING_LOG` on the service. Levels are `err`, `warn`, `info`, `debug` and `trace`. Secrets never appear in the log.
+
+```bash
+systemctl --user edit otter-keyring.service
+```
+
+```ini
+[Service]
+Environment=OTTER_KEYRING_LOG=debug
+```
+
+```bash
+systemctl --user restart otter-keyring.service
+```
+
+| Symptom | Check |
+| --- | --- |
+| Apps say no Secret Service is available | The log says gnome-keyring owns `org.freedesktop.secrets`. Remove `gnome-keyring` or stop its daemon. |
+| An app's request fails with no dialog | The daemon found no display. Export `WAYLAND_DISPLAY` to the systemd user manager, as shown in [The prompt needs your display](#the-prompt-needs-your-display). |
+| An app's request fails right after you closed a dialog | The 60-second cool-down is running. Wait and try again. |
+
+| Variable | Effect |
+| --- | --- |
+| `OTTER_KEYRING_LOG` | Log level |
+| `XDG_DATA_HOME` | Where keyrings are stored |
+| `XDG_RUNTIME_DIR` | Where the control socket lives |

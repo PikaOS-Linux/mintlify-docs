@@ -74,7 +74,7 @@ Screenshot and color-picker tools (`otter-screenshot`, `otter-pick`, `otter-shot
 
 | Metapackage          | Contents                                                                                                                                                                                                          |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `otter-shell-core`   | Core shell daemons, launcher, terminal, capture tools, overview, search, clipboard, weather, portal backend, and fonts. Exact direct dependencies are listed below.                                               |
+| `otter-shell-core`   | Core shell daemons, keyring and its manager, launcher, terminal, capture tools, overview, search, clipboard, weather, portal backend, and fonts. Exact direct dependencies are listed below.                      |
 | `otter-shell`        | `otter-shell-core` plus desktop applications, dock, taskbar, settings, greeter, night light, and plugin tools listed below.                                                                                       |
 | `otter-shell-extras` | Speech tools (`otter-transcribe`, `otter-vox`), Otter Assistant (`otter-assist`, `otter-assistant`, `otter-assist-data`), and model packages (`otter-assist-model`, `otter-transcribe-model`, `otter-vox-model`). |
 | `otter-gaming-utils` | Otter Bench suite: `otter-bench`, `otter-benchd`, `otter-benchctl`, `otter-hud`, `otter-bench-hardwared`.                                                                                                         |
@@ -83,7 +83,7 @@ Screenshot and color-picker tools (`otter-screenshot`, `otter-pick`, `otter-shot
 
 Zenith's `debian/control` defines these direct dependencies:
 
-- **`otter-shell-core`**: `xdg-desktop-portal-otter`, `otter-bar`, `otter-launcher`, `otter-term`, `otter-wallpaper`, `otter-osd`, `otter-notifications`, `otter-polkit`, `otter-idle`, `otter-lock`, `otter-logout`, `otter-theme-gen`, `otter-search`, `otter-clip`, `otter-weather`, `otter-screenshot`, `otter-rec`, `otter-overview`, `otter-shell-fonts`.
+- **`otter-shell-core`**: `xdg-desktop-portal-otter`, `otter-bar`, `otter-launcher`, `otter-term`, `otter-wallpaper`, `otter-osd`, `otter-notifications`, `otter-polkit`, `otter-keyring`, `otter-keyring-gui`, `otter-idle`, `otter-lock`, `otter-logout`, `otter-theme-gen`, `otter-search`, `otter-clip`, `otter-weather`, `otter-screenshot`, `otter-rec`, `otter-overview`, `otter-shell-fonts`.
 - **`otter-shell`**: `otter-shell-core`, `otter-files`, `otter-dock`, `otter-taskbar`, `otter-keybindhelp`, `otter-settings`, `otter-pkg`, `otter-monitor`, `otter-jade`, `otter-clicker`, `otter-shot`, `otter-cal`, `otter-calc`, `otter-emoji`, `otter-note`, `otter-pick`, `otter-timer`, `otter-greeter`, `otter-shell-plugins`, `otter-plugin-factory`, `otter-nightlight`, `otter-music`, `otter-video`, `otter-image-viewer`, `otter-edit`.
 - **`otter-shell-extras`**: `otter-transcribe`, `otter-vox`, `otter-assist`, `otter-assistant`, `otter-assist-data`, `otter-assist-model`, `otter-transcribe-model`, `otter-vox-model`.
 
@@ -113,6 +113,8 @@ Installed directly or transitively by `pikman install otter-shell`:
 | `otter-settings`                                             | Graphical settings editor                                                        |
 | `otter-pkg`                                                  | Graphical apt package manager                                                    |
 | `otter-polkit`                                               | Polkit authentication agent                                                      |
+| [`otter-keyring`](/desktop/otter-keyring)                    | Secret Service keyring, replaces gnome-keyring                                   |
+| [`otter-keyring-gui`](/apps/otter-keyring-gui)               | Otter Keyring, the passwords and keys manager                                    |
 | `otter-lock`                                                 | Session lockscreen                                                               |
 | `otter-idle`                                                 | Idle management daemon                                                           |
 | `otter-nightlight`                                           | Color-temperature / night-light daemon                                           |
