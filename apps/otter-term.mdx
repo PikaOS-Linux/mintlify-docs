@@ -51,7 +51,7 @@ otter-term --self-test                          # run the built-in PTY self-test
     Programs report working, blocked, done, or error state with OSC 7501. Tab labels and the window title show the state and progress. OSC 9;4 progress works as a fallback.
   </Card>
   <Card title="Kitty images" icon="image">
-    Kitty graphics protocol images, including parent-linked placements and Unicode placeholders. Overlapping transparent images composite in placement order.
+    Kitty graphics protocol images, including parent-linked placements, Unicode placeholders and animations. Overlapping transparent images composite in placement order.
   </Card>
 </CardGroup>
 
@@ -87,6 +87,8 @@ padding_y = 4
 keybinds_copy = "ctrl+shift+c"
 keybinds_paste = "ctrl+shift+v"
 keybinds_search = "ctrl+shift+f"
+keybinds_previous_prompt = "ctrl+shift+page_up"
+keybinds_next_prompt = "ctrl+shift+page_down"
 
 url_enabled = true
 url_underline = true
@@ -119,7 +121,9 @@ Theme profiles do not change the terminal palette. When generated colors are ena
 
 <kbd>Ctrl+Shift+F</kbd> (`keybinds_search`) opens a search bar at the top right of the focused pane. It searches the scrollback and the screen as you type, shows the match count as `n/m`, and scrolls to the current match. While the bar is open, typing, pasting and IME text go into the query and nothing reaches the shell.
 
-Matching ignores case unless the query has a capital letter. The newest match is current first. <kbd>Enter</kbd> or <kbd>F3</kbd> steps to the next older match, and <kbd>Shift+Enter</kbd> or <kbd>Shift+F3</kbd> to the next newer one. Both wrap at either end. <kbd>Backspace</kbd> edits the query. <kbd>Escape</kbd> closes the bar and puts the view back where it was. Switching tab or pane also closes it.
+Matching ignores case unless the query has a capital letter. The newest match is current first. <kbd>Enter</kbd> or <kbd>F3</kbd> steps to the next older match, and <kbd>Shift+Enter</kbd> or <kbd>Shift+F3</kbd> to the next newer one. Both wrap at either end. <kbd>Escape</kbd> closes the bar and puts the view back where it was. Switching tab or pane also closes it.
+
+The query works like any Otter text field. The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move the caret, <kbd>Shift</kbd> selects, and <kbd>Ctrl</kbd> moves by word. <kbd>Ctrl+Backspace</kbd>, <kbd>Ctrl+W</kbd> and <kbd>Alt+Backspace</kbd> delete a word. <kbd>Ctrl+A</kbd> selects the whole query, and <kbd>Ctrl+C</kbd>, <kbd>Ctrl+X</kbd> and <kbd>Ctrl+V</kbd> copy, cut and paste. With the mouse you can click to place the caret, drag to select, and double-click a word.
 
 Every visible match is tinted with `colors_search_match_background`, and the current one with `colors_search_current_background`. The search keeps up with new output, and a long scrollback never holds up typing while it runs.
 
@@ -130,8 +134,9 @@ Every visible match is tinted with `colors_search_match_background`, and the cur
 | Copy selection                             | <kbd>Ctrl+Shift+C</kbd>                                  |
 | Paste                                      | <kbd>Ctrl+Shift+V</kbd>                                  |
 | Search scrollback                          | <kbd>Ctrl+Shift+F</kbd>                                  |
+| Jump to the previous / next prompt         | <kbd>Ctrl+Shift+PageUp</kbd> / <kbd>Ctrl+Shift+PageDown</kbd> |
 | New tab                                    | <kbd>Ctrl+Shift+T</kbd>                                  |
 | Close tab or split (quits on the last one) | <kbd>Ctrl+Shift+W</kbd>                                  |
 | Split pane                                 | Right-click → **Split Horizontal** or **Split Vertical** |
 
-Change the copy, paste and search shortcuts with `keybinds_copy`, `keybinds_paste` and `keybinds_search`. The right-click menu also has **Copy URL**, **Copy Path**, **Copy Last Output**, **Close Tab/Split**, **Clear**, **Clear Scrollback**, and **Reset**.
+Change the copy, paste, search and prompt shortcuts with `keybinds_copy`, `keybinds_paste`, `keybinds_search`, `keybinds_previous_prompt` and `keybinds_next_prompt`. A shortcut is modifiers (`ctrl`, `shift`, `alt`, `super`) joined with `+` to a letter or to `page_up`, `page_down`, `up`, `down`, `left`, `right`, `home` or `end`. Prompt jumps need a shell that marks its prompts with OSC 133. The right-click menu also has **Copy URL**, **Copy Path**, **Copy Last Output**, **Close Tab/Split**, **Clear**, **Clear Scrollback**, and **Reset**.
