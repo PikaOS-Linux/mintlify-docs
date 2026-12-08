@@ -116,7 +116,14 @@ pub fn lease_open_fd(ctx: &mut Self, id: Host.LeaseDeviceId) ?linux.Fd {
 }
 ```
 
-The full set covers gamma, output power, `xdg_output` geometry, activation, dialogs, toplevel tags and icons, toplevel drags, GTK shell, transient seats, global shortcuts, cursor shapes, tablets, pointer warp, virtual pointers, DRM leases, foreign-toplevel requests, timelines, dma-buf import, frame export, output configuration, and workspaces. Use `otr/tests/fixture.otr` as the checklist. Zoolander implements the same names in `otr/comp.otr` as aliases to its policy modules.
+The full set covers gamma, output power, `xdg_output` geometry, activation, dialogs, toplevel tags and icons, toplevel drags, GTK shell, title bar gestures (`wm_gestures`), transient seats, global shortcuts, cursor shapes, tablets, pointer warp, virtual pointers, DRM leases, foreign-toplevel requests, timelines, dma-buf import, frame export, output configuration, and workspaces. Use `otr/tests/fixture.otr` as the checklist. Zoolander implements the same names in `otr/comp.otr` as aliases to its policy modules.
+
+A few hooks and queries carry newer protocol versions:
+
+- The `wm_gestures` hook's `action` gets the toplevel, seat, action and location of a click a client reports on its own title bar. Zooland calls it only when the serial is a recent pointer click of that client on that toplevel, and ignores any other serial. The GTK shell's `titlebar_gesture` hook gets the protocol's `Gesture` enum, not a raw integer.
+- `xdg_activation_v1` version 2 lets a client inhibit activation of a surface before it has a buffer. Zooland records that against the surface, drops the record with the surface, and raises `already_mapped` once a buffer has been attached. Read it with `ext.toplevel.activation.inhibited(host, surface)` when the window maps.
+- `wp_presentation` version 3 adds the `fixed_rate` and `variable_rate` flags. Pass them in the presented flags. Feedback bound below version 3 never sees them.
+- `ext_workspace_manager_v1` version 2 adds the `focused` state bit. Set it in the workspace state. Handles bound at version 1 get the state without it.
 
 ## 4. Initialize and listen
 

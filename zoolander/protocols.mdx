@@ -46,7 +46,7 @@ Privileged globals include data control, output management, virtual input, scree
 | `wp_tearing_control_manager_v1` | 1 | |
 | `wp_fifo_manager_v1` | 1 | |
 | `wp_commit_timing_manager_v1` | 1 | |
-| `wp_presentation` | 2 | See [Presentation feedback](#presentation-feedback). |
+| `wp_presentation` | 3 | See [Presentation feedback](#presentation-feedback). |
 | `wp_color_manager_v1` | 3 | ICC and parametric descriptions. See [Colour management](#colour-management). |
 | `wp_color_representation_manager_v1` | 1 | Premultiplied and straight alpha. BT.601, BT.709 and BT.2020 in full and limited range only when the renderer imports YCbCr dma-bufs. |
 | `frog_color_management_factory_v1` | 1 | Mapped onto `wp_color_manager_v1`. The last request before a commit wins. `scrgb_linear` is treated like Windows scRGB. |
@@ -56,19 +56,20 @@ Privileged globals include data control, output management, virtual input, scree
 
 | Interface | Version | Notes |
 | --- | --- | --- |
-| `xdg_activation_v1` | 1 | See [Window activation](#window-activation). |
+| `xdg_activation_v1` | 2 | See [Window activation](#window-activation). |
 | `xdg_wm_dialog_v1` | 1 | |
+| `xdg_wm_gestures_manager_v1` | 1 | Clicks on title bars that apps draw themselves. See [Title bar clicks](#title-bar-clicks). |
 | `xdg_system_bell_v1` | 1 | |
 | `xdg_toplevel_icon_manager_v1` | 1 | |
 | `xdg_toplevel_tag_manager_v1` | 1 | Window rules can match the tag. `zl.get_windows` reports it. |
 | `zxdg_exporter_v2`, `zxdg_importer_v2` | 1 | |
 | `zxdg_exporter_v1`, `zxdg_importer_v1` | 1 | Share handles with v2 |
-| `gtk_shell1` | 7 | |
+| `gtk_shell1` | 7 | Title bar gestures follow [Title bar clicks](#title-bar-clicks). |
 | `org_kde_kwin_appmenu_manager` | 1 | |
 | `ext_foreign_toplevel_list_v1` | 1 | Privileged |
 | `zwlr_foreign_toplevel_manager_v1` | 3 | Privileged. `set_rectangle` gives the [minimize animation](/zoolander/configuring/animations#minimize) its target. `set_fullscreen` with an output moves the window to that output first. |
 | `hyprland_toplevel_mapping_manager_v1` | 1 | Privileged |
-| `ext_workspace_manager_v1` | 1 | |
+| `ext_workspace_manager_v1` | 2 | See [Workspaces](#workspaces). |
 | `xdg_toplevel_drag_manager_v1` | 1 | Tab tear-off. The dragged window follows the pointer. |
 | `xdg_session_manager_v1` | 1 | Only with an absolute `XDG_STATE_HOME` or `HOME` to keep sessions in |
 
@@ -133,6 +134,16 @@ Apps ask for focus through `xdg_activation_v1`. Zoolander moves focus only when 
 
 Every other activation only marks the window urgent. A chat app that activates itself on every new message does not take focus away while you type elsewhere. The window stays urgent until it gets keyboard focus. [`zoolanderctl clients`](/zoolander/ipc/zoolanderctl#clients) shows the urgent flag.
 
+An app can also ask, before its window first appears, that the window not be activated when it maps. Qt and SDL apps can do this when they show a window without activating it. Such a window opens without keyboard focus, so you keep typing where you were. When it and the focused window are both tiled, or both floating, it opens just behind the focused window instead of covering it.
+
+## Title bar clicks
+
+Apps that draw their own title bars report clicks on them through `xdg_wm_gestures_manager_v1` or `gtk_shell1`. A double, middle or right click on such a title bar does what [`zl.set_titlebar_actions`](/zoolander/configuring/variables#title-bar-clicks) sets, the same as on Zoolander's own title bars. Zoolander acts only on a click the app reports with the serial of a recent pointer click on that window. Left clicks, and clicks on the app's own maximize, minimize and close buttons, are left to the app.
+
+## Workspaces
+
+`ext_workspace_manager_v1` version 2 marks one workspace `focused`, so a bar can highlight it. That is the workspace of the window with keyboard focus. With no focused window, it is the workspace shown on the active output, which is the output that last had focus or that the pointer last moved to. A workspace switch and the focus change it causes reach clients in one `done`. Handles bound at version 1 get the same state without the `focused` bit.
+
 ## Colour management
 
 `wp_color_manager_v1` advertises:
@@ -175,6 +186,8 @@ Only the process that owns the X11 window gets `hdr`, so no client can cover ano
 
 `wp_presentation` feedback carries the `hw_clock` and `hw_completion` flags for flips the hardware timed, and `zero_copy` when the frame was scanned out directly from the client's buffer. While an output runs at a variable refresh rate, version 1 feedback reports a refresh of 0.
 
+Version 3 feedback also says what kind of refresh the frame met. A frame presented while adaptive sync is on carries `variable_rate`, with the mode's refresh as the fastest the output can go. Any other synced frame carries `fixed_rate` with the output's constant period. A torn flip is not aligned to any refresh and carries neither. Feedback bound below version 3 never gets these flags.
+
 ## Seat and pointer
 
 On DRM, `wl_seat` advertises only the capabilities the connected input devices provide, and changes as devices come and go. A live virtual keyboard or pointer adds the keyboard or pointer capability. When the keyboard capability comes back after a replug or a VT switch, the focused window gets keyboard focus again. The headless and nested backends advertise every capability.
@@ -213,5 +226,7 @@ These need the DRM backend. The renderer and the device decide whether each one 
 | `zwlr_gamma_control_manager_v1` | 1 | Privileged. An output has a gamma LUT. |
 | `wp_drm_lease_device_v1` | 1 | Privileged. Always on DRM, even before a headset or other non-desktop connector is plugged in. |
 | `zwlr_export_dmabuf_manager_v1` | 1 | Privileged. The Vulkan renderer draws outputs into exported scanout images, and frames are the scanout buffer itself. Not offered when frames are copied into dumb buffers. |
+
+With the Vulkan renderer, a buffer with a `wp_linux_drm_syncobj_manager_v1` release point goes back to its client as soon as the GPU has finished the frame that read it, not when that frame reaches the screen. A client using explicit sync gets its buffers back a frame sooner and needs fewer of them in flight. A buffer scanned out directly, or one that also has frame callbacks waiting on it, is still released at presentation, and so is every buffer under the software renderer.
 
 The software renderer imports no dma-bufs. On the nested and headless backends, and on DRM without Vulkan, Zoolander does not advertise `zwp_linux_dmabuf_v1` or `wl_drm`, so clients use `wl_shm` buffers.

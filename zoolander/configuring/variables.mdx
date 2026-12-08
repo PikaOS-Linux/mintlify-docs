@@ -379,6 +379,41 @@ zl.set_ssd({
 
 Use the `decorate` window rule to turn decorations on or off for single apps. See [Window rules](/zoolander/configuring/window-rules).
 
+## Title bar clicks
+
+`zl.set_titlebar_actions(table)` sets what a double, middle and right click on a window's title bar do. One setting covers every title bar: the ones `zl.set_ssd` draws, and the ones apps draw themselves and report clicks on through `xdg-wm-gestures-v1` or `gtk_shell1`, as GTK apps do. See [Title bar clicks](/zoolander/protocols#title-bar-clicks) for what Zoolander leaves to the app.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `double_click` | What a double click does. | enum | `"maximize"` |
+| `middle_click` | What a middle click does. | enum | `"lower"` |
+| `right_click` | What a right click does. | enum | `"none"` |
+
+Each key takes one of these values:
+
+| Value | Action |
+| --- | --- |
+| `none` | Nothing |
+| `maximize` | Maximize the window, or restore it |
+| `minimize` | Minimize the window |
+| `close` | Ask the window to close |
+| `lower` | Put the window behind the other windows |
+| `fullscreen` | Make the window fullscreen, or restore it |
+
+A table that leaves out a key keeps that key's current value. Any other value raises a Lua error that lists the valid ones.
+
+```lua
+zl.set_titlebar_actions({
+    double_click = "maximize",
+    middle_click = "minimize",
+    right_click = "none",
+})
+```
+
+A left press on a title bar still moves the window. On Zoolander's own title bars, two left presses within 400 ms count as a double click only while the pointer stays within 5 px of the first press, so a quick second drag still moves the window. A middle or right click set to `none` is not taken by the title bar, so a [mouse bind](/zoolander/configuring/binds#mouse-binds) on that button still runs there.
+
+You can also set these in the settings app, on the **Decorations** page.
+
 ## Blur
 
 `zl.set_blur(table)` sets the background blur behind translucent surfaces.

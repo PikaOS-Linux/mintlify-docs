@@ -36,7 +36,7 @@ A reload runs your config with the compositor attached. A dispatcher at the top 
 
 Window dispatchers act on the focused window:
 
-- `close_window` and `toggle_fullscreen` act on the window that has keyboard focus.
+- `close_window`, `toggle_fullscreen`, `toggle_maximize` and `minimize_window` act on the window that has keyboard focus.
 - The others use the window with keyboard focus. If no window has it, they use the focused window on the active monitor.
 
 ## Dispatcher reference
@@ -47,6 +47,8 @@ Window dispatchers act on the focused window:
 | [`zl.close_window`](#close_window) | none | Asks the focused window to close. |
 | [`zl.toggle_floating`](#toggle_floating) | none | Floats or tiles the focused window. |
 | [`zl.toggle_fullscreen`](#toggle_fullscreen) | none | Makes the focused window fullscreen, or restores it. |
+| [`zl.toggle_maximize`](#toggle_maximize) | none | Maximizes the focused window, or restores it. |
+| [`zl.minimize_window`](#minimize_window) | none | Minimizes the focused window. |
 | [`zl.toggle_pin`](#toggle_pin) | none | Pins the focused window so it shows on every workspace of its monitor. |
 | [`zl.toggle_overview`](#toggle_overview) | none | Opens or closes the workspace overview. |
 | [`zl.toggle_split`](/zoolander/configuring/layouts#flip-a-split) | none | Flips the Dwindle split that holds the focused window. |
@@ -127,6 +129,27 @@ zl.toggle_fullscreen() -> boolean
 ```
 
 Makes the window with keyboard focus fullscreen, or takes it out of fullscreen. Returns `false` when no window has keyboard focus.
+
+### toggle_maximize
+
+```lua
+zl.toggle_maximize() -> boolean
+```
+
+Maximizes the window with keyboard focus, or restores it, as the maximize button on its title bar does. Returns `false` when no window has keyboard focus.
+
+### minimize_window
+
+```lua
+zl.minimize_window() -> boolean
+```
+
+Minimizes the window with keyboard focus, as the minimize button on its title bar does. Returns `false` when no window has keyboard focus.
+
+```lua
+zl.bind(zl.MOD_LOGO, "m", function() zl.toggle_maximize() end, { description = "Maximize" })
+zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "m", function() zl.minimize_window() end, { description = "Minimize" })
+```
 
 ### toggle_pin
 

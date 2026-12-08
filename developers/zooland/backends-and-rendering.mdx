@@ -118,7 +118,7 @@ All updates use atomic commits:
 
 Scanout images are allocated with libgbm from the modifiers that the plane and the Vulkan driver share, then imported into Vulkan. With no modifier in common, each frame is drawn in the renderer's own memory and its damage is copied across. The backend tries four ways in order:
 
-1. A GBM buffer in a single-plane layout the plane lists and the driver renders to. Tiled layouts come first, then LINEAR.
+1. A GBM buffer in a layout the plane lists and the driver renders to. Tiled layouts come first, then LINEAR. Layouts with metadata planes, such as AMD DCC before GFX12 and Intel CCS, qualify when the driver reports the modifier renderable and exportable with the plane count of GBM's buffer, and every plane lives in that one buffer. The display engine may still refuse a compressed layout its plane lists, so such a buffer is first tried in a `TEST_ONLY` commit. On refusal the backend logs `the display refused scanout modifier ...: trying single-plane layouts` and builds the output again from single-plane layouts. An image Vulkan allocates itself, where GBM gives none, is always single-plane.
 2. A dumb buffer of the KMS device, exported as a dma-buf and imported as LINEAR. This is the path for a second device whose GBM allocates nothing the renderer draws into. NVIDIA's dumb buffers are never offered: they are video memory that no other driver can map.
 3. The device's own GPU, when the renderer imports neither and the device has a Vulkan driver. The renderer draws the frame into memory it exports, and a second renderer on the device samples it and draws the damage into the device's own scanout buffers. It waits for the frame on the GPU, through the frame's fence. This is the path for an NVIDIA screen behind another GPU's renderer: NVIDIA scans out nothing foreign and shares none of its own memory. A whole frame is drawn through it and waited for before the output depends on it.
 4. A CPU readback into dumb buffers, when none of the above works.
@@ -127,7 +127,7 @@ The first two copies run on the GPU and are clipped to the frame's damage rects.
 
 A backend created with `Options.primary` is a second GPU that only drives connectors. It creates no renderer and always takes this copy path.
 
-Modifiers compare as whole values. NVIDIA encodings are never normalized.
+Modifiers compare as whole values. NVIDIA encodings are never normalized, and NVIDIA's block-linear layouts, all single-plane, are chosen as before. The chosen modifier and its plane count are logged at debug level when an output's buffers are built.
 
 For client buffers with the implicit layout, the backend resolves the real modifier on amdgpu and i915 by adding a framebuffer and reading it back with `GETFB2`. Elsewhere, including NVIDIA, such a framebuffer reads as linear whatever the buffer holds, so the backend does not guess.
 
@@ -151,13 +151,14 @@ The backend also parses EDID colorimetry, sets the connector `content type`, and
 
 ## Renderer contract
 
-`render.api.RendererVTable` has twelve operations, two capability flags, and an optional guarded-SHM entry:
+`render.api.RendererVTable` has twelve operations, two capability flags, and optional entries such as guarded SHM:
 
 ```text
 import_shm     update_shm     destroy_texture  import_dmabuf
 read_pixels    formats        begin_pass       wait_fence
 create_target  destroy_target clear_target     read_target
 samples_after_end  fences_dmabuf_reads  guarded_shm
+flush_uploads      release_fence
 ```
 
 - Imports take plain `ShmSource` and `DmabufSource` descriptors. Their `from_buffer` functions adapt a core buffer.
@@ -168,6 +169,8 @@ samples_after_end  fences_dmabuf_reads  guarded_shm
 - `create_target` makes renderer-owned targets, which back window capture.
 - `samples_after_end` says whether the GPU may still read a pass's textures after `Pass.end`.
 - `fences_dmabuf_reads` says whether the renderer attaches its read fence to the client dma-bufs it samples.
+- `flush_uploads` sends texture copies queued since the last pass to the GPU on their own, so the next pass does not start with them. It does nothing inside a pass. Zoolander calls it once per event-loop turn that updated a texture, after that turn's repaints.
+- `release_fence` hands out a sync_file that signals once the GPU is done with every client dma-buf the passes so far sampled, or nothing when the renderer has none. The compositor gives it to explicit-sync release points at submit. See [dma-buf and explicit sync](/developers/zooland/architecture#dma-buf-and-explicit-sync).
 
 `begin_pass(target, damage)` accepts overlapping damage rectangles. The renderer clips and de-overlaps them, and may widen coverage to a bounding box. A `Pass` records solid rectangles, gradients, rounded borders, shadows, textures, blur, `occlude`, and `end`, in submission order.
 
@@ -181,13 +184,24 @@ The software renderer (`render/swrender*.otr`) is the pixel reference. It sample
 
 `render/vk_renderer.otr` owns one Vulkan 1.3 device. `render/vk_record.otr` is the only path to the queue.
 
-- Each frame is one submission: copies and layout transitions first, then the pass's instanced draws.
+- Each frame is one submission: copies first, then the pass's instanced draws. The layout transitions of the frame's images go out as one barrier command before the copies and one after.
 - Textures are sampled through one bindless descriptor array.
-- Pipelines are built on first use and cached on disk under `zooland/` in a cache directory the compositor supplies. Zoolander passes `$XDG_CACHE_HOME`, or `~/.cache`.
-- A timeline semaphore decides when images, memory, and bindless slots are freed.
-- SHM damage is copied through a staging ring before `update_shm` returns. On an integrated or CPU device, a texture may live in host-visible memory instead.
+- The pipelines every desktop frame draws with are built when a scanout or capture target of a new format is wrapped, so a cold driver cache compiles them while outputs are set up, not on the first frames. Other pipelines are built on first use. All are cached on disk under `zooland/` in a cache directory the compositor supplies. Zoolander passes `$XDG_CACHE_HOME`, or `~/.cache`.
+- A timeline semaphore decides when images, memory, and bindless slots are freed, and when a command slot can be reused. Each submission takes the slot of the oldest one the GPU has finished. While none has finished, the renderer adds a slot, up to eight, and only past that does the compositor wait. The grown slots are given back once the GPU is idle.
+- SHM damage is copied through a staging ring before `update_shm` returns. Copies queued outside a pass go to the GPU through `flush_uploads`. On an integrated or CPU device, a texture may live in host-visible memory instead.
 - After ten seconds without a pass, the staging ring, blur scratch images, and host-written textures are released.
 - 1:1 draws sample nearest and scaled draws filter linearly. Blur uses dual Kawase, so it is not pixel-identical to the software renderer.
+
+Optional device extensions are one table, `optional_extensions` in `render/vk_instance.otr`. Each entry sets a `Caps` field. An extension that gates a feature is enabled only when the driver reports that feature too, and device creation logs each one as `enabled` or `unavailable`. Code that uses an extension falls back when it is off:
+
+| Extension | What the renderer does with it |
+| --- | --- |
+| `VK_EXT_memory_priority` | Each allocation carries the priority of what it holds: render targets, scanout images and per-frame buffers 1.0, window textures 0.75, blur scratch 0.6, staging 0.5 and readback 0.25. A game's allocations sit at the default 0.5, so a game that overcommits video memory loses its own memory before the compositor's. Memory blocks are shared only by images of one priority. |
+| `VK_EXT_memory_budget` | Each trim tick reads the budget. The staging ring grows to at most a quarter of what the host-visible heap has left, between 16 and 128 MiB. While a device-local heap is nine tenths into its budget, the idle staging ring, readback buffers and empty memory blocks are given back even though passes go on. |
+| `VK_EXT_pipeline_robustness` | Effect pipelines ask for robust buffer and image access on their fragment stage, so an out-of-range read in a user's shader returns zero instead of faulting the GPU. The compositor's own pipelines never pay for the bounds checks. Without it, effects rely on the SPIR-V check alone. |
+| `VK_EXT_device_fault` | On the first device loss, `render/vk_fault.otr` logs the driver's fault report: its description, up to eight faulting addresses with their type and range, and up to eight vendor records. The vendor's binary dump is never requested. |
+
+The renderer does not enable `VK_EXT_external_memory_host`. SHM uploads go through the staging ring, and importing a client's pool directly would let a client that shrinks its pool fault the GPU.
 
 On NVIDIA's proprietary driver, the driver selection is `*nvidia*`, and the EGL vendor library is pinned to `10_nvidia.json` unless the environment chooses one. Without `VK_EXT_queue_family_foreign`, the renderer uses `VK_QUEUE_FAMILY_EXTERNAL`. Without sync_file export, the CPU waits for each frame before the commit.
 

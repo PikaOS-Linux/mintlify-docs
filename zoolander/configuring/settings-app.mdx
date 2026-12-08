@@ -84,7 +84,7 @@ The window works down to 360 × 320. Below 980 px wide the sidebar gets narrower
 | Look | Desktop effects | `zl.set_wobbly`, `zl.set_burn` and `zl.set_kamehameha` |
 | Look | Shaders | `zl.set_screen_shader` and your own `zl.add_shader` shaders |
 | Look | Animations | `zl.set_animations_enabled`, `zl.set_animations`, every `zl.set_animation_leaf` and `zl.set_drift` |
-| Look | Decorations | `zl.set_ssd` |
+| Look | Decorations | `zl.set_ssd` and `zl.set_titlebar_actions` |
 | Behaviour | Workspaces & Layouts | Layouts, layout options, workspace rules, the workspace swipe and the overview |
 | Behaviour | Window switchers | `zl.set_window_switcher`, `zl.set_cube` and `zl.set_sphere` |
 | Behaviour | Window Rules | `zl.add_window_rule` and the layer rules |
@@ -116,6 +116,7 @@ The shortcut list shows every key bind by category with its keys, a search field
 
 - The shortcut field captures the next combination you press. <kbd>Esc</kbd> cancels and <kbd>Backspace</kbd> clears it. A combination already in use offers to replace that bind.
 - **Action** runs a command through `/bin/sh`, or one of the compositor's actions picked from a grouped list, with a control for each of its arguments. The **Display** group has **Toggle HDR** (`zl.toggle_hdr`) and **Set HDR mode** (`zl.set_hdr`), each with an output that defaults to `focused`, and the **Media & Hardware** chip lists them. See [Toggle HDR](/zoolander/configuring/monitors#toggle-hdr).
+- **Windows** has **Toggle maximize** (`zl.toggle_maximize`) and **Minimize window** (`zl.minimize_window`), in the same group as **Close window** and **Toggle fullscreen**.
 - The effect and switcher actions are in the same list. **Windows** has **Kamehameha**, **Toggle wobbly windows** and **Wobble focused window**. **Workspaces** has **Turn desktop cube** and **Drift to workspace**. **Focus** has **Switch windows** and **Sphere switcher**, and **Display** has **Toggle screen shader**. Turn on **Repeat while held** for the three switchers. See [Window switchers](/zoolander/configuring/switchers).
 - **Works on the lock screen** and **Repeat while held** set the `locked` and `repeating` options. **Description** sets the text that cheat sheets show.
 - **Delete** removes the bind.
@@ -128,7 +129,7 @@ Three cards edit `zl.set_pointer`. **Pointer** has left-handed buttons, the acce
 
 ### Windows & Borders, Effects and Decorations
 
-**Windows & Borders** groups `zl.set_window_style` into gaps, borders (each gradient as one row of two colours and an angle), corners, opacity and shadow. **Effects** holds blur and dimming. **Decorations** groups `zl.set_ssd` into title bars, title text, bar and border colours, and buttons.
+**Windows & Borders** groups `zl.set_window_style` into gaps, borders (each gradient as one row of two colours and an angle), corners, opacity and shadow. **Effects** holds blur and dimming. **Decorations** groups `zl.set_ssd` into title bars, title text, bar and border colours, and buttons. Its **Title bar clicks** card picks what a double, middle and right click on a title bar do, from **Nothing**, **Maximize or restore**, **Minimize**, **Close**, **Lower behind other windows** and **Fullscreen or restore**. The choice applies to Zoolander's title bars and to the ones apps draw themselves. See [Title bar clicks](/zoolander/configuring/variables#title-bar-clicks).
 
 ### Desktop effects
 

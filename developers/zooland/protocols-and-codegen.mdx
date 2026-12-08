@@ -14,7 +14,7 @@ For the list of protocols as a Zoolander user sees them, see [Zoolander protocol
 
 1. `docs/interface-versions.tsv`, the version caps
 2. the output path, `otr/protocols/generated.otr`
-3. all 70 XML files in `protocols/`, in the order the script lists them
+3. all 75 XML files in `protocols/`, in the order the script lists them
 
 <Warning>
 The XML order sets the interface indices. Reordering the list changes every generated file. The script notes that `wl_display` is index 126.
@@ -32,7 +32,7 @@ The scanner rejects rows that drift from the XML:
 - A cap must be a positive decimal no greater than the XML interface version.
 - Each interface may be capped once.
 
-A cap sets the generated `version` of that interface only. An interface absent from the TSV uses its XML version. The TSV currently lists all 204 interfaces at their XML versions.
+A cap sets the generated `version` of that interface only. An interface absent from the TSV uses its XML version. The TSV currently lists all 213 interfaces at their XML versions.
 
 ## Generated files
 
@@ -149,7 +149,7 @@ A destructor event sender queues only the event. The caller then retires the res
     Copy the protocol XML into `protocols/`.
   </Step>
   <Step title="List it in the generator">
-    Add the file to the scanner arguments in `otr/tools/gen-protocols.sh`. Keep the list in the order you intend, because it sets the interface indices.
+    Add the file to the scanner arguments in `otr/tools/gen-protocols.sh`. The list order sets the interface indices, so append a new file at the end and no existing index moves.
   </Step>
   <Step title="Record versions">
     Add one row per interface to `docs/interface-versions.tsv`. Use a lower version than the XML only if you implement less than the XML defines.
@@ -242,7 +242,7 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `wp_tearing_control_manager_v1` | 1 |
 | `wp_fifo_manager_v1` | 1 |
 | `wp_commit_timing_manager_v1` | 1 |
-| `wp_presentation` | 2 |
+| `wp_presentation` | 3 |
 | `wp_color_manager_v1` | 3 |
 | `wp_color_representation_manager_v1` | 1 |
 | `frog_color_management_factory_v1` | 1 |
@@ -258,7 +258,8 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `xdg_toplevel_tag_manager_v1` | 1 |
 | `xdg_toplevel_drag_manager_v1` | 1 |
 | `xdg_wm_dialog_v1` | 1 |
-| `xdg_activation_v1` | 1 |
+| `xdg_activation_v1` | 2 |
+| `xdg_wm_gestures_manager_v1` | 1 |
 | `xdg_system_bell_v1` | 1 |
 | `xdg_session_manager_v1` | 1 |
 | `zxdg_exporter_v1`, `zxdg_importer_v1` | 1 |
@@ -266,7 +267,7 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `zxdg_output_manager_v1` | 3 |
 | `org_kde_kwin_appmenu_manager` | 1 |
 | `gtk_shell1` | 7 |
-| `ext_workspace_manager_v1` | 1 |
+| `ext_workspace_manager_v1` | 2 |
 | `ext_foreign_toplevel_list_v1` (privileged) | 1 |
 | `zwlr_foreign_toplevel_manager_v1` (privileged) | 3 |
 | `hyprland_toplevel_mapping_manager_v1` (privileged) | 1 |

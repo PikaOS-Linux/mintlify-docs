@@ -26,6 +26,7 @@ Global settings. See [Variables](/zoolander/configuring/variables).
 | `zl.set_xwayland(options)` | Turn Xwayland on or off and set `force_zero_scaling`. |
 | `zl.set_window_style(options)` | Gaps, borders and border gradients, rounding, opacity and shadows. |
 | `zl.set_ssd(enabled_or_options)` | Server-side decorations: title bars, borders, title font and buttons. |
+| `zl.set_titlebar_actions(options)` | What a double, middle and right click on any title bar do. See [Title bar clicks](/zoolander/configuring/variables#title-bar-clicks). |
 | `zl.set_blur(options)` | Blur behind translucent windows, popups and input method surfaces. |
 | `zl.set_dim(options)` | Dimming: `inactive` and `strength` for unfocused windows, plus the `special` and `around` strengths. |
 | `zl.set_tab_bar(enabled_or_options)` | Tab bar over tab groups in the tiled layouts. Off by default. See [Tab groups](/zoolander/configuring/layouts#tab-groups). |
@@ -101,6 +102,8 @@ Actions you call from binds and handlers. Most return `true` when the action ran
 | `zl.close_window() -> boolean` | Ask the focused window to close. |
 | `zl.toggle_floating() -> boolean` | Toggle floating for the focused window. |
 | `zl.toggle_fullscreen() -> boolean` | Toggle fullscreen for the focused window. |
+| `zl.toggle_maximize() -> boolean` | Maximize the focused window, or restore it. |
+| `zl.minimize_window() -> boolean` | Minimize the focused window. |
 | `zl.toggle_pin() -> boolean` | Pin the focused window to all workspaces, or unpin it. |
 | `zl.toggle_overview() -> boolean` | Open or close the overview. |
 | `zl.toggle_split() -> boolean` | Flip the Dwindle split that holds the focused window. See [Layouts](/zoolander/configuring/layouts#flip-a-split). |

@@ -119,6 +119,28 @@ The session works but uses more CPU, and animations and effects are off. To get 
 - Check that you have not set `VK_LOADER_DRIVERS_SELECT` to a driver for a different GPU. The packaged binary ignores `VK_DRIVER_FILES` and `VK_ICD_FILENAMES`; see [Variables that apps or Zoolander do not see](#variables-that-apps-or-zoolander-do-not-see).
 - On a hybrid laptop, the display may be wired to the integrated GPU. Zoolander then renders there. Use `--drm-list` to see which card drives your panel.
 
+## The GPU hangs or resets
+
+When the GPU resets or its driver crashes, Zoolander logs:
+
+```text
+error(vk): the Vulkan device was lost: the GPU was reset or its driver crashed
+```
+
+If the driver supports `VK_EXT_device_fault`, the next lines carry the driver's own fault report: its description, up to eight faulting addresses and up to eight vendor records. Use them to tell a hang in one of Zoolander's shaders from one a game caused.
+
+```text
+error(vk): GPU fault: <description>
+error(vk): GPU fault address: <type> 0x<address> (range 0x<start>+0x<size>)
+error(vk): GPU fault vendor record: <description> code=0x<code> data=0x<data>
+```
+
+A driver that has the extension but reports nothing logs `the driver gave no fault details`. Drivers without it log only the first line. At start, Zoolander logs each optional Vulkan extension it looked for as `enabled` or `unavailable`, for example `info(vk): VK_EXT_device_fault: enabled`.
+
+## A game fills video memory
+
+When a fullscreen game uses more video memory than the GPU has, the kernel has to evict something. Where the driver supports `VK_EXT_memory_priority`, Zoolander gives its screen images the highest priority and window contents the next, both above the default a game's memory gets. The kernel then evicts the game's textures before the desktop's memory. Where the driver also reports a memory budget, Zoolander gives back its idle buffers while video memory is nearly full.
+
 ## A hybrid laptop runs hot
 
 On a laptop with two GPUs, Zoolander renders on the GPU behind the built-in screen. That is usually the integrated GPU, which shares the processor's cooling. Under load, such as several video streams, the processor can run hot. Run `zoolanderctl status` and read the `renderer` line to see which GPU renders.
@@ -223,7 +245,9 @@ To run without the capability, remove it with `sudo setcap -r /usr/bin/zoolander
 
 ## An app does not come to the front
 
-An app that activates its own window, for example on a new chat message, only marks the window urgent. Focus moves only when the window that had keyboard focus asked for the activation, as when you click a link. `zoolanderctl clients` shows `urgent: true` for such a window until you focus it. See [Window activation](/zoolander/protocols#window-activation).
+An app that activates its own window, for example on a new chat message, only marks the window urgent. Focus moves only when the window that had keyboard focus asked for the activation, as when you click a link. `zoolanderctl clients` shows `urgent: true` for such a window until you focus it.
+
+A window whose app asked to open it without activating it opens behind the focused window and without keyboard focus. Click it, or switch to it, to bring it forward. See [Window activation](/zoolander/protocols#window-activation).
 
 ## Portals and screen sharing
 

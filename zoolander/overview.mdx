@@ -11,7 +11,7 @@ Zoolander is a Wayland compositor that you configure in Lua. It is built on [Zoo
 | Area | What Zoolander does |
 | --- | --- |
 | Backends | DRM/KMS on real hardware, nested as a window inside another Wayland compositor, or headless with no display. |
-| Rendering | Vulkan 1.3 on the GPU that drives the display. Falls back to a software renderer when Vulkan cannot drive it. |
+| Rendering | Vulkan 1.3 on the GPU that drives the display. Falls back to a software renderer when Vulkan cannot drive it. Zoolander waits on a busy GPU only once eight of its submissions are still running there. Screen buffers use compressed layouts, such as AMD DCC and Intel CCS, where the driver and the display accept them. |
 | Presentation | HDR (`off`, `auto`, `always`), variable refresh rate, tearing for fullscreen games, and direct scanout. |
 | X11 apps | Rootless Xwayland. It starts when the first X11 client connects and stops 10 seconds after the last one leaves. |
 | Layouts | Dwindle, master/stack, grid, monocle, spiral, scrolling and floating, plus the spatial layouts Canvas, Side Shelves, Islands, Lanes, Accordion, Workbench, Pairs and Anchors. |
