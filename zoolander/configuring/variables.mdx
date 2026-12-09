@@ -196,7 +196,7 @@ You can also set these in the settings app, on the **Picture-in-picture** page.
 - `auto`: switch to HDR when a single fullscreen window that covers the output has HDR content. Without a fullscreen window, switch when any visible window has HDR content.
 - `always`: drive HDR-capable outputs in HDR all the time.
 
-On an output in HDR, Zoolander blends the frame in linear light, in FP16 with `1` at 80 cd/m² as in scRGB, then encodes it to PQ or HLG for the display. Translucent windows, shadows, rounded corners and blur look the same in HDR as in SDR, without dark halos or murky glass. SDR outputs blend as before. The cost is an extra FP16 image per HDR output (about 16.6 MB at 1080p, 66 MB at 4K), freed when you leave HDR.
+On an output in HDR, Zoolander blends the frame in FP16, in the same gamma as SDR content relative to SDR white, then encodes it to PQ or HLG for the display. Translucent windows, shadows, rounded corners and blur look the same in HDR as in SDR: an opacity setting gives the same see-through in both, and HDR highlights pass through untouched. SDR outputs blend as before. The cost is an extra FP16 image per HDR output (about 16.6 MB at 1080p, 66 MB at 4K), freed when you leave HDR.
 
 ### Tearing
 
