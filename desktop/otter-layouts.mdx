@@ -57,6 +57,8 @@ The panels pick up your other settings as usual. To change a panel's height, pin
 
 The PikaOS Otter profile for [Zoolander](/zoolander/overview) starts `otter-layouts --session` instead of starting the panels itself. That command starts the panels of your saved layout. If none is saved, you get the top bar.
 
+An administrator can set the layout new accounts start with in `/etc/otter-shell/otter-layouts.conf`. The [PikaOS installer](/apps/otter-installer) writes this file when you pick a layout on its **Layout** step. On an account's first login, while it has no `otter-layouts.conf` of its own, `otter-layouts --session` saves that layout for the account and sets each panel's edge to match. After that, the account keeps its own choice.
+
 When you switch layouts and your account has a Zoolander config (`~/.config/zoolander/init.lua`), Otter Layouts also tidies its startup commands. It removes any line that starts `otter-bar`, `otter-dock` or `otter-taskbar` and makes sure `otter-layouts --session` runs exactly once. This works wherever the command is written: a `zl.exec_command` call, a `run("…")` helper, or an entry in a startup list like the one in the profile's `shell/exec.lua`. It does not touch your other startup commands.
 
 The edit works the same way as [zoolander-settings](/zoolander/configuring/settings-app). Zoolander checks the new config before it is saved, the old files are backed up under `~/.local/state/otter-layouts/`, and the running compositor reloads.

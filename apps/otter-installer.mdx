@@ -22,6 +22,17 @@ The **Desktop** step offers Zoolander, Hyprland, Niri, Mango, GNOME, KDE Plasma,
 
 [Zoolander](/zoolander/overview) is the first card and the default choice. If the pool does not offer it, the installer selects the first offered desktop instead. Zoolander pairs with the Otter, Noctalia, and Dank panels, like the other tiling desktops. GNOME, KDE Plasma, and COSMIC keep their own shells.
 
+## Layout
+
+If you pick Zoolander with the Otter panel, a **Layout** step comes after **Desktop**. It has two sets of cards:
+
+- **Panels** lists the [Otter Layouts](/desktop/otter-layouts) layouts. Each card has a preview showing where the bar, dock and taskbar go.
+- **Windows** lists Zoolander's built-in window layouts, with the same pictures as [Zoolander Settings](/zoolander/configuring/settings-app). The layout you pick is described under the cards.
+
+Both start on the defaults: Otter for the panels, and the layout from Zoolander's starter config (Dwindle) for windows. The installer only changes a setting you move off its default. Your choices apply to every account on the machine, including the one you create in First Setup. You can change both later in Otter Layouts and Zoolander Settings.
+
+The installer gets the list of window layouts from Zoolander on the live system. If Zoolander isn't there, the step shows only the panels.
+
 ## Storage
 
 Automatic installation defaults to XFS, with ext4 and Btrfs available. Advanced options cover home layout, encryption, swap, and rEFInd. Manual mode opens Blivet to edit partitions, then validates the partition assignments before installation.
