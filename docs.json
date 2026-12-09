@@ -43,6 +43,7 @@
               "desktop/otter-osd",
               "desktop/otter-nightlight",
               "desktop/otter-settings",
+              "desktop/otter-layouts",
               "desktop/otter-greeter",
               "desktop/otter-lock",
               "desktop/otter-logout",

@@ -63,6 +63,8 @@ zl.on("startup", function()
 end)
 ```
 
+To start the panels from the layout picked in [otter-layouts](/desktop/otter-layouts), replace the `otter-bar`, `otter-dock` and `otter-taskbar` lines with `zl.exec_command("otter-layouts --session &")`. The PikaOS Otter profile does this already.
+
 Otter Shell apps detect a Zoolander session from `XDG_CURRENT_DESKTOP`. The Zoolander session file names the desktop `Zoolander`. If your session launcher does not export that value, set it in `init.lua` before the `startup` handler:
 
 ```lua

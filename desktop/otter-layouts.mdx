@@ -1,0 +1,74 @@
+---
+title: "Otter Layouts"
+sidebarTitle: "Otter Layouts"
+description: "Pick where the bar, dock and taskbar sit. The desktop changes as soon as you choose."
+---
+
+**Otter Layouts** (`otter-layouts`, generic name **Desktop Layout**) chooses which panels run and which screen edges they sit on: [otter-bar](/desktop/otter-bar), [otter-dock](/desktop/otter-dock) and [otter-taskbar](/desktop/otter-taskbar). When you pick a layout, the running desktop switches to it, and your next login starts the same layout.
+
+`otter-layouts` is part of `otter-shell` and `pika-zoolander-desktop`. To install it on its own:
+
+```bash
+pikman install otter-layouts
+```
+
+## Usage
+
+```bash
+otter-layouts
+```
+
+Or open **Otter Layouts** from [otter-launcher](/desktop/otter-launcher).
+
+The window shows one card per layout. Each card has a small preview drawn in your theme's colours, a name and a short description. Your current layout has an outline.
+
+Click a card to switch to it. You can also move between cards with the arrow keys, **Tab**, **Home** and **End**, then press **Enter** or **Space**. A line under the cards tells you when the switch is done. **Esc** or **Ctrl+Q** closes the window.
+
+## Layouts
+
+| Layout | Panels |
+| --- | --- |
+| **Otter** | A bar across the top. This is the default. |
+| **Classic** | A taskbar along the bottom, with the Start menu and open windows on the left |
+| **Eleven** | A taskbar along the bottom, with the Start menu and open windows in the middle |
+| **GNOME 2** | A bar across the top and a taskbar along the bottom |
+| **PineApple** | A bar across the top and a dock along the bottom |
+| **Unity** | A bar across the top and a dock down the left side |
+| **Vertical** | A bar down the left side |
+
+## What a switch changes
+
+A switch saves your choice and sets each panel's edge in that panel's own config file. It only touches the keys in this table. Every other line, including your comments, stays as it was.
+
+| File | Keys |
+| --- | --- |
+| `otter-layouts.conf` | `layout` |
+| `otter-bar.conf` | `general_position` |
+| `otter-dock.conf` | `position` |
+| `otter-taskbar.conf` | `position`, `center_tasks` |
+
+All four files live in `~/.config/otter-shell/`. A file that does not exist yet starts from the system copy in `/etc/otter-shell/`, or from the defaults.
+
+Then it stops the panels the new layout does not use, along with any panel whose edge changed, and starts the ones that are missing. A panel that keeps its edge keeps running. Only panels in your current session are affected, so another user's or another seat's desktop is left alone.
+
+The panels pick up your other settings as usual. To change a panel's height, pinned apps or widgets, edit its config or use [otter-settings](/desktop/otter-settings).
+
+## Login on Zoolander
+
+The PikaOS Otter profile for [Zoolander](/zoolander/overview) starts `otter-layouts --session` instead of starting the panels itself. That command starts the panels of your saved layout. If none is saved, you get the top bar.
+
+When you switch layouts and your account has a Zoolander config (`~/.config/zoolander/init.lua`), Otter Layouts also tidies its startup commands. It removes any line that starts `otter-bar`, `otter-dock` or `otter-taskbar` and makes sure `otter-layouts --session` runs exactly once. This works wherever the command is written: a `zl.exec_command` call, a `run("…")` helper, or an entry in a startup list like the one in the profile's `shell/exec.lua`. It does not touch your other startup commands.
+
+The edit works the same way as [zoolander-settings](/zoolander/configuring/settings-app). Zoolander checks the new config before it is saved, the old files are backed up under `~/.local/state/otter-layouts/`, and the running compositor reloads.
+
+On another compositor, start `otter-layouts --session` from its autostart in place of the panels. See [Session setup](/desktop/session-setup).
+
+## Command line
+
+| Command | What it does |
+| --- | --- |
+| `otter-layouts` | Opens the window |
+| `otter-layouts --apply <name>` | Switches to a layout now, for example `otter-layouts --apply pineapple` |
+| `otter-layouts --session` | Starts the saved layout's panels that are not running yet. Use it from your compositor's startup. |
+| `otter-layouts --list` | Prints the layout names |
+

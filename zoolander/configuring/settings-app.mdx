@@ -207,7 +207,7 @@ Each window rule shows what it matches and its actions as chips. Rules written a
 
 ### Startup & Environment
 
-**Autostart programs** lists the commands your `startup` handler runs, in order. You can edit, remove, reorder and add them when they are written as literals. **Environment variables** edits the `zl.set_env` calls. See [Environment variables](/zoolander/configuring/environment-variables).
+**Autostart programs** lists the commands your `startup` handler runs, in order. You can edit, remove, reorder and add them when they are written as literals. A command that runs from a list, such as `for _, c in ipairs({ "otter-bar", ... }) do zl.exec_command(c .. " &") end`, can be removed, which deletes its entry from the list, but not edited or moved. **Environment variables** edits the `zl.set_env` calls. See [Environment variables](/zoolander/configuring/environment-variables).
 
 ### Sound and XWayland
 
