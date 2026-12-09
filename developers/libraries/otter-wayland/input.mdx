@@ -32,6 +32,21 @@ kb.pump(&conn.hub)
 
 The keyboard owns a timer for repeat. `get_repeat_fd()` returns its descriptor, or `null` until repeat is first armed. Add it to your poll set and call `handle_repeat()` when it becomes readable. Repeats then arrive as `key` events with `action == .repeat`.
 
+## Touch
+
+When the seat has the touch capability, `pump` binds `wl_touch` and turns the first finger into the same pointer events a mouse gives, so an app handles touch without code of its own. Each `enter`, `motion`, `button` and `scroll` event carries `source` (`seat.Source`): `.touch` for a finger, `.pointer` otherwise. Other fingers are ignored while one is down.
+
+Nothing is pressed until the touch is clear:
+
+- A lift within `touch.slop_px` of where the finger landed is a left click. The press and release carry the touch's down and up serials, so `last_button_serial` vouches for popups and window moves.
+- Held for `touch.long_press_ms` before the lift, it is a right click.
+- A drag past the slop scrolls in pixels against the finger (`.scroll` on each axis, then `.scroll_end`). A flick keeps scrolling, slowing down, after the lift. `pump` wakes the loop for it through `Keyboard.wake_at`. A loop that passes no keyboard waits until `SeatState.gesture.wake_ns()` instead.
+- A drag after a long hold, or one whose target called `touch.claim_drag()` while the finger was still undecided, is a left-button drag instead.
+
+otter-ui claims the drag for every control that follows the pointer (sliders, colour pickers, scrollbars and a header's window drag area) when its hover goes through `UiState.dispatch`. An app with its own drag targets calls `touch.claim_drag()` on the touch's `enter` or `motion` over them.
+
+Every touch ends with a leave, so hover doesn't stick, and a real pointer's surface is entered again. A cancel or a capability change clicks nothing.
+
 ## Keep events in order
 
 The seat and the keyboard have separate queues. If you drain all pointer events and then all key events, a click and a key press from the same dispatch can swap places. `input_order.next` returns the oldest event across the queues.

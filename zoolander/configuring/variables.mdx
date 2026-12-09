@@ -108,6 +108,19 @@ Two setters on other pages control touchpad gestures:
 | `zl.set_workspace_gesture(enabled, fingers)` | Turns the touchpad swipe that switches workspaces on or off. `fingers` is `2..10`. Leave it out to keep the current count. | bool, int | `false`, `3` |
 | `pan_fingers` in `zl.set_spatial` | Finger count of the swipe that pans the Canvas and Lanes layouts. `0` turns it off. | int | `3` |
 
+## Touchscreen
+
+Touchscreens work without any setting. On anything Zoolander draws itself, a finger acts as the left mouse button: tap a title bar button to press it, drag a title bar to move the window (or to drag a tile, as with the mouse), and double-tap a title bar to run the double-click action from `zl.set_titlebar_actions`. The second tap can land up to 24 pixels from the first. The overview, the switchers, layout tabs and cards, and the empty desk in Canvas and Lanes all take taps and drags the same way.
+
+A finger on a window goes to the app as touch, and focuses and raises the window as a click would. An app that draws its own title bar can start a move with a finger, and the window follows it.
+
+Otter apps take touch from version 0.13.77:
+
+- A tap clicks.
+- Holding for half a second, then lifting, right-clicks, so context menus open.
+- Dragging scrolls, and a flick keeps scrolling after you lift your finger.
+- Sliders, scrollbars, seek bars, image panning and other drag handles still drag.
+
 ```lua
 zl.set_workspace_gesture(true, 3)
 ```
