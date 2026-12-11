@@ -32,7 +32,7 @@ The scanner rejects rows that drift from the XML:
 - A cap must be a positive decimal no greater than the XML interface version.
 - Each interface may be capped once.
 
-A cap sets the generated `version` of that interface only. An interface absent from the TSV uses its XML version. The TSV currently lists all 213 interfaces at their XML versions.
+A cap sets the generated `version` of that interface only. An interface absent from the TSV uses its XML version. The TSV currently lists all 225 interfaces at their XML versions.
 
 ## Generated files
 
@@ -248,6 +248,8 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `wp_color_representation_manager_v1` | 1 |
 | `frog_color_management_factory_v1` | 1 |
 | `ext_background_effect_manager_v1` | 1 |
+| `org_kde_kwin_blur_manager` | 1 |
+| `hyprland_ctm_control_manager_v1` (privileged) | 2 |
 
 ### Windows and decorations
 
@@ -272,6 +274,8 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `ext_foreign_toplevel_list_v1` (privileged) | 1 |
 | `zwlr_foreign_toplevel_manager_v1` (privileged) | 3 |
 | `hyprland_toplevel_mapping_manager_v1` (privileged) | 1 |
+| `xx_cutouts_manager_v1` | 1 |
+| `xx_zone_manager_v1` | 1 |
 
 ### Input
 
@@ -293,6 +297,8 @@ These are the globals Zooland implements, with the version each advertises. Zool
 | `zwlr_virtual_pointer_manager_v1` (privileged) | 2 |
 | `ext_transient_seat_manager_v1` (privileged) | 1 |
 | `hyprland_global_shortcuts_manager_v1` (privileged) | 1 |
+| `hyprland_focus_grab_manager_v1` (privileged) | 1 |
+| `zwp_xwayland_keyboard_grab_manager_v1` | 1 |
 | `zwp_idle_inhibit_manager_v1` | 1 |
 | `ext_idle_notifier_v1` | 2 |
 
@@ -323,5 +329,16 @@ Zoolander publishes some globals only when the hardware allows it:
 - `zwp_linux_dmabuf_v1` needs a renderer that reports dma-buf formats. `wl_drm` also needs an implicit-modifier format and a render node.
 - `wp_linux_drm_syncobj_manager_v1` needs a DRM backend whose device supports syncobj timelines.
 - `xdg_session_manager_v1` needs the session store to be enabled.
+
+These globals and the modules that implement them:
+
+| Module | Globals |
+| --- | --- |
+| `ext/surface/background_effect.otr` | `org_kde_kwin_blur_manager` beside `ext_background_effect_manager_v1`. Zoolander draws both with the same blur. |
+| `ext/input/shortcuts_inhibit.otr` | `zwp_xwayland_keyboard_grab_manager_v1`. A grab acts as a shortcuts inhibitor while its surface has keyboard focus. Zoolander shows the global only to its own Xwayland. |
+| `ext/input/focus_grab.otr` | `hyprland_focus_grab_manager_v1`, with the whitelist and the keyboard focus changes that end a grab. |
+| `ext/toplevel/cutouts.otr` | `xx_cutouts_manager_v1`. The compositor supplies each toplevel's elements before its configure goes out, and the module tracks `set_unhandled` across `ack_configure`. |
+| `ext/toplevel/zones.otr` | `xx_zone_manager_v1` |
+| `ext/color/ctm_control.otr` | `hyprland_ctm_control_manager_v1`, marked `deny_by_default`. A commit calls the compositor's `set` hook with each listed output's row-major matrix; the other outputs take the identity. |
 
 `docs/hyprland-matrix.json` records the Hyprland-compatible global set Zooland covers.

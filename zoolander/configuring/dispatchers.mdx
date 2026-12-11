@@ -75,6 +75,10 @@ Window dispatchers act on the focused window:
 | [`zl.toggle_wobbly`](#toggle_wobbly) | none | Turns wobbly windows on or off. |
 | [`zl.wobble`](#wobble) | none | Gives the focused window a wobble. |
 | [`zl.toggle_screen_shader`](#toggle_screen_shader) | none | Turns the screen shader off, or back on. |
+| [`zl.toggle_magnifier`](#toggle_magnifier) | none | Turns the full-screen magnifier on or off. |
+| [`zl.magnifier_zoom_in`](#magnifier_zoom_in-and-magnifier_zoom_out) | none | Magnifies the screen one step more. |
+| [`zl.magnifier_zoom_out`](#magnifier_zoom_in-and-magnifier_zoom_out) | none | Magnifies the screen one step less. |
+| [`zl.set_color_filter`](/zoolander/configuring/accessibility#colour-filters) | `filter [, output]` | Sets the colour filter of every output, or of one. |
 | [`zl.quit`](#quit) | none | Exits Zoolander. |
 
 For the focus and movement dispatchers, `direction` is one of the strings `"left"`, `"right"`, `"up"` or `"down"`. The switchers and `zl.drift` take `"next"` or `"prev"`.
@@ -96,6 +100,8 @@ zl.exec_command(command) -> boolean
 Runs `/bin/sh -c command`, so pipes, `&&` and `~` work. The child gets the compositor's environment plus any variables you set with `zl.set_env`. When Xwayland is available, it also gets `DISPLAY`.
 
 Returns `true` when the process started. It does not wait for the command or report its exit status. Returns `false` for an empty command, a command over 4095 bytes, or a failed spawn. Zoolander logs the spawn error.
+
+After a [crash restart](/zoolander/troubleshooting#zoolander-crashed-and-restarted), the `startup` handlers run again. A command whose process from the run before is still alive is not started a second time, and the call returns `true`.
 
 ```lua
 zl.bind(zl.MOD_LOGO, zl.KEY_RETURN, function() zl.exec_command("otter-term") end)
@@ -443,6 +449,33 @@ Turns the screen shader off, or back on with the shader and parameters it had. R
 
 ```lua
 zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "g", function() zl.toggle_screen_shader() end)
+```
+
+## Accessibility
+
+These change the options of [`zl.set_magnifier`](/zoolander/configuring/accessibility#magnifier), so `zoolanderctl status` and a later `zl.set_magnifier` call see what they did.
+
+### toggle_magnifier
+
+```lua
+zl.toggle_magnifier() -> boolean
+```
+
+Turns the full-screen magnifier on or off. Returns whether it is on now.
+
+### magnifier_zoom_in and magnifier_zoom_out
+
+```lua
+zl.magnifier_zoom_in() -> boolean
+zl.magnifier_zoom_out() -> boolean
+```
+
+`zl.magnifier_zoom_in` multiplies the zoom by the magnifier's `step`, up to 16. If the magnifier is off, it turns on at its `zoom` instead. `zl.magnifier_zoom_out` divides the zoom by `step`. When that would leave the screen barely magnified, it turns the magnifier off and keeps the zoom for next time. Both return `false` when nothing changed.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "8", function() zl.toggle_magnifier() end)
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "=", function() zl.magnifier_zoom_in() end, { repeating = true })
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "-", function() zl.magnifier_zoom_out() end, { repeating = true })
 ```
 
 ## Session

@@ -16,9 +16,11 @@ Global settings. See [Variables](/zoolander/configuring/variables).
 
 | Function | Description |
 | --- | --- |
-| `zl.set_keyboard(options)` | Key repeat rate and delay, Num Lock, and the XKB rules, model, layout, variant and options. |
+| `zl.set_keyboard(options)` | Key repeat rate and delay, Num Lock, the XKB rules, model, layout, variant and options, and `sticky_keys`, `slow_keys` and `bounce_keys`. |
 | `zl.set_pointer(options)` | Left-handed mode, acceleration profile, sensitivity, focus-follows-mouse mode, and touchpad tap to click, natural scrolling and disable while typing. |
 | `zl.set_floating(options)` | Raise floating windows the pointer rests on: `raise_on_hover` and `raise_delay`. |
+| `zl.set_magnifier(options)` | The full-screen magnifier: `enabled`, `zoom`, `step`, `pan_ms`, `follow_focus` and `follow_text_input`. See [Magnifier](/zoolander/configuring/accessibility#magnifier). |
+| `zl.set_color_filter(filter [, output])` | A colour filter for every output, or one: `grayscale`, `invert`, `protanopia`, `deuteranopia`, `tritanopia`, `none`, or `{ matrix = { ... } }`. See [Colour filters](/zoolander/configuring/accessibility#colour-filters). |
 | `zl.set_pip(options)` | Picture-in-picture windows: `enabled`, `home_corner` and `margin`. See [Picture-in-picture](/zoolander/configuring/variables#picture-in-picture). |
 | `zl.set_presentation(options [, output])` | Tearing, immediate fullscreen, direct scanout, partial damage, VRR, HDR and SDR brightness and saturation. With `output` (a connector name or `"focused"`), changes one monitor's VRR, HDR, bit depth, SDR and luminance settings at runtime. See [Change presentation at runtime](/zoolander/configuring/monitors#change-presentation-at-runtime). |
 | `zl.presentation([output]) -> table` | The presentation in force, globally or for one monitor. |
@@ -123,6 +125,8 @@ Actions you call from binds and handlers. Most return `true` when the action ran
 | `zl.toggle_special_workspace(name) -> boolean` | Show or hide a special workspace. |
 | `zl.move_window_workspace(name [, follow [, address]]) -> boolean` | Move the focused window, or the window at `address`, to a workspace. |
 | `zl.workspace_on_monitor(monitor, workspace) -> boolean` | Show a workspace on a named monitor. Also covered in [Workspaces](/zoolander/configuring/workspaces). |
+| `zl.toggle_magnifier() -> boolean` | Turn the magnifier on or off. Returns whether it is on now. |
+| `zl.magnifier_zoom_in() -> boolean`, `zl.magnifier_zoom_out() -> boolean` | Magnify one `step` more or less. See [Accessibility](/zoolander/configuring/dispatchers#accessibility). |
 
 ## Layouts
 
@@ -166,7 +170,7 @@ See [Monitors](/zoolander/configuring/monitors).
 
 | Function | Description |
 | --- | --- |
-| `zl.output_rule(options)` | Mode, position, scale, transform, `enabled`, `primary` and per-output presentation (VRR, HDR, bit depth, SDR mapping, luminance overrides) for a named output. |
+| `zl.output_rule(options)` | Mode, position, scale, transform, `enabled`, `primary`, display `cutouts` and `corner_radius`, and per-output presentation (VRR, HDR, bit depth, SDR mapping, luminance overrides) for a named output. |
 | `zl.set_output_size(width, height) -> boolean` | Change the size of the primary output when the backend allows it. |
 | `zl.monitor_count() -> integer` | Number of monitors. |
 | `zl.monitor_info(index) -> table or nil` | `{ id, name, mirror, active_workspace = { name } }` for a zero-based monitor index. |

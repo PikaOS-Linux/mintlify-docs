@@ -190,11 +190,19 @@ A pass whose target's output colour is HDR (PQ, HLG or extended linear) composit
 
 Blending light itself would be physically correct, but it doesn't match what opacity, shadow and blur settings were tuned against. A dark window at 95% opacity over a bright backdrop shows about a twentieth of the backdrop in SDR. Blended as light, the same window looks more than a quarter see-through. The lavapipe suite checks that every HDR frame decodes back to the SDR frame's codes. SDR outputs blend in their own encoding as before.
 
-Draws land in a twin that holds the frame in those codes between passes, so partial repaint stays as cheap as in SDR. The pass's last step encodes its damage into the target with `color.prepare(color.encoded(codes), output)`. The target keeps the output's own encoding, so direct scanout, the cursor plane, screen capture and the KMS colour state are unchanged. The twin is filled from the whole target, decoded, whenever it holds no frame for the pass's output colour: when new, for another colour, after a failed pass, or after a `copy_target` or `clear_target`. A pass in SDR frees it.
+Draws land in a twin that holds the frame in those codes between passes, so partial repaint stays as cheap as in SDR. The pass's last step encodes its damage into the target with `color.prepare(color.encoded(codes), output)`. The target keeps the output's own encoding, so direct scanout, the cursor plane, screen capture and the KMS colour state are unchanged. The twin is filled from the whole target, decoded, whenever it holds no frame for the pass's output colour: when new, for another colour, after a failed pass, or after a `copy_target` or `clear_target`. A pass in SDR without a [colour filter](#colour-filters) frees it.
 
 A blur of the twin averages and finishes those codes as an SDR blur does. Codes past alpha, which are light past SDR white, keep their excess through its levels and contrast curve.
 
 The software renderer's twin is premultiplied `f32` codes (`render/swrender_twin.otr`), and its drawing routines are generic over the canvas they write. The Vulkan renderer's twin is an `R16G16B16A16_SFLOAT` image (`render/vk_twin.otr`), allocated as a target at priority 1.0. Its blur levels and kept backdrop blur follow the twin's format, so they are FP16 too. The pass ends in the same submission with one more draw that copies the twin's damage 1:1, nearest and unblended, into the target through the encoding conversion.
+
+### Colour filters
+
+`RenderTarget.filter` is a `color.Filter`: a row-major 3x3 matrix and an offset, an affine map of codes. Every pixel a pass writes goes through it once, as the pass's last step. Zoolander uses it for `zl.set_color_filter` and for the matrices of `hyprland_ctm_control_manager_v1`.
+
+A filtered pass composites in a twin as an HDR pass does and encodes its damage through the filter. On an HDR output the twin holds the composite codes, so the filter acts on codes that read as the SDR content's and looks the same as in SDR. When the codes are in a display's own primaries, `color.filter_space` takes them back to the SDR content's primaries before the filter and returns them after it. On an SDR output the twin holds the output's own codes, copied in when it is filled and out at the end with no conversion.
+
+The Vulkan renderer carries the map in the encode draw's quad, under the texture shader's `TEX_FILTER` flag. The software renderer applies it in its twin's encode. An untagged target's scratch twin is filled from pixels that are already filtered, so only a target tagged with its output should carry a filter.
 
 ### Software renderer
 

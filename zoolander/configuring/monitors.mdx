@@ -63,6 +63,8 @@ Only `output` is required. A field you leave out keeps what the output has now: 
 | `transform` | Rotation and flip. See [Transforms](#transforms). | string | the current transform |
 | `enabled` | `false` turns the output off. See [Turn an output off](#turn-an-output-off). | boolean | `true` |
 | `primary` | Makes this the primary output. See [Primary output](#primary-output). | boolean | `false` |
+| `cutouts` | Notches and other parts of the panel that show nothing. See [Display cutouts and rounded corners](#display-cutouts-and-rounded-corners). | list of tables | none |
+| `corner_radius` | How far the panel's corners are rounded, in layout pixels, 0 to 1000. | integer | `0` |
 
 Set `width`, `height` and `refresh` together or not at all, and `x` and `y` together or not at all. Otherwise the call raises `zl.output_rule: width, height and refresh go together` or `zl.output_rule: x and y go together`. Zoolander rounds `x` and `y` to whole pixels and stores `refresh` in millihertz.
 
@@ -124,6 +126,28 @@ zl.output_rule({ output = "HDMI-A-1", enabled = false })
 Without such a rule, a built-in panel (`eDP`, `LVDS` or `DSI`) is primary. Without one of those, the output whose connector name sorts first is primary, so `DP-1` beats `DP-2` whichever lit up first. The other outputs follow in the same order, and that order is the one monitor indexes use. Until you first move the pointer, it rests in the middle of the primary output, so the first windows, the greeter and X11 games open there.
 
 Only one rule may set it. A rule with `enabled = false` cannot, and raises `zl.output_rule: a disabled output cannot be primary`.
+
+### Display cutouts and rounded corners
+
+`cutouts` and `corner_radius` describe the shape of a panel, such as a laptop or phone screen with a camera notch and rounded corners. Zoolander does not draw anything differently for them. It tells windows over those areas through the experimental [`xx_cutouts_v1`](/zoolander/protocols#windows) protocol, so an app that supports it can keep its content clear of them.
+
+`cutouts` is a list of at most 8 tables:
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `x`, `y` | Top-left corner in layout pixels, from the output's top-left corner as it is shown with this rule's transform. -16384 to 16384. | integer | `0` |
+| `width`, `height` | Size in layout pixels, 1 to 16384. | integer | required |
+| `type` | `cutout` for a part of the panel that shows nothing, `notch` for a camera cut into an edge, or `waterfall` for a curved edge. | string | `"cutout"` |
+
+```lua
+zl.output_rule({
+    output = "eDP-1",
+    cutouts = { { x = 860, y = 0, width = 200, height = 36, type = "notch" } },
+    corner_radius = 24,
+})
+```
+
+A window hears only the cutouts and corners its content covers, in its own surface coordinates. `zoolanderctl clients` shows how many each window was told about and which ones it left unhandled.
 
 ### Presentation per output
 

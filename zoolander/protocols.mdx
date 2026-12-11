@@ -6,7 +6,7 @@ description: "Every Wayland global Zoolander advertises, the highest version it 
 
 These are the Wayland globals Zoolander advertises, with the highest version it offers. The protocol code lives in [Zooland](/developers/zooland/overview). Zoolander decides which globals to register and which clients may see them.
 
-To see what a running session advertises, run `wayland-info` inside it.
+To see what a running session advertises, run `wayland-info` inside it. A headless session with one output advertises 83 globals to an ordinary client. A DRM session with the Vulkan renderer adds the six in [Hardware](#hardware), for 89. Zoolander's own Xwayland also sees `xwayland_shell_v1` and `zwp_xwayland_keyboard_grab_manager_v1`.
 
 ## Privileged globals
 
@@ -33,6 +33,7 @@ Privileged globals include data control, output management, virtual input, scree
 | `zwlr_layer_shell_v1` | 5 | Privileged |
 | `ext_session_lock_manager_v1` | 1 | Privileged |
 | `xwayland_shell_v1` | 1 | Shown only to Zoolander's own Xwayland |
+| `zwp_xwayland_keyboard_grab_manager_v1` | 1 | Shown only to Zoolander's own Xwayland. See [Xwayland keyboard grabs](#xwayland-keyboard-grabs). |
 
 ## Surfaces and presentation
 
@@ -44,6 +45,7 @@ Privileged globals include data control, output management, virtual input, scree
 | `wp_content_type_manager_v1` | 1 | |
 | `wp_alpha_modifier_v1` | 1 | |
 | `ext_background_effect_manager_v1` | 1 | Blur behind a surface |
+| `org_kde_kwin_blur_manager` | 1 | KDE's blur behind a surface, drawn by the same blur as `ext_background_effect_manager_v1`. As in KWin, `create` and `unset` take effect with the surface's next commit. A blur object's region takes effect when its `commit` is followed by a surface commit, and an empty or null region means the whole surface. A later `create` replaces the surface's blur object, and a replaced or unset object changes nothing. `zoolanderctl clients` shows which of the two protocols a window uses. |
 | `wp_tearing_control_manager_v1` | 1 | |
 | `wp_fifo_manager_v1` | 1 | |
 | `wp_commit_timing_manager_v1` | 1 | |
@@ -51,6 +53,7 @@ Privileged globals include data control, output management, virtual input, scree
 | `wp_color_manager_v1` | 3 | ICC and parametric descriptions. See [Colour management](#colour-management). |
 | `wp_color_representation_manager_v1` | 1 | Premultiplied and straight alpha. BT.601, BT.709 and BT.2020 in full and limited range only when the renderer imports YCbCr dma-bufs. |
 | `frog_color_management_factory_v1` | 1 | Mapped onto `wp_color_manager_v1`. The last request before a commit wins. `scrgb_linear` is treated like Windows scRGB. |
+| `hyprland_ctm_control_manager_v1` | 2 | Privileged. Night-light tools such as hyprsunset set a colour transform matrix for each output, row-major and non-negative. Zoolander applies it after the output's [colour filter](/zoolander/configuring/accessibility#colour-filters), as one map over every pixel of the frame, so screen captures show it too. It does not use the display's CTM property. The first manager bound while no other exists owns the matrices. A manager bound beside it gets `blocked` (version 2) and changes nothing. When the owner is destroyed, every output goes back to the identity matrix. |
 | `zoolander_xwayland_bypass_manager_v1` | 1 | Zoolander's own protocol for its Vulkan layer. See [Xwayland bypass](#xwayland-bypass). |
 
 ## Windows
@@ -73,6 +76,8 @@ Privileged globals include data control, output management, virtual input, scree
 | `ext_workspace_manager_v1` | 2 | See [Workspaces](#workspaces). |
 | `xdg_toplevel_drag_manager_v1` | 1 | Tab tear-off. The dragged window follows the pointer. |
 | `xdg_session_manager_v1` | 1 | Only with an absolute `XDG_STATE_HOME` or `HOME` to keep sessions in |
+| `xx_cutouts_manager_v1` | 1 | Experimental. Before each configure, a toplevel with a cutouts object hears the [cutouts and rounded corners](/zoolander/configuring/monitors#display-cutouts-and-rounded-corners) that `zl.output_rule` declares for its output, as far as its content covers them, in surface coordinates. With none declared, it hears an empty sequence. `set_unhandled` names elements of the last sequence. It applies on the next `ack_configure` and lasts until the next sequence. Zoolander does not move the window because of it. `zoolanderctl clients` shows how many elements a window was told about and the IDs it left unhandled. |
+| `xx_zone_manager_v1` | 1 | Experimental. A zone is an output's usable area: the output the client names, else the active one. Its handle is `zone-<index>.<generation>` after the output. A floating window goes where its client asks, kept inside the zone, even when the client decides before the window maps. Tiled, maximized and fullscreen windows stay under the layout, so `set_position` fails for them with `position_failed`, as it does during an interactive move or resize. They are also blocked (`item_blocked`) from a zone on another output. Positions are those of the window frame, server-side decoration included, and Zoolander reports them again whenever the layout moves the window. `zoolanderctl clients` names the output of a window's zone. |
 
 ## Input
 
@@ -98,6 +103,7 @@ Privileged globals include data control, output management, virtual input, scree
 | `zwp_idle_inhibit_manager_v1` | 1 | |
 | `ext_idle_notifier_v1` | 2 | |
 | `hyprland_global_shortcuts_manager_v1` | 1 | Privileged. Sandboxed apps reach it through the GlobalShortcuts portal. |
+| `hyprland_focus_grab_manager_v1` | 1 | Privileged. See [Focus grabs](#focus-grabs). |
 
 ## Clipboard, capture and outputs
 
@@ -196,6 +202,25 @@ On DRM, `wl_seat` advertises only the capabilities the connected input devices p
 A pointer position change you did not make, such as a surface moving under a still pointer or a `wp_pointer_warp` warp, reaches version 11 pointers as `wl_pointer.warp` and older ones as motion. Pointers bound below version 8 get `axis_discrete` steps from high-resolution wheels.
 
 Keyboard shortcut inhibitors hear `inactive` when their surface loses keyboard focus.
+
+## Xwayland keyboard grabs
+
+Xwayland asks for `zwp_xwayland_keyboard_grab_v1` when an X11 client grabs the keyboard with `XGrabKeyboard` on one of its windows. virt-manager, VNC viewers and some games do this, so they get every key while they have focus. While the grabbing window's surface has keyboard focus, Zoolander treats the grab like a `zwp_keyboard_shortcuts_inhibit_manager_v1` inhibitor. Key binds, mouse and scroll binds and hot corners do nothing, and the keys go to the X11 client.
+
+The same exceptions apply as for an inhibitor. Binds still run on the lock screen, and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F1</kbd> to <kbd>F12</kbd> still switch virtual terminals. The grab does not move keyboard focus. Only Zoolander's own Xwayland sees the global. `zoolanderctl clients` shows `xwayland keyboard grab: true` on the grabbing window.
+
+## Focus grabs
+
+`hyprland_focus_grab_v1` follows Hyprland. A grab whose committed whitelist is not empty is active, and only one grab is active at a time: starting a grab clears the one before. When a grab starts, keyboard focus moves to a whitelisted surface unless it is on one already.
+
+While a grab is active:
+
+- When the pointer moves off the whitelist, it stays on the surface it was on. A subsurface counts as its parent.
+- A button press or touch off the whitelist ends the grab with `cleared` and reaches no client. Focus still moves to what you pressed on.
+- Keyboard focus moving off the whitelist for any other reason, such as a bind, a new window or the lock screen, ends the grab. Hyprland refuses such focus changes instead.
+- The grab also ends when its last whitelisted surface is destroyed or removed from the whitelist.
+
+`zoolanderctl clients` and `zoolanderctl layers` mark the whitelisted windows and layer surfaces.
 
 ## Remote desktop seats
 

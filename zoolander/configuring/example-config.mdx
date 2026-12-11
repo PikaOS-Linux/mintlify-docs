@@ -6,7 +6,7 @@ description: "The starter config Zoolander ships and copies into place on first 
 
 Zoolander ships a commented starter config in `/usr/share/zoolander/config`. On first start it copies the starter into `~/.config/zoolander/`, so this is the config you begin with. See [Starter config](/zoolander/installation#starter-config) for when the copy happens. The files below are the starter as the current Zoolander installs it.
 
-The starter keeps the emergency config's bindings and startup programs. It binds the [window switchers](/zoolander/configuring/switchers), and shows every window rule action, per-output HDR, an HDR toggle bind and the [effects](/zoolander/configuring/effects) by example. Uncomment a line to use it.
+The starter keeps the emergency config's bindings and startup programs. It binds the [window switchers](/zoolander/configuring/switchers), and shows every window rule action, per-output HDR, display cutouts, an HDR toggle bind, the [effects](/zoolander/configuring/effects) and the [accessibility](/zoolander/configuring/accessibility) options by example. Uncomment a line to use it.
 
 The [Zoolander repository](https://git.pika-os.com/otter-shell/zoolander) keeps the starter in `config/starter`. It also has the author's own desktop config in `config/ferreo`, with a `split_workspaces.lua` module that gives each monitor its own numbered set of workspaces. That one is one person's setup, not a built-in profile.
 
@@ -111,6 +111,12 @@ zl.set_keyboard({
     numlock = true,
     -- layout = "gb",
     -- options = "caps:escape",
+    -- Accessibility: tap a modifier to hold it for the next key (twice locks
+    -- it), count a key only once held 300 ms, ignore a press 200 ms after the
+    -- same key's release.
+    -- sticky_keys = true,
+    -- slow_keys = 300,
+    -- bounce_keys = 200,
 })
 
 -- follow_mouse: "click" focuses a window when you click it, "focus" when the
@@ -263,6 +269,15 @@ zl.set_presentation({
 -- in its own sRGB mode.
 -- zl.output_rule({ output = "DP-1", color_profile = "edid" })
 
+-- A laptop or phone panel with a camera notch and rounded corners: windows
+-- that ask (xx-cutouts-v1) hear where they are, in layout pixels from the
+-- output's top-left corner as it is shown.
+-- zl.output_rule({
+--     output = "eDP-1",
+--     cutouts = { { x = 860, y = 0, width = 200, height = 36, type = "notch" } },
+--     corner_radius = 24,
+-- })
+
 -- HDR per output. bitdepth 10 also scans SDR out at 10 bits; the sdr_*
 -- fields set how SDR content looks while the output is in HDR; the
 -- luminances (nits) replace what the display's EDID reports.
@@ -281,6 +296,14 @@ zl.set_presentation({
 
 -- HDR can also be flipped at runtime for one monitor with
 -- zl.set_presentation(options, "focused"); keybinds.lua has an example.
+
+-- Colour filter for every output, or one output when a connector name or
+-- "focused" follows: "none", "grayscale", "invert", or "protanopia",
+-- "deuteranopia" or "tritanopia" to correct for colour blindness; or
+-- { matrix = { ... } }, nine numbers applied to RGB row by row. Night-light
+-- tools such as hyprsunset add their own matrix on top.
+-- zl.set_color_filter("deuteranopia")
+-- zl.set_color_filter("grayscale", "HDMI-A-1")
 ```
 
 See [Monitors](/zoolander/configuring/monitors) for every `zl.output_rule` field.
@@ -330,6 +353,12 @@ zl.bind(SUPER + ALT + SHIFT, zl.KEY_TAB, function() zl.sphere("prev") end, { des
 -- Drift to the next or previous workspace, whatever the workspaces animation is:
 -- zl.bind(SUPER + zl.MOD_CTRL + ALT, zl.KEY_RIGHT, function() zl.drift("next") end, { description = "Drift: next workspace" })
 -- zl.bind(SUPER + zl.MOD_CTRL + ALT, zl.KEY_LEFT, function() zl.drift("prev") end, { description = "Drift: previous workspace" })
+-- The full-screen magnifier: the screen drawn larger around the pointer, and
+-- around the focused window or the text cursor until the pointer moves.
+-- zl.set_magnifier({ enabled = false, zoom = 2, step = 1.25, pan_ms = 150, follow_focus = true, follow_text_input = true })
+-- zl.bind(SUPER + ALT, "8", function() zl.toggle_magnifier() end, { description = "Magnifier" })
+-- zl.bind(SUPER + ALT, "=", function() zl.magnifier_zoom_in() end, { description = "Magnifier: zoom in", repeating = true })
+-- zl.bind(SUPER + ALT, "-", function() zl.magnifier_zoom_out() end, { description = "Magnifier: zoom out", repeating = true })
 
 -- Focus with Super+arrow; move the window with Super+Shift+arrow.
 for _, direction in ipairs({ "left", "right", "up", "down" }) do

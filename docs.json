@@ -147,6 +147,7 @@
               "zoolander/configuring/overview",
               "zoolander/configuring/settings-app",
               "zoolander/configuring/variables",
+              "zoolander/configuring/accessibility",
               "zoolander/configuring/animations",
               "zoolander/configuring/effects",
               "zoolander/configuring/switchers",

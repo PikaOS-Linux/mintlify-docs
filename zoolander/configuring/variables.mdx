@@ -36,13 +36,16 @@ Ranges in the tables are inclusive. `0..256` means any value from 0 to 256.
 
 ## Keyboard
 
-`zl.set_keyboard(table)` sets key repeat, Num Lock and the XKB keymap.
+`zl.set_keyboard(table)` sets key repeat, Num Lock, the XKB keymap, and sticky, slow and bounce keys.
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `repeat_rate` | Repeated key presses per second while a key is held. `0` turns key repeat off. Range `0..1000`. | int | `25` |
 | `repeat_delay` | Milliseconds a key must be held before it starts to repeat. Range `0..5000`. | int | `600` |
 | `numlock` | Turns Num Lock on (`true`) or off (`false`) when the config applies. | bool | `false` |
+| `sticky_keys` | A modifier you tap alone holds for the next key. Tapped twice, it stays down until you tap it again. See [Sticky, slow and bounce keys](/zoolander/configuring/accessibility#sticky-slow-and-bounce-keys). | bool | `false` |
+| `slow_keys` | A key counts only once you have held it this many milliseconds. `0` is off. Range `0..5000`. | int | `0` |
+| `bounce_keys` | A press of the key you just released, sooner than this many milliseconds after the release, is ignored. `0` is off. Range `0..5000`. | int | `0` |
 | `rules` | XKB rules name. At most 127 bytes. | string | unset |
 | `model` | XKB keyboard model, such as `"pc105"`. At most 127 bytes. | string | unset |
 | `layout` | XKB layout, or a comma-separated list such as `"us,de"`. At most 127 bytes. | string | unset |

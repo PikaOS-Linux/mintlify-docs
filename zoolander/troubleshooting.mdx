@@ -1,12 +1,12 @@
 ---
 title: "Troubleshooting Zoolander"
 sidebarTitle: "Troubleshooting"
-description: "Read Zoolander's logs, turn on Vulkan diagnostics, find out why direct scanout does not engage, fix GPU, seat and Xwayland problems, and get back to a working config."
+description: "Read Zoolander's logs and crash reports, turn on Vulkan diagnostics, find out why direct scanout does not engage, fix GPU, seat and Xwayland problems, and get back to a working config."
 ---
 
 ## Logs
 
-Zoolander writes all its messages to standard error. It has no log file and no log level setting. Each line starts with a level and a scope:
+Zoolander writes all its messages to standard error. It has no log file and no log level setting, but a crash leaves a [crash report](#crash-reports) with the last lines it wrote. Each line starts with a level and a scope:
 
 ```text
 info(zoolander): DRM autodetect failed (...); falling back to headless
@@ -136,6 +136,45 @@ error(vk): GPU fault vendor record: <description> code=0x<code> data=0x<data>
 ```
 
 A driver that has the extension but reports nothing logs `the driver gave no fault details`. Drivers without it log only the first line. At start, Zoolander logs each optional Vulkan extension it looked for as `enabled` or `unavailable`, for example `info(vk): VK_EXT_device_fault: enabled`.
+
+## Zoolander crashed and restarted
+
+On the DRM backend, Zoolander starts as a small supervisor that runs the compositor as its child. When the compositor crashes, the supervisor starts it again and your session carries on. The supervisor opens no device, seat or config. It holds the Wayland socket and its lock file, and the X display's sockets that Xwayland starts on, and passes them to each compositor it starts. `WAYLAND_DISPLAY` and `DISPLAY` stay the same across a restart.
+
+The supervisor restarts the compositor when it dies from a signal or exits with a non-zero status. These end the session instead:
+
+- A clean exit, such as `zl.quit` or `zoolanderctl quit`.
+- `SIGTERM`, `SIGINT` or `SIGHUP` sent to the supervisor. It passes them to the compositor and ends the session when the compositor exits.
+- The third crash within 60 seconds.
+- A crash while the session is locked, because a restart would come back unlocked.
+
+The session then ends with the compositor's exit status.
+
+After a restart:
+
+- Clients that reconnect find the same socket. Qt apps reconnect, because Zoolander gives every client `QT_WAYLAND_RECONNECT=1`.
+- Your config's `startup` handlers run again. A `zl.exec_command` or `--spawn` whose process from the run before is still alive, with the same pid and start time, is not started a second time.
+- A window that maps again with the same app ID and title, from the same client or a new one, goes back to its workspace, output, floating position and size, and tiled or maximized state. This only applies within the first minute after the restart.
+
+The compositor keeps this state in `$XDG_RUNTIME_DIR/zoolander-wayland-N.startup` and `zoolander-wayland-N.placements`, written a second after a change. The supervisor removes both when the session ends.
+
+`--no-supervise` runs the compositor without a supervisor. `--supervise` adds one on any backend, including nested and headless sessions, which otherwise run without one. See [Command-line flags](/zoolander/installation#command-line-flags).
+
+`zoolanderctl status` reports `supervised=off`, or `supervised=on restarts=N`. After a crash it adds `last_crash_time`, `last_crash_reason`, such as `signal 11 (SIGSEGV)` or `exit status 1`, and `last_crash_report`:
+
+```text
+OK ... supervised=on restarts=1 last_crash_time=2026-12-11T21:04:17Z last_crash_reason="signal 11 (SIGSEGV)" last_crash_report="/home/you/.local/state/zoolander/crashes/20261211-210417.512.log" event_subscribers=0
+```
+
+### Crash reports
+
+Each crash under the supervisor leaves a report in `$XDG_STATE_HOME/zoolander/crashes/`, or `~/.local/state/zoolander/crashes/` when `XDG_STATE_HOME` is unset. The file name is the UTC time of the crash with milliseconds, such as `20261211-210417.512.log`. The report holds the time, how many restarts came before, how the compositor ended, and the last 64 KiB the compositor wrote to standard error. The supervisor also passes that output through unchanged to its own standard error. It keeps the ten newest reports and deletes older ones.
+
+Attach the newest report when you report a crash:
+
+```bash
+ls -t ~/.local/state/zoolander/crashes/*.log | head -n 1
+```
 
 ## A game fills video memory
 

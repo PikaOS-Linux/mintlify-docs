@@ -54,7 +54,7 @@ One loop owns one server, because the server installs the loop's flush and reap 
 
 ## Server and registry
 
-`Server.listen(root, options)` creates a nonblocking Unix socket and lock file. It uses `options.runtime_dir`, or reads `XDG_RUNTIME_DIR` from `options.env`. The default socket spec `.auto` tries `wayland-0` through `wayland-31`. `root.server.listener.?.name()` returns the name to export as `WAYLAND_DISPLAY`.
+`Server.listen(root, options)` creates a nonblocking Unix socket and lock file. It uses `options.runtime_dir`, or reads `XDG_RUNTIME_DIR` from `options.env`. The default socket spec `.auto` tries `wayland-0` through `wayland-31`. `.adopt` takes a socket another process already bound and listens on, passed down as an inherited descriptor, and leaves the socket and lock files to that process. A supervisor uses it to keep one socket name across compositor restarts, as Zoolander's does. `root.server.listener.?.name()` returns the name to export as `WAYLAND_DISPLAY`.
 
 If `accept` fails for a reason other than `WouldBlock`, the listener stops reading and retries after `accept_retry_ms` (1000 by default), or as soon as a dead client is reaped.
 

@@ -42,6 +42,7 @@ Clients start with the environment Zoolander was started with, not with changes 
 | `XAUTHORITY` | Xauthority file for that display. | path | `$XDG_RUNTIME_DIR/zoolander-xauth-<pid>`. Only set with `DISPLAY`. |
 | `DESKTOP_STARTUP_ID` | X11 startup notification ID, so an X11 app opens on the workspace you launched it from. | string | Only set while the X display is up. |
 | `ZOOLANDER_WSI` | Lets the Vulkan loader enable Zoolander's Vulkan layer. See [Vulkan layer](#vulkan-layer). | `1` | `1` |
+| `QT_WAYLAND_RECONNECT` | Makes Qt apps reconnect to the Wayland socket when the compositor restarts after a crash, instead of exiting. See [Zoolander crashed and restarted](/zoolander/troubleshooting#zoolander-crashed-and-restarted). | `1` | `1` |
 | `HYPRLAND_INSTANCE_SIGNATURE`, `HYPRLAND_CMD`, `NIRI_SOCKET`, `SWAYSOCK`, `I3SOCK` | Removed, so clients do not talk to another compositor by accident. | | unset |
 
 `zl.set_env` entries replace inherited variables of the same name. You can use them to restore one of the removed variables. Do not set `WAYLAND_DISPLAY`, `DISPLAY`, `XAUTHORITY`, `DESKTOP_STARTUP_ID` or `ZOOLANDER_WSI` with `zl.set_env`, because Zoolander adds its own values for those.
@@ -83,6 +84,7 @@ Some programs are started by the systemd user manager or by D-Bus activation, no
 | `DISPLAY`, `XAUTHORITY` | Xwayland's display and its Xauthority file, while Xwayland is enabled |
 | `XDG_CURRENT_DESKTOP` | Your `zl.set_env` value, else the value Zoolander was started with, else `Zoolander` |
 | `XDG_SESSION_TYPE` | `wayland` |
+| `QT_WAYLAND_RECONNECT` | `1` |
 
 Zoolander sends them to the systemd user manager (`SetEnvironment`) and to the D-Bus activation environment (`UpdateActivationEnvironment`) over the bus at `$XDG_RUNTIME_DIR/bus`. That is what `dbus-update-activation-environment --systemd` does, so your config does not need to run it. When you turn Xwayland on or off later, Zoolander sends the new set, and the manager drops `DISPLAY` and `XAUTHORITY` when Xwayland goes away. This runs on its own thread. A missing bus or user manager is logged and changes nothing else.
 

@@ -1,0 +1,100 @@
+---
+title: "Accessibility"
+sidebarTitle: "Accessibility"
+description: "Magnify the screen with zl.set_magnifier, filter colours with zl.set_color_filter, and turn on sticky, slow and bounce keys in zl.set_keyboard."
+---
+
+Zoolander has a full-screen magnifier, colour filters for every output, and three keyboard filters: sticky keys, slow keys and bounce keys. You set all of them in your config, and `zoolanderctl status` and `zoolanderctl monitors` show what is in effect.
+
+## Magnifier
+
+```lua
+zl.set_magnifier(options)
+```
+
+The magnifier draws every output larger, cursor included. The view follows the pointer proportionally, as GNOME's magnifier does. The point under the pointer stays where it is on the screen, so the pointer still reaches the edges of the output and a click lands on whatever is drawn under the cursor. Touch and pens hit what is drawn under them too.
+
+When keyboard focus moves to a window away from the pointer, the view moves to that window. When the text cursor of a field you type in moves, the view moves to the text cursor. This works with text-input v1, v2 and v3. The view stays there until you move the pointer.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `enabled` | Turns the magnifier on. | bool | `false` |
+| `zoom` | How many times larger the screen is drawn. Range `1..16`. | float | `2` |
+| `step` | What `zl.magnifier_zoom_in` multiplies `zoom` by, and what `zl.magnifier_zoom_out` divides it by. Range `1.05..4`. | float | `1.25` |
+| `pan_ms` | How long the view takes to glide to the focused window or the text cursor and back to the pointer, in milliseconds. `0` jumps straight there. Range `0..1000`. | int | `150` |
+| `follow_focus` | Move the view to a window that takes keyboard focus away from the pointer. | bool | `true` |
+| `follow_text_input` | Move the view to the text cursor of the field you type in. | bool | `true` |
+
+Each option keeps its value when you leave it out. A value out of range raises an error.
+
+While an output is magnified, Zoolander draws its cursor into the frame instead of on the cursor plane and scans out no client buffer directly. Screenshots and screen capture show the magnified picture.
+
+### Magnifier actions
+
+| Function | Description |
+| --- | --- |
+| `zl.toggle_magnifier() -> boolean` | Turns the magnifier on or off. Returns whether it is on now. |
+| `zl.magnifier_zoom_in() -> boolean` | Magnifies one `step` more, up to `16`. A magnifier that is off turns on at its `zoom`. Returns `false` when nothing changed. |
+| `zl.magnifier_zoom_out() -> boolean` | Magnifies one `step` less. A step that would leave the screen barely magnified turns the magnifier off and keeps `zoom` for the next time. Returns `false` when the magnifier was off. |
+
+The actions change the `zl.set_magnifier` options, so a later `zl.set_magnifier` call and `zoolanderctl status` see the zoom they left. They also run from a shell with [`zoolanderctl action`](/zoolander/ipc/zoolanderctl#action).
+
+The starter config's `keybinds.lua` has binds like these, commented out:
+
+```lua
+zl.set_magnifier({ zoom = 2, step = 1.25 })
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "8", function() zl.toggle_magnifier() end, { description = "Magnifier" })
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "=", function() zl.magnifier_zoom_in() end, { description = "Magnifier: zoom in", repeating = true })
+zl.bind(zl.MOD_LOGO + zl.MOD_ALT, "-", function() zl.magnifier_zoom_out() end, { description = "Magnifier: zoom out", repeating = true })
+```
+
+`zoolanderctl status` reports `magnifier=on` or `off`, `magnifier_zoom` and `magnifier_follow`, which is `pointer`, `focus` or `text_input`. `zoolanderctl monitors` shows the area of the desktop each output shows while it is magnified.
+
+## Colour filters
+
+```lua
+zl.set_color_filter(filter [, output])
+```
+
+A colour filter passes every pixel of an output's frames through a 3x3 matrix. `filter` is one of these names, or a table with your own matrix:
+
+| Filter | Effect |
+| --- | --- |
+| `none` | No filter. |
+| `grayscale` | Shows the Rec. 709 luma of each pixel. |
+| `invert` | Inverts every colour. |
+| `protanopia`, `deuteranopia`, `tritanopia` | Daltonize corrections. Each moves the colours that a viewer with that deficiency cannot tell apart into colours they can. They do not simulate the deficiency. |
+| `{ matrix = { m1, ..., m9 } }` | Nine numbers, each within 16 of 0, applied to each pixel's red, green and blue row by row. |
+
+Without `output`, the filter applies to every output and is part of the global presentation. With a connector name or `"focused"`, it applies to one output, the same way [`zl.set_presentation(options, output)`](/zoolander/configuring/monitors#change-presentation-at-runtime) does, and lasts until the next reload.
+
+```lua
+zl.set_color_filter("deuteranopia")
+zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "g", function() zl.set_color_filter("grayscale", "focused") end)
+```
+
+The filter works on the codes the frame is composited in, so it looks the same on an HDR output as in SDR. A night-light tool such as hyprsunset can set its own matrix through [`hyprland_ctm_control_manager_v1`](/zoolander/protocols#surfaces-and-presentation). Zoolander applies that matrix after the filter, in the same step.
+
+An output with a filter composites every frame. It has no direct scanout and draws the cursor into the frame instead of on a cursor plane. Screenshots and screen capture read the filtered picture, as you see it. `zoolanderctl monitors` shows each output's filter and night-light matrix.
+
+## Sticky, slow and bounce keys
+
+Three fields of [`zl.set_keyboard`](/zoolander/configuring/variables#keyboard) filter the keys of hardware keyboards, which covers every physical keyboard and the keys of tablet pads. Keys from virtual keyboards and input methods pass unchanged, because the program that sends them already decides when a key goes down. Binds, input methods and apps all see the keys that pass the filter.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `sticky_keys` | Press and release a modifier (Shift, Ctrl, Alt or Super) with no other key in between, and it latches. The next key is pressed with it, as if you held the modifier, and the modifier is released after that key. Tap the latched modifier again to lock it down until you tap it once more. Holding modifiers the usual way still works. | bool | `false` |
+| `slow_keys` | A key press counts only after you hold the key this many milliseconds. A key released sooner is ignored, press and release. One key waits at a time, and pressing another drops the first. `0` is off. Range `0..5000`. | int | `0` |
+| `bounce_keys` | A press of the key you just released, sooner than this many milliseconds after the release, is ignored along with its release. `0` is off. Range `0..5000`. | int | `0` |
+
+Turning `sticky_keys` off releases any modifier it holds. Turning `slow_keys` off drops a key that is still waiting.
+
+```lua
+zl.set_keyboard({
+    sticky_keys = true,
+    slow_keys = 300,
+    bounce_keys = 200,
+})
+```
+
+`zoolanderctl status` shows all three as `sticky_keys=on|off slow_keys=<ms> bounce_keys=<ms>`. `sticky_latched` and `sticky_locked` show the modifiers sticky keys holds right now, such as `sticky_latched="SHIFT"`, or `""` for none.

@@ -146,7 +146,7 @@ Server.listen(&mut ctx, .{ runtime_dir: testing.runtime_dir() }) catch |err| {
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `socket` | `.auto` | Tries `wayland-0` through `wayland-31` |
+| `socket` | `.auto` | `.auto` tries `wayland-0` through `wayland-31`. `.name` binds one name. `.adopt` takes `{ fd, name }`, a listening socket another process bound and handed down, and leaves its files to that process. |
 | `runtime_dir` | `null` | Socket directory. When null, `XDG_RUNTIME_DIR` is read from `env`. |
 | `env` | `null` | The environment to read |
 | `accept_retry_ms` | 1000 | Retry delay after an accept failure |

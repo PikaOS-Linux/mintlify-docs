@@ -22,7 +22,9 @@ Zoolander is a Wayland compositor that you configure in Lua. It is built on [Zoo
 | Shaders | GLSL shaders, built in or your own, on the whole screen, on one application's windows, or as an open and close transition. Wobbly windows, a burn close effect, the Kamehameha and a drift race between workspaces build on them. See [Effects](/zoolander/configuring/effects). |
 | Switchers | An Alt-Tab window switcher with live thumbnails, a desktop cube of workspaces and a sphere of windows or workspaces. See [Window switchers](/zoolander/configuring/switchers). |
 | Input | libinput devices, tablets, touch, gestures, and input methods over input-method v1 and v2. |
-| Control | A local control socket and the `zoolanderctl` command for status, reload, workspace queries, reports on monitors, windows and layer surfaces, Lua `eval`, and `action` to run any bindable action. |
+| Accessibility | A full-screen magnifier that follows the pointer, keyboard focus or the text cursor, colour filters for colour blindness, and sticky, slow and bounce keys. See [Accessibility](/zoolander/configuring/accessibility). |
+| Crash recovery | On DRM, a supervisor restarts the compositor after a crash on the same Wayland socket and X display. Qt apps reconnect, and windows that come back return to their workspace. See [Zoolander crashed and restarted](/zoolander/troubleshooting#zoolander-crashed-and-restarted). |
+| Control | A local control socket and the `zoolanderctl` command for status, reload, workspace queries, reports on monitors, windows and layer surfaces, Lua `eval`, `action` to run any bindable action, and `watch` to stream window, workspace and monitor events as JSON. |
 | Configuration | One Lua file, `init.lua`, with optional modules beside it. Saving a file reloads the config. A failed reload keeps the previous one. |
 
 ## How Zoolander relates to Zooland

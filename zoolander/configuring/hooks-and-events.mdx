@@ -30,6 +30,10 @@ zl.on(event, callback)
 
 <Warning>`startup` fires only once, for the config that is loaded at launch. A reloaded config never sees `startup`, even if it registers a new `startup` handler. Put code that must run after every load in a `config_reloaded` handler.</Warning>
 
+When the compositor [restarts after a crash](/zoolander/troubleshooting#zoolander-crashed-and-restarted), the new compositor runs `startup` again. Commands from the run before that are still running are not started twice.
+
+Programs outside the config, such as a bar or a script, can follow window, workspace, monitor and reload events with [`zoolanderctl watch`](/zoolander/ipc/zoolanderctl#event-stream).
+
 <Note>The first config load happens before the compositor is running. A `config_reloaded` handler that runs then sees no outputs or windows, and actions such as `zl.workspace` do nothing and log a warning. On later reloads the compositor is running and the same handler works normally.</Note>
 
 ### Monitor table

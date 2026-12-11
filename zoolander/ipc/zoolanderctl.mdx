@@ -1,7 +1,7 @@
 ---
 title: "zoolanderctl and the control socket"
 sidebarTitle: "zoolanderctl"
-description: "Query and control a running Zoolander from the command line or a script. Covers every zoolanderctl command, the socket path, and the line protocol."
+description: "Query and control a running Zoolander from the command line or a script. Covers every zoolanderctl command, the JSON event stream, the socket path, and the line protocol."
 ---
 
 `zoolanderctl` sends one command to a running Zoolander and prints the reply. It talks to the control socket, a Unix stream socket with a simple line protocol. You can also use the socket directly from any program.
@@ -17,6 +17,7 @@ zoolanderctl status
 zoolanderctl reload
 zoolanderctl workspace 3
 zoolanderctl clients-json
+zoolanderctl watch window_focused workspace_activated
 zoolanderctl eval 'return zl.window_count()'
 zoolanderctl action switch_windows next
 ```
@@ -28,19 +29,20 @@ zoolanderctl action switch_windows next
 | Command | Description | Reply |
 | --- | --- | --- |
 | `ping` | Check that the compositor answers. | `OK pong` |
-| `version` | Control protocol version. | `OK version 1` |
-| `status` | Reload counters, config state, decoration state and renderer. | `OK reloads=N fails=N config_ok=BOOL ssd=on\|off renderer="..."` |
+| `version` | Control protocol version. | `OK version 2` |
+| `status` | Reload counters, config state, decoration state, renderer, keyboard accessibility, magnifier, crash recovery and event subscribers. | `OK reloads=N fails=N config_ok=BOOL ssd=on\|off renderer="..." ...` |
 | `reload` | Reload the config now. | `OK reload ok`, or `ERR` and the error message |
 | `workspace NAME` | Whether a workspace has windows. | `OK occupied`, `OK empty` or `ERR unknown workspace` |
 | `keyboard-layout` | The active keyboard layout: its group index, a tab, and its name. | `OK keyboard-layout 0<TAB>English (US)`, or `ERR no keyboard` |
 | `watch-keyboard-layout` | The same, then one line each time the layout changes, until you close the connection. | The `OK` line, then `EVENT keyboard-layout 1<TAB>English (UK)` lines |
+| `watch [EVENT...]` | A JSON snapshot of the compositor's state, then a JSON line per event, until you close the connection. With event names, only those events. See [Event stream](#event-stream). | `OK watch`, then JSON lines, or `ERR unknown event` |
 | `eval LUA` | Run Lua in the live config runtime and return its first result. | `OK <result>` or `ERR <error>` |
 | `action NAME [ARGS...]` | Run one action that a bind can call, by name. | `OK true` or `OK false` for most, or `ERR <reason>` |
-| `monitors` | Every output: monitor identity, layout, current mode and mode list, scanout, direct scanout, HDR and colour state. | `OK N outputs`, then a report |
+| `monitors` | Every output: monitor identity, layout, magnifier view, current mode and mode list, scanout, direct scanout, HDR and colour state, colour filter and night-light matrix. | `OK N outputs`, then a report |
 | `monitors-json` | The same as one line of JSON, including outputs that are turned off. | `OK json`, then one JSON line |
-| `clients` | Every window: identifier, app_id, title, pid, workspace, output, geometry, state, pointer constraint, content type, tearing and VRR. | `OK N clients`, then a report |
+| `clients` | Every window: identifier, address, app_id, title, pid, workspace, output, geometry, state, pointer constraint, content type, tearing and VRR, Xwayland keyboard grab, focus grab, blur, cutouts and zone. | `OK N clients`, then a report |
 | `clients-json` | The same as one line of JSON. | `OK json`, then one JSON line |
-| `layers` | Every layer-shell surface, by output and layer. | `OK N layers`, then a report |
+| `layers` | Every layer-shell surface, by output and layer, and whether it is in a focus grab. | `OK N layers`, then a report |
 | `layers-json` | The same as one line of JSON. | `OK json`, then one JSON line |
 | `quit` | Stop the compositor. | `OK bye` |
 
@@ -48,7 +50,7 @@ zoolanderctl action switch_windows next
 
 ```bash
 $ zoolanderctl status
-OK reloads=1 fails=0 config_ok=true ssd=on renderer="vulkan on <GPU name> (<driver> <driver info>, /dev/dri/card1)"
+OK reloads=1 fails=0 config_ok=true ssd=on renderer="vulkan on <GPU name> (<driver> <driver info>, /dev/dri/card1)" effect_targets=0 effect_targets_made=0 sticky_keys=off slow_keys=0 bounce_keys=0 sticky_latched="" sticky_locked="" magnifier=off magnifier_zoom=2 magnifier_follow=pointer supervised=on restarts=0 event_subscribers=1
 ```
 
 | Field | Meaning |
@@ -58,6 +60,13 @@ OK reloads=1 fails=0 config_ok=true ssd=on renderer="vulkan on <GPU name> (<driv
 | `config_ok` | Whether the last load attempt succeeded. `false` while the emergency config runs. |
 | `ssd` | Whether server-side decorations are on. |
 | `renderer` | `vulkan on <GPU> (<driver> <driver info>, <device>)` on DRM with Vulkan. `software (dumb buffers on <device>: Vulkan unavailable: <error>)` on DRM without Vulkan. `software` on the nested and headless backends. |
+| `effect_targets`, `effect_targets_made` | How many offscreen targets the effects hold now, and how many they have made. |
+| `sticky_keys`, `slow_keys`, `bounce_keys` | The [keyboard accessibility](/zoolander/configuring/accessibility#sticky-slow-and-bounce-keys) settings: `on` or `off`, then milliseconds. |
+| `sticky_latched`, `sticky_locked` | The modifiers sticky keys holds right now, such as `"SHIFT"` or `"SUPER+CTRL"`. Empty for none. |
+| `magnifier`, `magnifier_zoom`, `magnifier_follow` | Whether the [magnifier](/zoolander/configuring/accessibility#magnifier) is on, its zoom, and what its view follows now: `pointer`, `focus` or `text_input`. |
+| `supervised`, `restarts` | `supervised=off`, or `supervised=on` with the number of crash restarts so far. See [Zoolander crashed and restarted](/zoolander/troubleshooting#zoolander-crashed-and-restarted). |
+| `last_crash_time`, `last_crash_reason`, `last_crash_report` | After a crash: when it happened in UTC, how the compositor ended (`signal 11 (SIGSEGV)`, `exit status 1`), and the path of its [crash report](/zoolander/troubleshooting#crash-reports). |
+| `event_subscribers` | How many connections `watch` streams events to. |
 
 The counters only move when Zoolander watches the config directory. Without a watch, they stay at zero and `config_ok` stays `true`.
 
@@ -141,7 +150,7 @@ Each word is passed as the kind of argument the action takes:
 
 `zl.layout` actions put their action name first: `action layout focus left`.
 
-The switcher and effect actions:
+The switcher, effect and magnifier actions:
 
 ```bash
 zoolanderctl action switch_windows next        # Alt-Tab panel, stays open until a key or click
@@ -152,6 +161,8 @@ zoolanderctl action kamehameha
 zoolanderctl action toggle_wobbly
 zoolanderctl action wobble
 zoolanderctl action toggle_screen_shader
+zoolanderctl action toggle_magnifier
+zoolanderctl action magnifier_zoom_in
 ```
 
 A switcher opened this way has no modifier held, so it stays open until you press <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Esc</kbd>, or click. See [Window switchers](/zoolander/configuring/switchers#hold-and-release).
@@ -168,7 +179,14 @@ A switcher opened this way has no modifier held, so it stays open until you pres
 
 ### monitors
 
-`monitors` prints a block per output with its EDID make, model and serial, its position, size, scale and transform in the layout, the current mode and physical size, the scanout format, modifier, bit depth and max bpc, whether direct scanout is active, adaptive sync, async flip and content type, the HDR state, the EDID primaries, gamma and luminance, the renderer's colour transform, and every mode the connector lists.
+`monitors` prints a block per output with its EDID make, model and serial, its position, size, scale and transform in the layout, the current mode and physical size, the scanout format, modifier, bit depth and max bpc, whether direct scanout is active, adaptive sync, async flip and content type, the HDR state, the EDID primaries, gamma and luminance, the renderer's colour transform, the [colour filter](/zoolander/configuring/accessibility#colour-filters) and the matrix a night-light tool set through hyprland-ctm-control, and every mode the connector lists.
+
+While the magnifier is on, a `magnifier:` line names the zoom and the part of the desktop the output shows, in global layout coordinates. Otherwise it reads `magnifier: off`. The `colour filter:` line shows `identity` for the matrix when no night-light tool set one:
+
+```text
+  magnifier: zoom 2 showing 640,360 1280x720
+  colour filter: deuteranopia, ctm (hyprland-ctm-control): identity
+```
 
 The `direct scanout:` line says whether the output shows a client buffer straight from the display plane:
 
@@ -184,7 +202,7 @@ The `direct scanout:` line says whether the output shows a client buffer straigh
 | `(plane converts colour)` | The plane's colour pipeline converts the buffer to the output's encoding, for example an SDR game on an HDR output. Only shown with `active`. |
 | `plane colour pipeline=` | Whether the display plane has a colour pipeline Zoolander can use for that conversion. |
 
-`monitors-json` gives the same state as one line of JSON (version 1). Outputs that are turned off appear with `"enabled": false`. Each live output has a `direct_scanout` object:
+`monitors-json` gives the same state as one line of JSON (version 1). Outputs that are turned off appear with `"enabled": false`. In each live output's `render` object, `color_filter` is the filter's name or the nine numbers of its matrix, and `ctm` is the night-light matrix as nine numbers, or `null`. `magnifier` is `{ zoom, x, y, width, height }` while the magnifier is on, and `null` otherwise. Each live output also has a `direct_scanout` object:
 
 | Field | Meaning |
 | --- | --- |
@@ -206,6 +224,7 @@ $ zoolanderctl clients
 OK 1 clients
 window <identifier> -> "Terminal"
   app_id: "otter-term"
+  address: 7
   pid: 4242
   kind: native
   workspace: "1" on DP-1
@@ -216,12 +235,16 @@ window <identifier> -> "Terminal"
   tab group: none
   pointer: confine_cursor off, client constraint none
   content: none (from client), tearing: false, vrr: false
+  xwayland keyboard grab: false, focus grab: false, blur: ext false kde false
+  cutouts: none
+  zone: none
 ```
 
 `clients-json` prints one line holding an array with an object per window:
 
 | Field | Meaning |
 | --- | --- |
+| `address` | A number that names the window for as long as it exists. The [event stream](#event-stream) names windows by it. |
 | `id` | The window's foreign-toplevel identifier, the one taskbars see, or `null`. |
 | `app_id`, `title`, `tag` | App ID, title and xdg-toplevel tag. Invalid UTF-8 from the client becomes U+FFFD. |
 | `pid` | Process ID of the client, or `null` when unknown. For an X11 window, it is the pid the X server reports for the window's client, or else the window's `_NET_WM_PID`. |
@@ -235,6 +258,11 @@ window <identifier> -> "Terminal"
 | `tab_group` | The tiled tab group as `{ id, front }`, or `null`. |
 | `content` | The window's [content type](/zoolander/configuring/variables#content-type) as `{ type, from }`. `type` is `none`, `photo`, `video` or `game`. `from` is `client` when the client declared it, or `rule` when a `content` window rule set it. |
 | `tearing`, `vrr` | Whether the window's frames tear and show at a variable refresh rate, as the output's next frame would decide them. |
+| `xwayland_keyboard_grab` | `true` while the window's X11 client holds an [Xwayland keyboard grab](/zoolander/protocols#xwayland-keyboard-grabs). |
+| `focus_grab` | `true` while the window is on the whitelist of an active [focus grab](/zoolander/protocols#focus-grabs). |
+| `blur` | `{ ext, kde }`: whether its client asks for blur through `ext_background_effect_v1` and through KDE's `org_kde_kwin_blur`. |
+| `cutouts` | `null`, or `{ reported, unhandled }` for a window that uses `xx_cutouts_v1`: how many [display cutouts and corners](/zoolander/configuring/monitors#display-cutouts-and-rounded-corners) it was last told about, and the IDs of the ones it left unhandled. |
+| `zone` | The output name of the window's `xx_zone_v1` zone, or `null`. |
 
 In the text form, an X11 window shows `kind: xwayland` and a `class:` and `instance:` line, and an unknown pid shows as `pid: unknown`.
 
@@ -253,7 +281,7 @@ DP-1
       exclusive zone: 40 margin: top 0 right 0 bottom 0 left 0 keyboard: none
 ```
 
-An unmapped surface has `(unmapped)` after its pid.
+An unmapped surface has `(unmapped)` after its pid. A surface on an active focus grab's whitelist has `(in focus grab)` after its keyboard mode.
 
 `layers-json` prints one line holding an array with an object per surface, in the same order:
 
@@ -268,6 +296,7 @@ An unmapped surface has `(unmapped)` after its pid.
 | `margin` | `{ top, right, bottom, left }` in logical pixels. |
 | `keyboard_interactivity` | `none`, `exclusive` or `on_demand`. |
 | `mapped` | Whether the surface is mapped. |
+| `focus_grab` | Whether the surface is on an active focus grab's whitelist. |
 
 ```bash
 zoolanderctl layers-json | jq -r '.[] | select(.layer == "top") | .namespace'
@@ -276,6 +305,56 @@ zoolanderctl layers-json | jq -r '.[] | select(.layer == "top") | .namespace'
 ### quit
 
 Replies `OK bye`, closes the connection and stops the compositor. Your session ends.
+
+## Event stream
+
+`watch` lets a bar or script follow the compositor without polling. The first line after `OK watch` is a snapshot of the current state, so you start from what is there now and miss nothing that happens after it. Every later line is one event. `zoolanderctl watch` prints only the JSON lines and keeps going until you interrupt it or the compositor exits.
+
+```bash
+zoolanderctl watch
+zoolanderctl watch window_focused workspace_activated
+```
+
+With event names, the connection gets only those events. A name not in the table below gets `ERR unknown event`. A connection that runs `watch` takes no further commands.
+
+The snapshot looks like this:
+
+```json
+{"event":"snapshot","windows":[...],"workspaces":[...],"focused_window":1,"monitors":{"version":1,"outputs":[...]},"keyboard_layout":{"group":0,"name":"English (US)"}}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `windows` | The same array `clients-json` prints. |
+| `workspaces` | One object per workspace: `{ number, name, special, output, active, layout }`. `number` identifies it, `active` says its output shows it, and `layout` is a built-in layout name or `custom` for a [Lua layout](/zoolander/configuring/layouts#custom-lua-layouts). |
+| `focused_window` | The `address` of the window with keyboard focus, or `null`. |
+| `monitors` | The same object `monitors-json` prints. |
+| `keyboard_layout` | `{ group, name }`, or `null` before a keymap is loaded. |
+
+Each event line names its event in `event`:
+
+| Event | Fields |
+| --- | --- |
+| `window_opened` | `window`: the window as a `clients-json` object. |
+| `window_closed` | `address` |
+| `window_title_changed`, `window_app_id_changed` | `window` |
+| `window_focused` | `address` of the window that took keyboard focus, or `null` when no window has it. |
+| `window_moved` | `window`, after it moved to another workspace or output. |
+| `window_fullscreen_changed`, `window_floating_changed`, `window_urgent_changed` | `window` |
+| `workspace_created`, `workspace_activated`, `workspace_layout_changed` | `workspace`. `workspace_activated` comes once for each output that now shows a different workspace. |
+| `workspace_destroyed` | `workspace`, with its `number` and `name`. |
+| `monitor_added`, `monitor_changed` | `monitor`: the output as a `monitors-json` object. `monitor_changed` follows a mode change. |
+| `monitor_removed` | `name` |
+| `keyboard_layout_changed` | `group` and `name`, as `keyboard-layout` reports them. |
+| `config_reloaded` | `ok`, and `message`: `reload ok` or the error. It comes for every reload, whether `reload` or saving the config started it. |
+
+Events arrive in order once the compositor finishes the work at hand, so a window move and the focus change it causes arrive together. A subscriber that stops reading never holds the compositor up. Zoolander buffers up to 256 KiB that the socket will not take yet. A subscriber that falls further behind is disconnected, and the log records it.
+
+This prints the name of each workspace an output switches to:
+
+```bash
+zoolanderctl watch workspace_activated | jq --unbuffered -r '.workspace.name // empty'
+```
 
 ## Exit status
 
@@ -313,7 +392,7 @@ The socket speaks newline-delimited text:
 
 1. On connect, the server sends `ZLCTL 1`.
 2. You send one command per line. A trailing `\r` is ignored.
-3. The server sends one line per command, starting with `OK ` or `ERR `. `monitors`, `clients` and `layers` follow that line with a multi-line report, and their `-json` forms with one line of JSON.
+3. The server sends one line per command, starting with `OK ` or `ERR `. `monitors`, `clients` and `layers` follow that line with a multi-line report, and their `-json` forms with one line of JSON. `watch` follows it with JSON lines for as long as the connection stays open.
 
 You can send several commands on one connection. The command word and its argument are separated by spaces or tabs. Everything after the command word is the argument, so `eval` and `action` receive the rest of the line unchanged.
 
@@ -321,7 +400,7 @@ You can send several commands on one connection. The command word and its argume
 | --- | --- |
 | Command line length | 2048 bytes. A longer line gets `ERR line too long` and the connection closes. |
 | Simultaneous clients | 32 |
-| `status`, `reload`, `workspace` reply | 512 bytes |
+| `status`, `reload`, `workspace` reply | 1024 bytes |
 | `eval` reply | 96 KiB |
 
 Other error replies are `ERR empty command` and `ERR unknown command`.
