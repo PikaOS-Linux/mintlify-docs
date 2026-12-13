@@ -87,6 +87,7 @@
             "group": "Media",
             "pages": [
               "apps/otter-music",
+              "apps/otter-groove",
               "apps/otter-video",
               "apps/otter-image-viewer"
             ]

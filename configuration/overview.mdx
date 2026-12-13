@@ -84,6 +84,7 @@ App settings live under `$XDG_CONFIG_HOME/otter-shell/`, defaulting to `~/.confi
 | otter-weather       | `~/.config/otter-shell/otter-weather.conf`                                |
 | otter-edit          | `~/.config/otter-shell/otter-edit.conf`                                   |
 | otter-music         | `~/.config/otter-shell/otter-music.conf`                                  |
+| [otter-groove](/apps/otter-groove#configuration) | `~/.config/otter-shell/otter-groove.conf` |
 | otter-video         | `~/.config/otter-shell/otter-video.conf`                                  |
 | otter-image-viewer  | `~/.config/otter-shell/otter-image-viewer.conf`                           |
 | otter-screenshot    | _(no persistent config: CLI flags only)_                                  |
@@ -144,6 +145,7 @@ Most daemons watch their config (and often `theme.conf`) with inotify:
 - **otter-notifications**, **otter-wallpaper**, **otter-osd**, **otter-idle**: reload on save
 - **otter-term**: hot-reloads `otter-term.conf` and shared `theme.conf`
 - **otter-edit**, **otter-music**, **otter-video**, **otter-image-viewer**: reload their config and `theme.conf` on save
+- **otter-groove**: restart the app after changing `otter-groove.conf`
 - **otter-monitor**: hot-reloads `theme.conf` only; restart to pick up `otter-monitor.conf` changes
 - **otter-transcribe**: reloads settings and watches `theme.conf`; restarts automatically after a model unload when idle
 

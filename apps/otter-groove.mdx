@@ -1,0 +1,110 @@
+---
+title: "otter-groove"
+sidebarTitle: "Otter Groove"
+description: "Make a beat in Otter Groove, record samples, arrange scenes, and export a song. Control the sequencer from the keyboard, the CLI, or an MCP client."
+---
+
+Otter Groove opens with a drum pattern you can edit while it plays. Your computer keyboard or touchscreen doubles as a set of pads, so you can start without a MIDI controller.
+
+Install Groove separately from `otter-shell`:
+
+```bash
+pikman install otter-groove
+otter-groove
+```
+
+If the playhead moves but you hear nothing, check the header for a PipeWire warning. Groove can still edit and export a project without an audio device.
+
+## Change the beat
+
+1. Press **Ctrl+Space** to start playback. Use this shortcut in any view. In the grid, **Space** alone toggles the selected step.
+2. In **Steps**, click or tap an empty cell in the **Kick** row. You'll hear the extra kick the next time the playhead reaches it.
+3. Drag down on the new hit to make it quieter. To fill several steps at once, drag across the row instead.
+4. Right-click or long-press the hit. Try lowering its probability so it only plays on some passes through the loop. **Ctrl+Z** undoes the last edit.
+5. Press **T** to type a tempo. Press **Ctrl+S** to save your project.
+
+By default, Groove saves your first project as `Untitled` under `Otter Groove` in your music folder. To reopen it, press **Ctrl+O** and choose the folder that contains `project.groove`. Keep the `samples/` folder with it when you move the project.
+
+Press **?** for shortcuts. If the window is too narrow for the tabs, use the view menu or the function keys.
+
+## Play and arrange parts
+
+| View | What you can do |
+| --- | --- |
+| **Steps** (**F1**) | Edit one row per track. Use **M** to mute the selected track or **S** to hear it solo. |
+| **Sound** (**F2**) | Choose drums, sampler, subtractive synth, FM, wavetable, granular, or physical modeling. Press **Enter** on a control to type a value. |
+| **Mix** (**F3**) | Adjust a channel's EQ, compression, and sends. Select **Master** for the bus compressor and limiter. |
+| **Clips** (**F4**) | Assign patterns to a scene. During playback, **Launch** switches scenes at the next bar. |
+| **Pads** (**F5**) | Play the selected instrument with the keyboard rows starting at **Z** and **Q**, or tap several pads at once. |
+| **Tracker** (**F6**) | Enter notes vertically. Hold **Shift** to stay on the same row while you build a chord. |
+| **Piano roll** (**F7**) | Draw or erase individual notes. Use `[` and `]` to change octaves. |
+| **Arrange** (**F8**) | Add the scene you selected in **Clips**, set its repeat count, then choose **Play song**. |
+| **Project** (**F9**) | Open a project, import MIDI, or export audio. File dialogs use [Otter Files](/apps/otter-files). |
+
+## Record a sample
+
+Save the project first. Select a sampler track in **Sound** and choose what to record:
+
+- **Mic / line** records the default PipeWire input.
+- **Monitor** records everything playing through the default output.
+- **Resample** records Groove's master mix without the metronome.
+
+To record just one app or device, use the arrows beside **Choose recording source**. Press **Record** to start and **Ctrl+R** to finish. Groove stops after 30 seconds if you don't stop it first.
+
+Each take creates a WAV file in `samples/` and replaces the sample on that track. The previous file stays on disk. Save again to keep the new sample assigned to the track.
+
+To use an existing WAV or FLAC file, press **Ctrl+I**. Save before moving the original so Groove can copy it into the project. **Grid 16** divides a loop into equal slices. **Hits** puts slice boundaries at detected hits instead.
+
+## Export a mix or stems
+
+In **Project**, choose **Export mix** for a stereo 24-bit WAV. **Export stem** writes one track after its fader, without the master effects or send returns. **DAWproject** puts the audio tracks and tempo in a file you can open in another DAW. It doesn't transfer MIDI notes, synth patches, or plugins.
+
+The package includes `demo`, `demo-synth`, and `fm-patches`. To hear four bars of the synth example without opening a window, render it to a new file:
+
+```bash
+otter-groove --bounce 4 synth.wav /usr/share/otter-groove/examples/demo-synth
+```
+
+Groove won't overwrite an existing `synth.wav`. To edit an example, copy its folder to your home directory first.
+
+## MIDI and plugins
+
+PipeWire MIDI channels 1 through 16 play the corresponding tracks. To assign a controller, focus a track parameter, press **Ctrl+L**, then move the knob or fader. Groove forgets the assignment when you switch projects or quit.
+
+Press **Ctrl+P** in **Sound** to browse CLAP and LV2 plugins. Select a plugin and choose **Load insert**. Only load plugins you trust: they run inside Groove. Project saves don't include plugin settings. While inserts are active, use `--bounce` with explicit `--plugin` options for offline export.
+
+## Control Groove from another program
+
+Open a terminal in the same Wayland session as Groove. `status` shows playback and tempo. `describe` lists the tracks and patterns. If you have several windows open, the first one answers.
+
+```bash
+otter-groovectl status
+otter-groovectl describe
+otter-groovectl help
+```
+
+For an MCP client, set the stdio server command to `otter-groove-mcp`. An agent can read the project and propose edits before you grant it direct control. Use **Hear A** for the original and **Hear B** for the proposal. **Accept** groups the edits into one undo step. **Reject** leaves your project unchanged.
+
+Press **Ctrl+Shift+J** to select a client. Check its name and process ID before pressing **Ctrl+J** to allow or end **Jam**. Ending Jam still lets that client read and propose changes. **Disconnect** blocks those requests too.
+
+<Note>
+  Jam permissions apply to the MCP bridge. Programs running under your login can use `otter-groovectl` or the local socket directly without a Jam prompt. Set `control_socket = false` to disable both CLI and MCP access to the window.
+</Note>
+
+## Configuration
+
+Open **Groove** in [Otter Settings](/desktop/otter-settings), or edit `~/.config/otter-shell/otter-groove.conf`. If Settings was open when you installed Groove, reopen Settings to see the new page. Restart Groove after changing these values.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `audio_target` | `""` | PipeWire node name or serial. An empty value follows the default output. |
+| `quantum` | `256` | Requested frames per audio cycle at 48 kHz. Smaller values reduce latency but give the computer less time to process audio. Range: 64 to 2048. |
+| `default_tempo` | `120` | Tempo in BPM for new projects. |
+| `project_dir` | `""` | Folder for new projects. Leave it empty to use `Otter Groove` in your music folder. |
+| `sample_library_dirs` | `[]` | Absolute paths such as `["/music/Drums", "/music/Keys"]`. Switch between them with **Next folder** in **Project**. |
+| `metronome` | `false` | Play a click on each beat. Exports omit the click. |
+| `midi_ports` | `true` | Expose Groove's MIDI input and output in PipeWire. |
+| `mpe_track` | `0` | Set a track number from 1 to 16 for lower-zone MPE. Zero keeps one MIDI channel per track. |
+| `link_enabled` | `false` | Share tempo and start on a bar boundary with Ableton Link peers on your local network. Requires `libabl_link.so`. |
+| `allow_jam` | `true` | Set to `false` to allow MCP reads and proposals without offering direct edits. |
+| `control_socket` | `true` | Allow local programs to control the running window. |
