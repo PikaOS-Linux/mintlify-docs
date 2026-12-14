@@ -122,7 +122,11 @@ The shortcut list shows every key bind by category with its keys, a search field
 - **Works on the lock screen** and **Repeat while held** set the `locked` and `repeating` options. **Description** sets the text that cheat sheets show.
 - **Delete** removes the bind.
 
-Mouse, scroll and hot-corner binds have groups of their own, with the modifiers as chips and the button, wheel direction or corner picked or captured. **Add shortcut** and the other Add buttons create binds in the same form as your config's existing ones. Code the app cannot rewrite shows as it is, with a link to its line.
+Mouse, scroll and hot-corner binds have groups of their own, with the modifiers as chips and the button, wheel direction or corner picked or captured. Under the **Mouse** chip, **Add scroll binding** binds a turn of the wheel (up, down, left or right), with or without modifiers held. A mouse, scroll or hot-corner bind whose action is Lua code, such as the default <kbd>Super</kbd> + wheel binds, keeps that code as its action, shown read-only, while you change its modifiers and direction, button or corner, or delete it.
+
+**Add shortcut** can also bind a key to an application's shortcut (`zl.bind_global_shortcut`). Choose **App shortcut** under **Does**. The **Shortcut** list offers the shortcuts applications have registered through the GlobalShortcuts portal or hyprland-global-shortcuts-v1, then the app IDs of the windows open now. You can also type the application's ID and the shortcut's ID yourself, for an app that is not running yet. These binds show with the applications in the shortcut list, titled with the description the app registered.
+
+**Add shortcut** and the other Add buttons create binds in the same form as your config's existing ones. Code the app cannot rewrite shows as it is, with a link to its line.
 
 ### Mouse & Touchpad
 
@@ -198,6 +202,8 @@ The page sets whether apps may open picture-in-picture windows (**Enabled**), th
 ### Window Rules
 
 Each window rule shows what it matches and its actions as chips. Rules written as literal `zl.add_window_rule` calls, or through a helper that takes the same arguments, open an edit sheet with the match, the pattern and a control for every action the schema lists. That includes the **Shader** dropdown with its four parameters, **Close effect**, **Width** and **Height**.
+
+The button beside **Pattern** lists the windows open now, by app ID, title or tag to suit the rule's **Match**. Picking one fills the pattern with an exact match for it, such as `^(org.example.App)$`, with any characters the pattern syntax treats specially escaped. You can still type any pattern yourself.
 
 **Add rule** opens the same sheet with every action the schema offers. **Add** stays disabled, with the hint **A rule needs a pattern and at least one action**, until the rule has both. The app then writes the rule:
 
