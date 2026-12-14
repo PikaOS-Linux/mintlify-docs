@@ -211,7 +211,7 @@ zl.set_workspace_layout("2", "master", 0.5, 2)
 
 ## Scrolling
 
-`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible. A [window rule](/zoolander/configuring/window-rules#open-a-column-at-a-set-width) can open an app's column at a set width.
+`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible. A [window rule](/zoolander/configuring/window-rules#open-at-a-set-size) can open an app's column at a set width.
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
@@ -254,11 +254,11 @@ zl.set_scrolling({ center_focused_column = "on_overflow", always_center_single_c
 
 Any other `center_focused_column` value raises `zl.set_scrolling: center_focused_column must be never, always or on_overflow`.
 
-### Fullscreen windows
+### Fullscreen and maximized windows
 
-A window you make fullscreen on a Scrolling workspace stays a column of the strip, as wide as the output. While the view is on it, it covers the whole output and the bar hides. <kbd>Super</kbd> + arrows move focus off it to the columns on either side, such as from a game to a chat window. The view slides along, the bar comes back, and the fullscreen window stays fullscreen beside them. Focus it again and the view moves back so it covers the output.
+A window you make fullscreen or maximize on a Scrolling workspace stays a column of the strip. A fullscreen column is as wide as the output and a maximized one as wide as the work area. While the view is on it, it covers the output (hiding the bar) or the work area. <kbd>Super</kbd> + arrows move focus off it to the columns on either side, such as from a game to a chat window. The view slides along and the bar comes back, while the window stays fullscreen or maximized beside them. Focus it again and the view moves back so it covers the screen.
 
-If you switch the workspace to another layout, the fullscreen window floats over the other windows as it does there. Switch back to Scrolling and it is a column again.
+If you switch the workspace to another layout, the window floats over the other windows as it does there. Switch back to Scrolling and it is a column again.
 
 ### Column actions
 
@@ -404,6 +404,12 @@ zl.set_spatial({
 | `pan_fingers` | Touchpad swipe finger count that pans Canvas and Lanes 1:1. `0` turns it off. | int `0..5` | `3` |
 
 Fields you leave out keep their current value. A value outside its range or of the wrong type raises an error such as `zl.set_spatial: snap must be a number`.
+
+### Fullscreen and maximized windows in Lanes and Canvas
+
+In Lanes, Canvas, Islands and Anchors, a window you make fullscreen or maximize keeps its place in its lane or on the canvas. While it has focus it covers the output (hiding the bar) or the work area, even when the canvas is zoomed out. <kbd>Super</kbd> + arrows move focus to the next window in the lane or the nearest one on the canvas. The view pans there and the expanded window is drawn shrunk into its place. The app keeps its full size the whole time, so a game is never asked to resize. Focus it again and it covers the screen once more.
+
+An anchored window, and any window on another layout, floats over the others when it goes fullscreen or maximized, as before.
 
 ### Reduced motion
 

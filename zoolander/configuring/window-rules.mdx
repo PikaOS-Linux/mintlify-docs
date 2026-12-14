@@ -34,7 +34,7 @@ zl.add_window_rule(match, pattern,
     float, dim_around, no_animation, idle_inhibit, fullscreen,
     content, border_size, rounding, shadow, decorate, workspace, follow,
     confine_cursor, force_game_hdr, no_minimize, shader, shader_params,
-    close_effect, column_width)
+    close_effect, width, height)
 ```
 
 Pass `nil` to skip an argument. Both forms check values the same way. The table form is easier to read, so the examples on this page use it.
@@ -117,7 +117,8 @@ Inside the anchored form:
 | `shader` | Draw the window through this shader: a built-in one, or one `zl.add_shader` registered before this call. See [Shaders and close effects](#shaders-and-close-effects). | string | none |
 | `shader_params` | Up to four numbers the shader reads as `param(4)` to `param(7)`, each from `-10000` to `10000`. Needs `shader`. | list of numbers | `{ 0, 0, 0, 0 }` |
 | `close_effect` | How the window closes: `"none"` for the plain animation whatever `zl.set_burn` says, or a shader's name such as `"burn"` or `"dissolve"`. | string | the global setting |
-| `column_width` | Open the window's [Scrolling](/zoolander/configuring/layouts#scrolling) column at this share of the screen, in `(0, 1]`. See [Open a column at a set width](#open-a-column-at-a-set-width). | number | the layout's `ratio` |
+| `width` | Open the window this wide: a share of the work area in `(0, 1]`, or whole pixels from `2` to `16384`. See [Open at a set size](#open-at-a-set-size). | number | the layout's or app's own |
+| `height` | Open the window this tall, in the same units as `width`. | number | the layout's or app's own |
 
 A rule must set at least one action. A rule with none raises `zl.add_window_rule: the rule sets nothing`. Unknown keys in the actions table log a warning (`zl.add_window_rule: unknown field ...`) and the rest of the rule still applies.
 
@@ -143,17 +144,22 @@ zl.add_window_rule("app_id", "^(foot)$", { close_effect = "burn" })
 
 Shader names must exist when the rule is added. Register your own with `zl.add_shader` above the rule. Shaders need the Vulkan renderer. See [Effects](/zoolander/configuring/effects#shaders) for the built-in shaders and what a shaded window includes.
 
-### Open a column at a set width
+### Open at a set size
 
-`column_width` sets how wide the window's column opens in Scrolling, as a share of the screen. It is an ordinary column width afterwards, so <kbd>Super</kbd> + <kbd>R</kbd> (`zl.cycle_column_width`) still resizes it. Widths are kept in thousandths like `width_presets`, so `1/3` is an exact third and `1` is the full width. Other layouts ignore it.
+`width` and `height` set the size a window opens at. A number up to `1` is a share of the work area, so `0.5` is half and `1` is all of it. A whole number above `1` is pixels, such as `800`. Every layout that uses them still lets you resize the window afterwards.
+
+- **Scrolling:** the size along the strip becomes the column's width (its height on a vertical strip). <kbd>Super</kbd> + <kbd>R</kbd> (`zl.cycle_column_width`) steps on from it. The other size is ignored.
+- **Floating windows:** a window the rule floats, or one opening on the Floating layout or Side Shelves, opens at that size where floating windows open. A size you leave out keeps the app's own. The window stays inside the work area and within the app's minimum and maximum size.
+- **Canvas, Islands and Anchors:** the window's size on the canvas, in place of `fallback_width` and `fallback_height`.
+- **Other layouts** ignore both.
 
 ```lua
--- Open the browser full width, and the terminal at half the screen
-zl.add_window_rule("app_id", "^(chromium)$", { column_width = 1 })
-zl.add_window_rule("app_id", "^(foot)$", { column_width = 0.5 })
+-- Open the browser full width in Scrolling, and mpv floating at 960 by 540 pixels
+zl.add_window_rule("app_id", "^(chromium)$", { width = 1 })
+zl.add_window_rule("app_id", "^(mpv)$", { float = true, width = 960, height = 540 })
 ```
 
-A title change or a config reload leaves a width you have cycled to alone. Only a rule that gives the window a different width resizes it again.
+A title change or a config reload leaves a Scrolling width you have cycled to alone. Only a rule that gives the window a different size resizes it again. A window you float by hand later keeps its own size.
 
 ### Confine the cursor
 
@@ -207,7 +213,7 @@ The layer loads into Vulkan programs Zoolander starts. To keep it out of a game,
 Zoolander tests every rule, in the order you added them, against the window's current app ID, title and tag. Every matching rule contributes:
 
 - Boolean actions (`float`, `fullscreen`, `dim_around`, `no_animation`, `idle_inhibit`, `confine_cursor`, `force_game_hdr`, `no_minimize`) add up. If any matching rule sets one, it is on.
-- Value actions (`content`, `border_size`, `rounding`, `shadow`, `decorate`, `close_effect`, `column_width`) take the value from the last matching rule that sets them.
+- Value actions (`content`, `border_size`, `rounding`, `shadow`, `decorate`, `close_effect`, `width`, `height`) take the value from the last matching rule that sets them.
 - `shader` and `shader_params` come together from the last matching rule that sets `shader`.
 - `workspace` and `follow` come together from the last matching rule that sets `workspace`.
 
@@ -248,7 +254,7 @@ Rules follow the window's current state. If a title change means a `float` rule 
 | `shader_params must be up to 4 numbers within 10000 of 0` | `shader_params` is not a list of one to four numbers in range. |
 | `shader_params needs a shader` | `shader_params` without `shader`. |
 | `close_effect must be none or a shader's name` | `close_effect` names no shader. |
-| `column_width must be a fraction in (0, 1]` | `column_width` is not a number, or is `0` or less or above `1`. |
+| `width must be a share in (0, 1] or whole pixels 2..16384` | `width` (or `height`, with its own name) is not a number, is `0` or less, is above `1` without being whole, or is above `16384`. |
 | `workspace must be a string` / `workspace must be 1..127 bytes` | Bad `workspace` value. |
 | `workspace cannot hold a NUL byte` | The `workspace` name contains a NUL byte. |
 | `follow needs a workspace` | `follow = true` without `workspace`. |
