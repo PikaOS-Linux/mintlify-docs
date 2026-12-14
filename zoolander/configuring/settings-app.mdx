@@ -185,7 +185,7 @@ The curve editor draws the Bézier curve on a grid. Drag its two handles or move
 
 **Axis** lists every axis the schema offers for the layout: Auto, Horizontal, Vertical and Perpendicular. See [Perpendicular axis](/zoolander/configuring/layouts#perpendicular-axis).
 
-Scrolling's **Column widths** (`width_presets`) is one text field. The app shows the list as percentages, such as `33.3%, 66.7%, 100%`. You can type percentages (`50%`), fractions (`1/3`) or plain numbers (`0.25`), separated by commas, semicolons or spaces, in any order. The app sorts them into rising order. A list it cannot write is refused with the message `Not saved: 1 to 8 rising values, each 0.1% to 100%`. That happens when an entry is not a number or is out of range, when two entries are equal, or when there are none or more than eight.
+Scrolling's card also has **Center focused column** (**Never**, **Always** or **On overflow**) and **Center a lone column**. Scrolling's **Column widths** (`width_presets`) is one text field. The app shows the list as percentages, such as `33.3%, 66.7%, 100%`. You can type percentages (`50%`), fractions (`1/3`) or plain numbers (`0.25`), separated by commas, semicolons or spaces, in any order. The app sorts them into rising order. A list it cannot write is refused with the message `Not saved: 1 to 8 rising values, each 0.1% to 100%`. That happens when an entry is not a number or is out of range, when two entries are equal, or when there are none or more than eight.
 
 ### Window switchers
 
@@ -197,7 +197,7 @@ The page sets whether apps may open picture-in-picture windows (**Enabled**), th
 
 ### Window Rules
 
-Each window rule shows what it matches and its actions as chips. Rules written as literal `zl.add_window_rule` calls, or through a helper that takes the same arguments, open an edit sheet with the match, the pattern and a control for every action the schema lists. That includes the **Shader** dropdown with its four parameters, and **Close effect**.
+Each window rule shows what it matches and its actions as chips. Rules written as literal `zl.add_window_rule` calls, or through a helper that takes the same arguments, open an edit sheet with the match, the pattern and a control for every action the schema lists. That includes the **Shader** dropdown with its four parameters, **Close effect** and **Column width**.
 
 **Add rule** opens the same sheet with every action the schema offers. **Add** stays disabled, with the hint **A rule needs a pattern and at least one action**, until the rule has both. The app then writes the rule:
 

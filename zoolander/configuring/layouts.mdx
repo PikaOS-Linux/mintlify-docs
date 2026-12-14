@@ -211,7 +211,7 @@ zl.set_workspace_layout("2", "master", 0.5, 2)
 
 ## Scrolling
 
-`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible.
+`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible. A [window rule](/zoolander/configuring/window-rules#open-a-column-at-a-set-width) can open an app's column at a set width.
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
@@ -238,6 +238,27 @@ zl.set_scrolling({ width_presets = { 1/3, 1/2, 2/3, 1 } })
 | `width_presets` | Widths `zl.cycle_column_width` steps through, as shares of the screen in `(0, 1]`. List 1 to 8 values in ascending order. On a vertical strip they are heights. | list of numbers | `{ 1/3, 1/2, 2/3, 1 }` |
 
 A list that is empty, too long, out of order or out of range raises `zl.set_scrolling: width_presets must be 1..8 ascending fractions in (0, 1]`.
+
+### Centre columns
+
+By default the view scrolls only as far as it must to show the focused column whole. `zl.set_scrolling` can centre columns instead, with the same options as niri:
+
+```lua
+zl.set_scrolling({ center_focused_column = "on_overflow", always_center_single_column = true })
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `center_focused_column` | Where the view goes when focus moves to a column. `"never"` scrolls as little as shows it whole. `"always"` puts it in the middle of the screen. `"on_overflow"` puts it in the middle only when it and the column beside it, on the side focus came from, cannot both fit on screen. Otherwise it scrolls as little as `"never"`. | string | `"never"` |
+| `always_center_single_column` | Show a workspace's only column in the middle of the screen, whatever `center_focused_column` says. | bool | `false` |
+
+Any other `center_focused_column` value raises `zl.set_scrolling: center_focused_column must be never, always or on_overflow`.
+
+### Fullscreen windows
+
+A window you make fullscreen on a Scrolling workspace stays a column of the strip, as wide as the output. While the view is on it, it covers the whole output and the bar hides. <kbd>Super</kbd> + arrows move focus off it to the columns on either side, such as from a game to a chat window. The view slides along, the bar comes back, and the fullscreen window stays fullscreen beside them. Focus it again and the view moves back so it covers the output.
+
+If you switch the workspace to another layout, the fullscreen window floats over the other windows as it does there. Switch back to Scrolling and it is a column again.
 
 ### Column actions
 

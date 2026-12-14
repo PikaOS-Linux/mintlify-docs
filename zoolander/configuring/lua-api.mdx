@@ -138,7 +138,7 @@ See [Layouts](/zoolander/configuring/layouts).
 | `zl.set_workspace_layout(workspace, name [, ratio [, master_count [, axis]]])` | Set the layout for one workspace. |
 | `zl.set_dwindle(options)` | Dwindle options: `preserve_split`, `smart_split`, `smart_resizing`, `force_split`, `split_width_multiplier`. |
 | `zl.set_spatial(options)` | Spatial layout options: fallback sizes, width cap, shelves, snapping, reveal margin, pan fingers. |
-| `zl.set_scrolling(options)` | Scrolling column `width_presets`. |
+| `zl.set_scrolling(options)` | Scrolling column `width_presets`, and centring with `center_focused_column` and `always_center_single_column`. See [Centre columns](/zoolander/configuring/layouts#centre-columns). |
 | `zl.layout(action [, a [, b]]) -> result` | Run a layout action on the focused workspace. Returns `done`, `no_target` or `unavailable`. |
 | `zl.layout_context() -> table or nil` | The focused workspace's layout, switcher entry, placement and flags. |
 | `zl.layout_info() -> string` | JSON snapshot of the focused workspace's layout state. |
@@ -149,7 +149,7 @@ See [Window rules](/zoolander/configuring/window-rules).
 
 | Function | Description |
 | --- | --- |
-| `zl.add_window_rule(match, pattern, actions) -> true` | Match windows by `app_id`, `title` or `tag` and apply actions, including `shader`, `shader_params` and `close_effect`. |
+| `zl.add_window_rule(match, pattern, actions) -> true` | Match windows by `app_id`, `title` or `tag` and apply actions, including `shader`, `shader_params`, `close_effect` and `column_width`. |
 | `zl.add_layer_blur_rule(namespace, ignore_alpha)` | Blur behind matching layer surfaces. |
 | `zl.add_layer_no_animation_rule(namespace)` | Turn off animations for matching layer surfaces. |
 | `zl.add_layer_animation_rule(namespace, style)` | Set the animation style for matching layer surfaces. |
