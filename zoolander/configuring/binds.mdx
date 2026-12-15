@@ -265,6 +265,8 @@ zl.bind_hot_corner(zl.MOD_LOGO, zl.CORNER_BOTTOM_RIGHT, function() zl.exec_comma
 
 Some applications register shortcuts through the `hyprland_global_shortcuts_manager_v1` protocol, directly or through the GlobalShortcuts portal. `zl.bind_global_shortcut` sends a key to one of these shortcuts. The application learns when the key goes down and when it comes back up. It never receives the key event itself.
 
+The keys you choose for a shortcut in the portal's dialog work as soon as the application registers it, as long as no bind in your config uses the same keys: your own binds always win. If two registered shortcuts ask for the same keys, the one registered first gets them. These shortcuts do not fire while the session is locked or while the focused window inhibits shortcuts. Use `zl.bind_global_shortcut` to give a shortcut other keys, or to let it fire on the lock screen.
+
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `modifiers` | Sum of `zl.MOD_*` constants. | integer | required |
@@ -292,7 +294,7 @@ zoolanderctl eval "local o={} for _,s in ipairs(zl.global_shortcuts()) do o[#o+1
 | `app_id` | Application ID. | string |
 | `id` | Shortcut ID. | string |
 | `description` | The application's description of the shortcut. | string |
-| `trigger` | The key combination the application suggests, in its own words. | string |
+| `trigger` | The key combination the application suggests. Through the portal, this is the one you chose in its dialog, such as `CTRL+ALT+Return`. | string |
 
 ## Listing binds
 
