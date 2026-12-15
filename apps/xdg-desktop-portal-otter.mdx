@@ -60,11 +60,19 @@ The backend advertises 21 interfaces so requests stay with Otter rather than sil
 | Access, Account, AppChooser, DynamicLauncher, Usb | Native consent or selection; the frontend performs launcher installation and USB device opening                                 |
 | Background, Email, Secret, Lockdown               | Background decisions/autostart, desktop mail composition, per-app secrets, and persisted policy constraints                     |
 | Inhibit                                           | Idle and sleep inhibition; logout and user-switch inhibition are unsupported                                                    |
-| GlobalShortcuts                                   | Registers approved actions when the optional compositor protocol exists; it does not assign keys or rewrite compositor bindings |
+| GlobalShortcuts                                   | Registers every approved action with the keys chosen for it; see [Global shortcuts](#global-shortcuts)                          |
 | InputCapture                                      | Requires the optional compositor capture protocol and output geometry; unavailable capabilities are not advertised as usable    |
 | Print                                             | Native preparation and print-to-file; printer discovery, submission, and conversion need optional CUPS tools                    |
 
 Malformed calls and unknown methods are rejected against the backend contract. Unsupported operations return errors rather than success with missing data.
+
+## Global shortcuts
+
+When an application asks to bind global shortcuts, the portal lists its actions in a dialog. Each action has a key field. Click the field, or move to it and press Enter, then press the keys you want, such as Super+Shift+M. Esc cancels, and Backspace or Delete clears the field. A key that types text needs Ctrl, Alt or Super with it. Num Lock and Caps Lock never become part of a shortcut. The fields start with the keys you saved before, or else the ones the application suggests.
+
+Click **Save** to register every action with the compositor, including actions left without keys. In Zoolander the keys you chose work straight away. A bind in your config that uses the same keys wins. The settings app lists every registered action, so you can change its keys or give keys to one that has none; see [global shortcut binds](/zoolander/configuring/binds#global-shortcuts). The portal remembers your keys for each application and never edits your compositor config. The application sees each action's keys as text such as `Ctrl+Shift+F8`.
+
+The dialog shows six actions at a time. Scroll, or use Tab and the arrow keys, to reach the rest.
 
 ## Native file picker
 
