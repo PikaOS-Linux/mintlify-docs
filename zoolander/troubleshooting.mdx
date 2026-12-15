@@ -54,6 +54,7 @@ Set these before you start Zoolander:
 | --- | --- |
 | `ZOOLAND_VK_VALIDATION=1` | Loads the Khronos Vulkan validation layer, if it is installed. |
 | `ZOOLAND_VK_TIMING=1` | Logs GPU time and frame counters once a second. Each counter line ends with `blur levels N kept M`: the blur levels drawn and the blurs finished from a [kept backdrop](/zoolander/configuring/variables#kept-backdrop-blur) in that second. |
+| `ZOOLAND_TRACE_STALLS=8` | Logs each turn of the main loop that takes over 8 ms, as `slow turn`: how long client and device events, timers, deferred work and sending frames took, and which file descriptor was slowest. A stutter you can reproduce shows up as these lines. |
 | `ZOOLAND_VK_ALLOW_UNMATCHED=1` | Lets the renderer use any Vulkan device, not only the one that drives the display. |
 
 ```bash
