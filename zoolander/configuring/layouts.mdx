@@ -161,6 +161,8 @@ zl.bind(zl.MOD_LOGO + zl.MOD_ALT, string.byte("c"), function() return zl.layout(
 
 Dwindle keeps a binary split tree per workspace. Each new tiled window splits the window it lands next to. The split runs side by side when the target is wider than it is tall (scaled by `split_width_multiplier`) and stacked otherwise. Every split starts at half. You change split sizes with `zl.resize_window` or a pointer resize.
 
+The tree belongs to the workspace, not the monitor. When a monitor is unplugged or drops off in deep standby, its workspaces move to another monitor with their splits, split directions and sizes, and bring them back when it returns.
+
 Set the options with `zl.set_dwindle`:
 
 ```lua
@@ -211,7 +213,7 @@ zl.set_workspace_layout("2", "master", 0.5, 2)
 
 ## Scrolling
 
-`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible. A [window rule](/zoolander/configuring/window-rules#open-at-a-set-size) can open an app's column at a set width.
+`scrolling` puts each window in a column of its own on a strip that runs past the edge of the screen. A tab group shares one column. The view scrolls to keep the focused window visible. Each workspace keeps its scroll position and the column it follows, also when its monitor is unplugged and plugged back in. A [window rule](/zoolander/configuring/window-rules#open-at-a-set-size) can open an app's column at a set width.
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |

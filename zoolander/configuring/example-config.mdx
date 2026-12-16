@@ -380,7 +380,8 @@ zl.bind_mouse(SUPER, 273, function() zl.begin_resize() end, { description = "Res
 
 -- Super+scroll down opens the overview; the top-left hot corner too:
 -- zl.bind_axis(SUPER, zl.AXIS_DOWN, function() zl.toggle_overview() end)
--- zl.bind_hot_corner(0, zl.CORNER_TOP_LEFT, function() zl.toggle_overview() end)
+-- zl.bind_hot_corner(0, zl.CORNER_TOP_LEFT, function() zl.toggle_overview() end,
+--   { delay = 0, pressure = 100, cooldown = 350, fullscreen = false, buttons = false })
 
 -- Turn HDR on or off on the monitor you are using. This lasts until the next
 -- reload; set hdr in monitors.lua to keep it.

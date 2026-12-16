@@ -48,7 +48,7 @@ Pass options as the fourth argument.
 | `repeating` | Run the bind again while you hold the key, at the keyboard repeat rate. Keys only. | boolean | `false` |
 | `description` | Text that `zl.bindings()` reports, for key cheat sheets. At most 127 bytes. | string | `""` |
 
-`zl.bind_mouse`, `zl.bind_axis` and `zl.bind_hot_corner` read only `description`. Zoolander logs a warning for any other field, including `locked` and `repeating`, and still makes the bind.
+`zl.bind_mouse` and `zl.bind_axis` read only `description`. `zl.bind_hot_corner` reads `description` and the [activation options](#activation-options). Zoolander logs a warning for any other field, including `locked` and `repeating`, and still makes the bind.
 
 ```lua
 zl.bind(0, 0x1008ff13, function()
@@ -249,7 +249,37 @@ zl.bind_hot_corner(zl.MOD_LOGO, zl.CORNER_BOTTOM_RIGHT, function() zl.exec_comma
 
 - The bind fires once when the pointer reaches the corner. It fires again only after the pointer has left the corner.
 - The corner is the last pixel of a monitor's corner. With several monitors, only outer corners count. A corner where another monitor continues past either edge never fires, so moving between monitors does not trigger it.
-- The modifiers must match exactly, as for keys. With `0`, the corner fires only while you hold no modifier. The exception is a window move started by a `zl.begin_move()` bind: during the drag, a corner bound with `0` fires even while you still hold the move bind's modifier. A corner that opens the overview then lets you drop the window on a workspace there.
+- The modifiers must match exactly, as for keys. With `0`, the corner fires only while you hold no modifier. The exception is a window move started by a `zl.begin_move()` bind: during the drag, a corner bound with `0` fires even while you still hold the move bind's modifier, unless a corner bound with the held modifiers matches. A corner that opens the overview then lets you drop the window on a workspace there. Resizing a window gets no such exception.
+- A pointer warp never fires a corner. Warps are moves Zoolander or an application makes, such as a client's pointer-warp request, an X11 `XWarpPointer`, or the pointer being put back inside a confined window. A corner the pointer was warped into stays spent until the pointer leaves it.
+
+### Activation options
+
+By default a corner fires the moment the pointer reaches it. These options make an accidental trigger, such as a fast flick or dragging a scrollbar into the corner, less likely. They go in the options table with `description`. Leaving them all out keeps the default behaviour.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `delay` | Milliseconds the pointer must stay in the corner before the bind fires. | integer | `0` |
+| `pressure` | Pixels you must push the pointer past the screen edge, within `pressure_window`, before the bind fires. `0` turns pressure off. | integer | `0` |
+| `pressure_window` | Milliseconds in which the push must add up to `pressure`. | integer | `1000` |
+| `cooldown` | Milliseconds after the corner fires before it can fire again. Shared by every bind on that corner. Leaving the corner still re-arms it. | integer | `0` |
+| `fullscreen` | With `false`, the corner does not fire while the monitor's active workspace shows a fullscreen window that is not minimized, or a pinned fullscreen window. | boolean | `true` |
+| `buttons` | With `false`, the corner does not fire while you hold a pointer button. Moving a window and drag and drop still fire it, so you can carry a window into the overview. | boolean | `true` |
+| `output` | Fire only on the monitor with this connector name, such as `"DP-1"`. 1 to 127 bytes. The corner must still be an outer corner. | string | `nil` |
+
+The numbers are whole numbers from `0` to `4294967295`. Any other value raises a Lua error.
+
+```lua
+zl.bind_hot_corner(0, zl.CORNER_TOP_LEFT, function() zl.toggle_overview() end,
+    { pressure = 100, cooldown = 350, fullscreen = false, buttons = false })
+```
+
+- With both `delay` and `pressure`, the bind needs both: the pointer stays for the delay and the push reaches the pressure.
+- Each motion counts the larger of its two outward parts that the screen edge stopped. When the mouse reports unaccelerated motion, the unaccelerated distance counts, so pointer acceleration does not change how far you must push.
+- Pressure starts adding up at the first outward push and starts again once `pressure_window` has passed. Leaving the corner clears it.
+- A tablet, touchscreen or absolute virtual pointer cannot push past the edge. On those, a bind with `pressure` waits for `delay` instead, or 150 ms when `delay` is `0`.
+- After a delay, Zoolander checks the modifiers you hold then, not the ones you held on arrival, and checks the lock screen, shortcut inhibitors, pointer locks, `fullscreen` and `buttons` again.
+- A bind with neither `delay` nor `pressure` is checked only as the pointer arrives, even while another bind on the same corner is still waiting.
+- Reloading the config, or any change to the binds, drops a delay or pressure in progress. Leave the corner and come back to start again.
 
 ## When binds run
 
@@ -309,6 +339,7 @@ zoolanderctl eval "local o={} for _,s in ipairs(zl.global_shortcuts()) do o[#o+1
 | `description` | The bind's description, or `""`. | string |
 | `locked` | The `locked` option. Always `false` for mouse, scroll and hot-corner binds. | boolean |
 | `repeating` | The `repeating` option. Always `false` for mouse, scroll and hot-corner binds. | boolean |
+| `delay`, `pressure`, `pressure_window`, `cooldown`, `fullscreen`, `buttons`, `output` | The [activation options](#activation-options). Hot-corner binds only. `output` is absent when the corner works on every monitor. | integer, boolean or string |
 
 ```lua
 local function cheat_sheet()
