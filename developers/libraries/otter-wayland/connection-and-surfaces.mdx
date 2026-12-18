@@ -234,6 +234,10 @@ Some state comes from compositor IPC sockets instead of Wayland. Build an `ipc.E
 
 `zoolander.available(ep)` is true when `XDG_CURRENT_DESKTOP` is `Zoolander`. `zoolander.occupancy(ep, io, names)` asks the compositor's control socket which of up to 32 named workspaces hold windows. It returns one bit per name and gives up after 50 ms.
 
+`zoolander.WorkspaceWatch` holds one non-blocking `watch workspace_activated workspace_layout_changed` connection. Put its `poll_fd` in your loop and call `poll(ep, io, now_ms)`, which returns true when something changed. `on_output(name)` then gives an `ActiveLayout` with the output, its workspace and that workspace's layout. If the connection drops, the watch reconnects a second later and forgets what it knew.
+
+`zoolander.set_layout(ep, io, workspace, layout)` runs `action workspace` and then `action layout layout_set`. A bar can use it to change the layout of its own output's workspace while another output has focus.
+
 ## Source reference
 
 `otr/connection.otr`, `otr/global_event.otr`, `otr/hub.otr`, `otr/events.otr`, `otr/layer.otr`, `otr/xdg_toplevel.otr`, `otr/capture_output.otr` and `otr/render/app_window.otr` in the component repository. The layer-shell and toplevel loops follow `otr/shell/layer_app.otr` and `otr/shell/xdg_app.otr` in otter-examples.

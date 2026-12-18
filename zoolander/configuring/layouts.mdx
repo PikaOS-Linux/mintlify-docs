@@ -19,7 +19,7 @@ zl.set_layout(name [, ratio [, master_count [, axis]]])
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
-| `name` | Layout name. See [Layout names](#layout-names). `master` is an alias for `master_stack`. | string | `master_stack` when the config never calls `zl.set_layout` |
+| `name` | Layout name. See [Layout names](#layout-names). `master` is an alias for `master_stack`. The switcher entries `shelves`, `islands` and `anchors` work too. Each one sets its layout underneath and turns on its feature, as `zl.layout("layout_set")` does. See [The layout switcher](#the-layout-switcher). | string | `master_stack` when the config never calls `zl.set_layout` |
 | `ratio` | A fraction in `(0, 1]`, or a whole number `2..999` read as thousandths (`600` is `0.6`). A ratio of `1` is stored as `0.999`. | number | `0.6` |
 | `master_count` | Number of master windows, `1..65535`. | integer | `1` |
 | `axis` | `auto`, `horizontal`, `vertical` or `perpendicular`. See the `Uses axis` column of [Layout names](#layout-names) and [Perpendicular axis](#perpendicular-axis). | string | `auto` |
@@ -157,6 +157,8 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, string.byte("l"), function() return zl.layou
 zl.bind(zl.MOD_LOGO + zl.MOD_ALT, string.byte("c"), function() return zl.layout("layout_set", 1, "canvas") end)
 ```
 
+In Otter Shell, the status bar's `window_layout` widget shows the layout of each output's workspace and offers these entries in a picker. See [Status bar](/desktop/otter-bar#window-layout).
+
 ## Dwindle
 
 Dwindle keeps a binary split tree per workspace. Each new tiled window splits the window it lands next to. The split runs side by side when the target is wider than it is tall (scaled by `split_width_multiplier`) and stacked otherwise. Every split starts at half. You change split sizes with `zl.resize_window` or a pointer resize.
@@ -218,7 +220,7 @@ zl.set_workspace_layout("2", "master", 0.5, 2)
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `ratio` | Width of a column that has no width of its own, as a share of the output (its height on a vertical strip). New columns open at this width. | number | `0.6` |
-| `axis` | `horizontal` scrolls sideways. `vertical` stacks the columns as rows and scrolls up and down. `perpendicular` picks one from the workspace slide direction. See [Perpendicular axis](#perpendicular-axis). | string | `horizontal` |
+| `axis` | `auto` and `horizontal` scroll sideways. `vertical` stacks the columns as rows and scrolls up and down. `perpendicular` picks one from the workspace slide direction. See [Perpendicular axis](#perpendicular-axis). | string | `auto` |
 
 ```lua
 zl.set_workspace_layout("3", "scrolling", 0.5)

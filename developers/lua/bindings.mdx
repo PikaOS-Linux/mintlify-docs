@@ -131,7 +131,7 @@ These modules come from the libraries' `*_lua` packages. A plugin can require on
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `otter_theme_lua`       | `otter.theme`                                                                                              |
 | `otter_desktop_lua`     | `otter.desktop.apps`, `battery`, `bluetooth`, `brightness`, `falcond`, `icons`, `logind`, `monitor`, `mpris`, `network`, `notifications`, `power_profiles`, `screensaver`, `scx`, `sysinfo`, `tray`, `udisks`, `volume`, `xdg_open` |
-| `otter_wayland_lua`     | `otter.wayland`                                                                                            |
+| `otter_wayland_lua`     | `otter.wayland`, `otter.zoolander`                                                                         |
 | `otter_ui_lua`          | `otter.ui`, `otter.ui.style`, `otter.ui.draw`                                                              |
 | `otter_ui_widgets_lua`  | `otter.ui.widgets`, `otter.ui.art`                                                                         |
 | `otter_tools_core_lua`  | `otter.tools.calc`, `calendar`, `color`, `duration`, `emoji`, `search`, `weather`                          |
@@ -143,7 +143,7 @@ These modules come from the libraries' `*_lua` packages. A plugin can require on
 | `otter_render_lua`      | `otter.render`                                                                                             |
 | `otter_vte_lua`         | `otter.vte`                                                                                                |
 
-otter-bar also registers `otter.bar` for its own widgets.
+otter-bar also registers `otter.bar` for its own widgets. Of the hosts, only otter-bar registers `otter.zoolander`.
 
 The table below lists the modules that the examples on this page use, with the capability each function needs:
 
@@ -157,9 +157,11 @@ The table below lists the modules that the examples on this page use, with the c
 | `otter.desktop.apps`           | `list`, `find`, `search`, `actions`, `subscribe`                                                        | `launch` needs `spawn`                                                                           |
 | `otter.desktop.notifications`  | None                                                                                                    | `send`, `close`, and `subscribe` need `notifications`                                            |
 | `otter.wayland`                | `outputs`, `toplevels`, `workspaces`, `workspace_view`, `active_on_output`, `subscribe`, `unsubscribe`  | `activate`, `close`, `set_workspace`, and `activate_workspace` need `wayland-actions`. `clipboard` and `set_clipboard` need `clipboard` |
+| `otter.zoolander`             | `available`, `workspace_layout`, `subscribe`, `unsubscribe`                                             | `set_layout` needs `wayland-actions`                                                             |
 | `otter.http`                   | None                                                                                                    | `get`, `request`, and `cancel` need `net`                                                        |
 | `otter.tools.calc`             | `eval`                                                                                                  | None                                                                                             |
 | `otter.ui.widgets`             | `now`, `text_width`, `draw`, `measure`, `mpris_scrolling`, `icon_exists`                                | None                                                                                             |
+| `otter.ui.draw`                | Every function, including `layouts` and `layout_tiles`                                                 | None                                                                                             |
 
 ### Theme
 
@@ -251,6 +253,38 @@ wl.subscribe(function()
     host.redraw()
 end)
 ```
+
+### Zoolander
+
+`otter.zoolander` reads Zoolander's control socket. `available()` is true under Zoolander. `workspace_layout(output)` returns `{ workspace, layout }` for the workspace shown on that output, or `nil` until Zoolander reports one. `layout` is Zoolander's name for the arrangement, such as `scrolling` or `master_stack`, or `custom` when the config's Lua arranges the windows.
+
+`subscribe(f)` calls `f()` after an output shows another workspace or a workspace's layout changes. It returns a handle for `unsubscribe`. The first call opens one `watch` connection for the host, so nothing polls. If Zoolander goes away, the module tries to connect again every second until it is back.
+
+`set_layout(workspace, layout)` shows `workspace` and switches it to the built-in layout or switcher entry `layout`, as the layout switcher would. It returns true when Zoolander accepted it. It needs `wayland-actions`.
+
+`otter.ui.draw.layouts()` lists the switcher's layouts as `{ name, label }` records, in the switcher's order. `layout_tiles(name, x, y, w, h [, selected])` returns the picture of one layout as tiles scaled into that box. The bar's `window_layout` plugin pairs the two:
+
+```lua
+local zl = require("otter.zoolander")
+local draw = require("otter.ui.draw")
+local host = require("otter.host")
+
+zl.subscribe(function() host.redraw() end)
+
+local function next_layout(output)
+    local s = zl.workspace_layout(output)
+    if not s then return end
+    local layouts = draw.layouts()
+    for i, l in ipairs(layouts) do
+        if l.name == s.layout then
+            zl.set_layout(s.workspace, layouts[i % #layouts + 1].name)
+            return
+        end
+    end
+end
+```
+
+See [A widget with its own panel](/developers/plugins#a-widget-with-its-own-panel) for the whole plugin.
 
 ### HTTP
 

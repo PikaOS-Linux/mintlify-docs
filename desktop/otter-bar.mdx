@@ -21,6 +21,7 @@ description: "Status bar for workspaces, tray, volume, MPRIS, battery, and other
 - Do Not Disturb toggle shared with notifications and OSD
 - Night Light toggle (`nightlight`) for [otter-nightlight](/desktop/otter-nightlight)
 - Keyboard layout indicator (`keyboard_layout`)
+- Window layout picker (`window_layout`) for [Zoolander](/zoolander/overview) workspaces
 - Weather from the `otter-weather` cache
 - Custom button widgets with an icon and a command
 - Auto-hide with a hide delay and a two-pixel edge target
@@ -134,6 +135,28 @@ Add `nightlight` to any layout section. Left-click enables or disables [otter-ni
 Add `keyboard_layout` to a layout section to show the current XKB layout. Set `keyboard_layout_notify_on_change = true` to show layout changes through `otter-osd`. Set `keyboard_layout_short_name = true` to show the layout's short name in capitals, such as `EN` or `FR`, instead of its full name. The change popup keeps the full name.
 
 On [Zoolander](/zoolander/overview), the bar follows layout changes over Zoolander's control socket, whichever window has focus. Niri and Hyprland report layouts over native IPC. Other compositors rely on Wayland keyboard events, so updates in the background depend on the compositor.
+
+### Window layout
+
+On [Zoolander](/zoolander/overview), `window_layout` shows the window layout of the workspace on the bar's output. You see a small picture of the layout and its name. It sits after `workspaces` in the default left section:
+
+```conf
+layout_left = "button_menu,workspaces,window_layout,mpris"
+```
+
+- Click it to open a picker with one card per layout. Click a card, or move with the arrow keys and press Return. Escape closes the picker.
+- Scroll over it to step to the next or previous layout.
+
+A pick changes the layout of the workspace on the bar's own output, even when another output has focus. The bar runs Zoolander's `action workspace` and then `action layout layout_set`. The cards are the entries of Zoolander's [layout switcher](/zoolander/configuring/layouts#the-layout-switcher). On other compositors the widget takes no room.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `window_layout_show_name` | `true` | Show the layout's name beside its picture. Set `false` for the picture alone. |
+| `window_layout_color` | theme foreground | Text color |
+| `window_layout_background_color` | clear | Background color |
+| `window_layout_padding` | theme `spacing_tiny` | Padding at the widget's ends |
+
+The bar draws this widget with the Lua plugin `window_layout` by default. The plugin is written as a commented example of a widget that follows the compositor and opens its own panel. See [Plugin development](/developers/plugins#a-widget-with-its-own-panel). Write `native:window_layout` to keep the native widget.
 
 ### System tray
 

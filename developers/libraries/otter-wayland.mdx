@@ -15,7 +15,7 @@ The repository holds four packages.
 | `otter_wayland` | `otr/` | Connection, hub, protocols, surfaces, outputs, input, clipboard, compositor IPC. Needs xkbcommon. |
 | `otter_wayland_render` | `otr/render/` | The modules that draw or decode pixels: `shm`, `renderer`, `layer_popup`, `app_window`, `selection_overlay`, `capture_session`, `capture_stream`, `capture_thumbnails`. Depends on otter-render. |
 | `otter_wayland_core` | `otr/core/` | The protocol-only subset, for daemons with no window. It leaves out the keyboard, seat and virtual keyboard modules, so it needs neither xkbcommon nor otter-render. |
-| `otter_wayland_lua` | `otr/lua/` | The `otter.wayland` Lua module. |
+| `otter_wayland_lua` | `otr/lua/` | The `otter.wayland` and `otter.zoolander` Lua modules. |
 
 ```toml
 [dependencies]
@@ -63,7 +63,7 @@ pub fn main() !void {
 
 ## Lua
 
-The `otter_wayland_lua` package provides `otter.wayland`. Reading outputs, windows and workspaces needs no capability. Actions need `wayland-actions`, and the clipboard needs `clipboard`.
+The `otter_wayland_lua` package provides `otter.wayland` and `otter.zoolander`. Reading outputs, windows and workspaces needs no capability. Actions need `wayland-actions`, and the clipboard needs `clipboard`. `otter.zoolander` reads the window layout of each output's workspace from Zoolander's control socket, and its `set_layout` needs `wayland-actions`. See [Zoolander](/developers/lua/bindings#zoolander).
 
 ```lua
 local wayland = require("otter.wayland")

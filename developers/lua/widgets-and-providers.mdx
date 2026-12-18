@@ -217,6 +217,10 @@ Put these fields in the table that holds `measure` and `draw`.
 | `menu_closed()`           | Nothing                              | The menu goes away.                                   |
 | `submenu_open(id)`        | Nothing                              | A submenu opens, before the next `menu` query.        |
 | `opens(kind, hit)`        | One record with `open` and `anchor`  | Before each click in the bar.                         |
+| `panel_size(screen_w)`    | `w, h`                               | Before each panel draw. See [Panels](#panels).        |
+| `panel_draw(w, h)`        | Nothing                              | The panel opens, and again when the widget redraws.   |
+| `panel_event(kind, hit, x, y)` | One record with `close`         | Pointer input over the open panel.                    |
+| `panel_key(key, text)`    | One record with `close`              | A key press while the panel is open.                  |
 | `output(name)`            | Nothing                              | Before the bar measures or draws the widget for that output. |
 
 A menu record has these fields:
@@ -236,7 +240,7 @@ A menu record has these fields:
 
 `state` is `"submenu"` while the menu shows a submenu panel. `screen_w` is the output width, or zero when the host does not know it. The menu closes after `menu_activate` unless the record says `close = "0"`.
 
-In the bar, a left click on a widget that exports `menu` opens the menu and sends no `click` event. Export `opens` to decide per click. Return `open = "menu"` to open the `menu` export, or `open = "brightness"` to open the bar's brightness slider. Any other value sends the click to `event`. Set `anchor = "hit"` in a `tooltip` or `opens` record to place the popup at the hit region under the pointer.
+In the bar, a left click on a widget that exports `menu` opens the menu and sends no `click` event. Export `opens` to decide per click. Return `open = "menu"` to open the `menu` export, `open = "panel"` to open a panel the widget draws itself, or `open = "brightness"` to open the bar's brightness slider. Any other value sends the click to `event`. Set `anchor = "hit"` in a `tooltip` or `opens` record to place the popup at the hit region under the pointer.
 
 The dock opens a tile's menu on a right click.
 
@@ -260,6 +264,32 @@ return {
     end,
 }
 ```
+
+## Panels
+
+A bar widget can draw its own popup. Return `{ { open = "panel" } }` from `opens`, and the bar opens a panel where its native popups go: under a top bar, above a bottom bar, or beside a left or right bar. Add `anchor = "hit"` to place it under the clicked hit region instead of the whole widget.
+
+| Export | Contract |
+| --- | --- |
+| `panel_size(screen_w)` | Returns `w, h` in logical pixels. The bar asks again before each draw. The panel is at most the output's width and the room the bar leaves for popups. With no export, or a size under 1, nothing opens. |
+| `panel_draw(w, h)` | Draws the panel with the same `sd.begin(w, h) ... sd.finish()` calls as `draw`, into a frame of its own. The panel draws its own background. |
+| `panel_event(kind, hit, x, y)` | Pointer input. `kind` is `click`, `right_click`, `middle_click`, `scroll_up`, `scroll_down`, `motion` or `leave`. `hit` is the id of the panel's `sd.hit` region under the pointer, or `nil`. `x` and `y` are panel-local. |
+| `panel_key(key, text)` | A key, as its XKB keysym name (`Left`, `Return`, `KP_Enter`, `space`, `Tab`, `Escape`, `a`, ...), and the text it types, or an empty string. |
+
+The bar draws the panel when it opens and again whenever the widget redraws. If a handler changes what the panel shows, call `otter.host.redraw()`. `otter.theme`'s `get()` gives the theme's colors and `layout.panel_radius`, so the panel can match the bar's other popups.
+
+`motion` comes when the pointer enters the panel or moves to another hit region, not on every move. `leave` comes when the pointer leaves the panel.
+
+The panel takes the keyboard while it is open. These close it:
+
+- A click on the widget again
+- A click outside the panel
+- A `panel_event` or `panel_key` record with `close = "1"`
+- Escape, unless `panel_key` returns a record with `close = "0"`
+
+Without `panel_key`, Escape closes the panel and other keys do nothing.
+
+The bar's `window_layout` plugin uses every panel export. See [A widget with its own panel](/developers/plugins#a-widget-with-its-own-panel).
 
 ## Launcher provider
 

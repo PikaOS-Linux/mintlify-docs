@@ -76,6 +76,10 @@ local bullets = draw.mask("secret")
 
 Colors are `0xRRGGBBAA`, and option indices start at 1.
 
+`draw.layouts()` lists Zoolander's built-in layouts as `{ name, label }` records, in the order of Zoolander's layout switcher. `draw.layout_tiles(name, x, y, w, h [, selected])` returns that layout's picture scaled into the box, as `{ x, y, w, h, role, radius, color }` tiles. `role` is `focused`, `plain`, `faint`, `outline` or `pin`. Stroke an `outline` tile instead of filling it, and draw a `pin` as a dot centred in its tile. `color` comes from the current theme and is brighter when `selected` is true. An unknown name gives one plain tile.
+
+The pictures come from `otter_ui.layout_diagram`, which the bar's `window_layout` widget, zoolander-settings and otter-installer share.
+
 `otter.ui.style` gives a Lua widget the same resolved style roles the native controls use:
 
 ```lua

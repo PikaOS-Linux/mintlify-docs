@@ -20,6 +20,7 @@ Each widget has its own folder. `state.otr` holds the widget struct, its `Config
 | --- | --- |
 | `clock`, `weather` | Time with a calendar panel, and cached weather. |
 | `workspaces`, `active_window`, `keyboard_layout` | Compositor state through otter-wayland. |
+| `window_layout` | The Zoolander window layout of the bar's workspace, and its picker panel (`panel.otr`). Data comes from Zoolander's control socket through otter-wayland. |
 | `battery`, `power_profiles`, `brightness`, `nightlight` | Power and display. |
 | `cpu_load`, `cpu_temp`, `memory` | System metrics. |
 | `network`, `volume`, `mpris`, `system_tray` | Services with menus or popups. |
@@ -135,7 +136,7 @@ return {
 
 `w.draw(name, x, y, height, view, width)` draws the named widget from a view table and returns the width it used. The view's fields match the native widget's `Config` plus its current data.
 
-A widget plugin returns `measure(max_w, max_h)`, `draw(w, h)` and `event(kind, hit, x, y)`. `kind` is `click`, `right_click`, `middle_click`, `scroll_up` or `scroll_down`. Optional exports such as `tooltip` and `menu` use the bar's native popups.
+A widget plugin returns `measure(max_w, max_h)`, `draw(w, h)` and `event(kind, hit, x, y)`. `kind` is `click`, `right_click`, `middle_click`, `scroll_up` or `scroll_down`. Optional exports such as `tooltip` and `menu` use the bar's native popups. The `panel_*` exports draw a popup of the widget's own. See [Panels](/developers/lua/widgets-and-providers#panels).
 
 `otter.ui.widgets` also has `measure`, `text_width`, `now`, `icon_exists` and `mpris_scrolling`, and the formatting and icon rules the native widgets use. The module reads no service itself and needs no capability. `otter.ui.art` fetches MPRIS album art, and its `fetch` needs the `media` capability.
 

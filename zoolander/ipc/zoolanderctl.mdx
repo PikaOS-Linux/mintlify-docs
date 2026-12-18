@@ -44,6 +44,8 @@ zoolanderctl action switch_windows next
 | `clients-json` | The same as one line of JSON. | `OK json`, then one JSON line |
 | `layers` | Every layer-shell surface, by output and layer, and whether it is in a focus grab. | `OK N layers`, then a report |
 | `layers-json` | The same as one line of JSON. | `OK json`, then one JSON line |
+| `inputs` | Every input device libinput tracks, including devices that a `zl.input_rule` turned off: the name input rules match, its IDs and its capabilities. | `OK N inputs`, then a report |
+| `inputs-json` | The same as one line of JSON. | `OK json`, then one JSON line |
 | `quit` | Stop the compositor. | `OK bye` |
 
 ### status
@@ -176,6 +178,7 @@ A switcher opened this way has no modifier held, so it stays open until you pres
 | `ERR argument must be a number` | A number argument got something else. |
 | `ERR argument must be true or false` | A boolean argument got something else. |
 | `ERR too many arguments` | More words than the action takes. |
+| `ERR action too long` | The Lua call the line becomes does not fit the command buffer. |
 
 ### monitors
 
@@ -302,6 +305,27 @@ An unmapped surface has `(unmapped)` after its pid. A surface on an active focus
 zoolanderctl layers-json | jq -r '.[] | select(.layer == "top") | .namespace'
 ```
 
+### inputs
+
+`inputs` prints a block per input device. The first line is the device name in quotes, the name `zl.input_rule` matches. A device an input rule turned off has `(disabled)` after its name.
+
+```text
+OK 1 inputs
+"AT Translated Set 2 keyboard"
+  sysname: event3 id: 0001:0001 bus: 0011
+  capabilities: keyboard
+```
+
+`inputs-json` prints one line holding an array with an object per device:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | The device name. |
+| `sysname` | The kernel event node name, such as `event3`. |
+| `vendor`, `product`, `bustype` | The device IDs, as numbers. |
+| `enabled` | `false` when an input rule turned the device off. |
+| `capabilities` | `{ keyboard, pointer, touch, tablet_tool, tablet_pad }` booleans. |
+
 ### quit
 
 Replies `OK bye`, closes the connection and stops the compositor. Your session ends.
@@ -326,7 +350,7 @@ The snapshot looks like this:
 | Field | Meaning |
 | --- | --- |
 | `windows` | The same array `clients-json` prints. |
-| `workspaces` | One object per workspace: `{ number, name, special, output, active, layout }`. `number` identifies it, `active` says its output shows it, and `layout` is a built-in layout name or `custom` for a [Lua layout](/zoolander/configuring/layouts#custom-lua-layouts). |
+| `workspaces` | One object per workspace: `{ number, name, special, output, active, layout }`. `number` identifies it, `active` says its output shows it, and `layout` is the workspace's arrangement or `custom`. See below. |
 | `focused_window` | The `address` of the window with keyboard focus, or `null`. |
 | `monitors` | The same object `monitors-json` prints. |
 | `keyboard_layout` | `{ group, name }`, or `null` before a keymap is loaded. |
@@ -341,12 +365,18 @@ Each event line names its event in `event`:
 | `window_focused` | `address` of the window that took keyboard focus, or `null` when no window has it. |
 | `window_moved` | `window`, after it moved to another workspace or output. |
 | `window_fullscreen_changed`, `window_floating_changed`, `window_urgent_changed` | `window` |
-| `workspace_created`, `workspace_activated`, `workspace_layout_changed` | `workspace`. `workspace_activated` comes once for each output that now shows a different workspace. |
+| `workspace_created`, `workspace_activated`, `workspace_layout_changed` | `workspace`, as in the snapshot. `workspace_activated` comes once for each output that now shows a different workspace. `workspace_layout_changed` comes when the workspace's `layout` changes. |
 | `workspace_destroyed` | `workspace`, with its `number` and `name`. |
 | `monitor_added`, `monitor_changed` | `monitor`: the output as a `monitors-json` object. `monitor_changed` follows a mode change. |
 | `monitor_removed` | `name` |
 | `keyboard_layout_changed` | `group` and `name`, as `keyboard-layout` reports them. |
 | `config_reloaded` | `ok`, and `message`: `reload ok` or the error. It comes for every reload, whether `reload` or saving the config started it. |
+
+A workspace object's `layout` is the name of its arrangement: `dwindle`, `master_stack`, `grid`, `monocle`, `spiral`, `scrolling`, `floating`, `canvas`, `lanes`, `accordion`, `workbench` or `pairs`. It is `custom` while a [Lua layout function](/zoolander/configuring/layouts#custom-lua-layouts) places the windows. The switcher entries Side Shelves, Islands and Anchors report the arrangement they add their feature to: `shelves` reports `floating`, and `islands` and `anchors` report `canvas`. Switching between two entries with the same arrangement, such as `floating` and `shelves`, sends no `workspace_layout_changed`.
+
+```json
+{"event":"workspace_layout_changed","workspace":{"number":2,"name":"2","special":false,"output":"DP-1","active":true,"layout":"scrolling"}}
+```
 
 Events arrive in order once the compositor finishes the work at hand, so a window move and the focus change it causes arrive together. A subscriber that stops reading never holds the compositor up. Zoolander buffers up to 256 KiB that the socket will not take yet. A subscriber that falls further behind is disconnected, and the log records it.
 
@@ -355,6 +385,8 @@ This prints the name of each workspace an output switches to:
 ```bash
 zoolanderctl watch workspace_activated | jq --unbuffered -r '.workspace.name // empty'
 ```
+
+The Otter Shell bar's `window_layout` widget follows `workspace_activated` and `workspace_layout_changed` this way. To switch a layout, it sends `action workspace` and then `action layout layout_set`.
 
 ## Exit status
 

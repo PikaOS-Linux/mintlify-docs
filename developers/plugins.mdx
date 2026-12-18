@@ -123,6 +123,136 @@ return {
 
 The bar calls `measure(max_w, max_h)` for the size the widget wants and `draw(w, h)` for the frame. `sd.hit(1)` tags the rectangle before it as hit area 1, and a click on it calls `event("click", 1)`. The widget needs no capabilities.
 
+## A widget with its own panel
+
+The bar's `window_layout` widget is a Lua plugin written to be read. It follows the compositor without polling, draws with `sd` calls, steps through choices on scroll, and opens a popup it draws itself. The source is `otter-bar/otr/plugins/window_layout/init.lua` in [otter-bar](https://git.pika-os.com/otter-shell/otter-bar). It installs to `/usr/share/otter-shell/plugins/window_layout`. Copy that directory to `~/.local/share/otter-shell/plugins/window_layout` and your copy replaces it.
+
+The file has five numbered sections: modules, data, the widget, input, and the panel.
+
+### Modules and capabilities
+
+The widget reads Zoolander through `otter.zoolander`. Switching a layout needs the `wayland-actions` capability, so the manifest asks for it:
+
+```toml plugin.toml
+name = "window_layout"
+version = "0.13.0"
+kind = "widget"
+capabilities = ["wayland-actions"]
+```
+
+`otter.bar.config("window_layout")` gives the widget's `window_layout_*` keys from `otter-bar.conf`, with colors resolved against the theme. `otter.ui.draw.layouts()` lists the layouts Zoolander's switcher offers, in its order:
+
+```lua init.lua
+local zl = require("otter.zoolander")
+local draw = require("otter.ui.draw")
+local widgets = require("otter.ui.widgets")
+local theme = require("otter.theme")
+local host = require("otter.host")
+local bar = require("otter.bar")
+
+local conf = bar.config("window_layout")
+local layouts = draw.layouts()
+```
+
+### Follow the compositor
+
+The bar draws the widget once per output and calls `output(name)` first. `zl.workspace_layout(output)` returns `{ workspace, layout }` for that output, or `nil` until Zoolander reports one. A subscription asks for a redraw only when something changes:
+
+```lua init.lua
+local output = ""
+
+local function shown()
+    return zl.workspace_layout(output)
+end
+
+zl.subscribe(function() host.redraw() end)
+
+local function switch_to(name)
+    local s = shown()
+    if s then zl.set_layout(s.workspace, name) end
+end
+```
+
+`switch_to` does not redraw. Zoolander reports the change, and the subscription redraws.
+
+### Measure and draw
+
+The plugin collects its exports in a table `wd` and returns it at the end. `measure` returns 0 when there is nothing to show, so the widget takes no room on other compositors. `draw.layout_tiles` turns a layout's picture into tiles scaled to a box. Each tile has a `role`: fill most tiles, stroke an `outline`, and draw a `pin` as a dot.
+
+```lua init.lua
+wd.output = function(name) output = name end
+
+wd.measure = function(_, max_h)
+    local s = shown()
+    if not s then return 0, max_h end
+    return geometry(max_h, s.layout).width, max_h
+end
+```
+
+```lua init.lua
+local function picture(name, x, y, pw, ph, selected)
+    for _, t in ipairs(draw.layout_tiles(name, x, y, pw, ph, selected)) do
+        if t.role == "outline" then
+            sd.outline(t.x, t.y, t.w, t.h, t.color, t.radius, 1)
+        elseif t.role == "pin" then
+            -- a dot with a ring of the background colour (see the source)
+        else
+            sd.rect(t.x, t.y, t.w, t.h, t.color, t.radius)
+        end
+    end
+end
+```
+
+`geometry` sizes the picture and text from `otter.ui.widgets.metrics(h)`, so the widget matches the native widgets on a bar of any height.
+
+### Scroll and click
+
+`event` handles scrolling. `opens` turns a left click into the panel and returns nothing for other clicks, which then go to `event`:
+
+```lua init.lua
+wd.event = function(kind)
+    local s = shown()
+    if not s then return end
+    local step = kind == "scroll_down" and 1 or (kind == "scroll_up" and -1 or 0)
+    if step == 0 then return end
+    local i = index_of(s.layout) or 0
+    switch_to(layouts[(i - 1 + step) % #layouts + 1].name)
+end
+
+wd.opens = function(kind)
+    local s = shown()
+    if kind ~= "click" or not s then return {} end
+    cursor, hovered = index_of(s.layout) or 1, nil
+    return { { open = "panel" } }
+end
+```
+
+### The panel
+
+`panel_size` returns a grid of cards, one per layout. `panel_draw` draws them with `sd` calls and tags each card with `sd.hit(i)`, so `panel_event` gets the card's index:
+
+```lua init.lua
+wd.panel_event = function(kind, hit)
+    if kind == "motion" or kind == "leave" then
+        local over = kind == "motion" and hit or nil
+        if over ~= hovered then
+            hovered = over
+            host.redraw()
+        end
+        return {}
+    end
+    if kind == "click" and hit then
+        switch_to(layouts[hit].name)
+        return { { close = "1" } }
+    end
+    return {}
+end
+```
+
+`panel_key` moves a cursor with the arrow keys, picks with Return, `KP_Enter` or Space, and returns `{ { close = "1" } }` for Escape. Every hover or cursor change calls `host.redraw()`, because the bar redraws the panel only then.
+
+See [Panels](/developers/lua/widgets-and-providers#panels) for the full contract.
+
 ## A launcher provider
 
 A provider returns `query` and `activate`. The launcher calls `query(text, max)` as you type and shows the entries it returns. This is the core of `examples-profiles/init.lua`:
