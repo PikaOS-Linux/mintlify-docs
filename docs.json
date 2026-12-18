@@ -332,6 +332,7 @@
             "group": "Get started",
             "pages": [
               "otr/overview",
+              "otr/design",
               "otr/installation",
               "otr/quickstart",
               "otr/coming-from-other-languages"

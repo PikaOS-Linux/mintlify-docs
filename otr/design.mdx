@@ -1,0 +1,116 @@
+---
+title: "Prior art, benchmarks and limits"
+sidebarTitle: "Prior art and limits"
+description: "Where otr's ideas come from, how it measures against Zig and Rust, and what it does not do."
+---
+
+otr is a conservative design. Nearly every idea in it comes from an existing language. What it tries is one combination: Zig's explicit control, compile-time memory safety that is checked one function at a time with no lifetime annotations, and a small syntax with Go's simplifications.
+
+## Prior art
+
+| Idea in otr | Where it comes from |
+| --- | --- |
+| `comptime`, types as values, error unions, optionals, `defer`/`errdefer`, explicit allocators, no hidden control flow | Zig |
+| Shared xor mutable borrows, loan durations computed on the control-flow graph, `Send`/`Sync`, `unsafe` | Rust (non-lexical lifetimes) |
+| References that cannot be stored, so checking stays inside one function | Hylo's second-class references |
+| `ref struct` for iterators and views that hold a borrow | C# |
+| Values that must be consumed, cleanup written in the source rather than inserted | Linear types, as in Austral |
+| Regions whose references carry the arena's identity | Cyclone and Austral |
+| Generational handles into pools | Vale's generational references, and the typed-index pattern from game and GUI code |
+| No semicolons, no parentheses around conditions, one loop keyword, `:=`, structural interfaces | Go |
+| Struct-of-arrays layout behind array-of-structs syntax | Zig's `MultiArrayList` |
+| SIMD functions compiled per CPU level and dispatched at start-up | Function multiversioning in GCC and clang |
+| Compiler data as struct-of-arrays with `u32` indices, one IR per phase | The Zig and Carbon compilers |
+| Fast debug backend beside LLVM | TPDE, which otr uses directly. The LLVM bitcode writer is ported from Zig's |
+| Pattern-defeating quicksort and Wyhash | Rust's and Zig's standard libraries |
+| Merge order for the stable sort | Powersort, as in CPython |
+
+The design research behind these choices is in `reports/` in the [otr repository](https://git.pika-os.com/general-packages/otr), and the reason for each decision is in the decision log, section 14 of `docs/spec.md`.
+
+## Benchmarks
+
+`bench/apps` in the otr repository holds one small program written three times, in otr, Zig and Rust, with the same algorithms and the same output. It counts 5 million generated words in each language's standard string-keyed hash map and sorts the counts, runs the n-body simulation for 10 million steps, and sieves the primes below 100 million.
+
+Run it yourself from the repository root:
+
+```sh
+python3 -I bench/apps/run.py
+```
+
+The script builds each program with empty caches, checks that all three print the same results, and prints the tables below.
+
+These numbers were measured on 2026-12-18 with otr 0.2.11, Zig 0.17.1 and rustc 1.95.0, on a Ryzen 9 9950X3D under Linux 7.3.9 at a load average of about 2. Each cell is fastest / median.
+
+| Language | Release flags |
+| --- | --- |
+| otr | `--release-fast --cpu x86_64_v3` |
+| Zig | `-OReleaseFast -mcpu=x86_64_v3 -lc` |
+| Rust | `-C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort -C target-cpu=x86-64-v3` |
+
+### Builds
+
+Five builds of each:
+
+| | otr | Zig | Rust |
+| --- | ---: | ---: | ---: |
+| Build time (s) | 0.68 / 0.69 | 8.64 / 8.68 | 1.67 / 1.67 |
+| Build time with Zig's compiler_rt and libc pieces prebuilt (s) | | 6.90 / 6.94 | |
+| Compiler peak RSS (MiB) | 96 / 97 | 442 / 445 | 209 / 215 |
+| Binary (KiB) | 64 | 3894 | 2132 |
+| Stripped binary (KiB) | 53 | 515 | 352 |
+
+### Run times
+
+Ten runs of each, interleaved and pinned to one core, in milliseconds:
+
+| Phase | otr | Zig | Rust |
+| --- | ---: | ---: | ---: |
+| Generate text | 36.7 / 36.8 | 38.7 / 38.9 | 38.6 / 38.7 |
+| Count words | 62.3 / 62.5 | 66.5 / 67.0 | 86.1 / 88.6 |
+| Sort counts | 6.5 / 6.5 | 8.1 / 8.1 | 4.8 / 4.9 |
+| N-body | 239.4 / 239.6 | 231.6 / 231.6 | 221.5 / 221.6 |
+| Sieve | 144.1 / 145.6 | 142.9 / 148.5 | 143.2 / 146.7 |
+| Whole program | 494.6 / 496.2 | 491.7 / 497.8 | 499.2 / 504.1 |
+| Peak RSS (MiB) | 101.0 | 98.8 | 98.6 |
+
+### Reading the results
+
+The whole-program and sieve times differ by less than the gap between a language's own fastest and median runs, so they show no winner. The n-body gap is larger than that spread: otr's loop takes 3% longer than Zig's and 8% longer than Rust's, and the cause has not been found yet. otr's release builds pass `-slp-threshold=1` to LLVM 23, whose SLP vectorizer otherwise packs this loop's state into one 20-wide vector and spends the time shuffling it.
+
+The word count compares standard libraries as much as compilers. Rust's `HashMap` hashes with SipHash by default, which resists hash flooding and costs time here.
+
+otr and Rust check every index against its bounds. Zig's ReleaseFast does not. None of the three checks integer overflow in these modes.
+
+An empty cache costs Zig the most, because Zig compiles its compiler_rt and libc pieces from source. The second build row gives Zig those prebuilt. Rust links its prebuilt standard library. otr compiles its runtime and the parts of std the program uses on every cold build.
+
+otr and Zig link glibc dynamically, and Rust links its standard library statically. Zig keeps debug information in a ReleaseFast binary unless you strip it.
+
+This is one small program on one machine. It says little about how compile times scale to large programs, where the borrow checker's cost grows with function length.
+
+The other directories in `bench/` compare parts of otr's standard library with Zig 0.17's on the same workloads: hash maps, sorting, text, time zones, crypto, TLS and HTTP. Each file records its own results and the conditions they were measured in.
+
+## Limits
+
+otr is young. Development started in October 2026, the current release is 0.2.x, and the language and standard library still change between releases.
+
+It runs on Linux only, on x86-64 and AArch64. The packaged toolchain is built for x86-64 hosts.
+
+The safety rules are stated formally in `docs/safety-formal.md`. Lean 4 proofs cover the core calculus for resources, references, calls, closures, places and reborrows. They do not cover regions, lending, handles, interior mutability or `Send`/`Sync`, and nothing proves that the compiler implements the calculus. A differential fuzzer checks the compiler against a separate reference checker instead.
+
+Safe code is only as safe as the `unsafe` code under it. std, the runtime and C bindings contain `unsafe` blocks, and an imported C function is unsafe to call unless its import marks it safe. See [Runtime checks and unsafe](/otr/memory/runtime-checks-and-unsafe).
+
+You cannot store a reference in a struct. Code that would keep a pointer in a field uses an owned value, a `ref struct`, a region or a pool handle instead. See [Regions, pools and cells](/otr/memory/regions-pools-and-cells).
+
+The borrow checker's work grows faster than a function's length, so a long function checks slower than the same code split into smaller ones.
+
+In `release-fast` builds integer overflow wraps instead of panicking. Bounds checks stay on in every mode.
+
+Float results of a `simd for` loop can differ in the last bits between CPUs, because each CPU variant may reduce at its own width and fuse multiply-adds. `simd(exact) for` gives bit-identical results.
+
+A handle used with the wrong pool is caught in debug builds only. In release builds it can name an unrelated object of the same type, which is a logic error but not a memory error.
+
+A panic prints a message and ends the process. No cleanup runs and there is no unwinding.
+
+The language has no operator overloading, exceptions, inheritance or macros.
+
+`otr.toml` accepts git dependencies but does not fetch them yet. Check the dependency out yourself and give its path.
