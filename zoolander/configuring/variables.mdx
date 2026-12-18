@@ -1,7 +1,7 @@
 ---
 title: "Variables"
 sidebarTitle: "Variables"
-description: "Every global Zoolander setting: input, floating windows, picture-in-picture, presentation, Xwayland, overview, window style, decorations, blur, dim, bell, and output size."
+description: "Every global Zoolander setting: input, input devices, floating windows, picture-in-picture, presentation, Xwayland, overview, window style, decorations, blur, dim, bell, and output size."
 ---
 
 Zoolander reads its settings from Lua setter calls in `~/.config/zoolander/init.lua`. Each setter owns one group of options. This page lists every option of the global setters, with its type, range and default.
@@ -130,6 +130,24 @@ zl.set_workspace_gesture(true, 3)
 
 See [Workspaces](/zoolander/configuring/workspaces) and [Layouts](/zoolander/configuring/layouts) for details.
 
+## Input devices
+
+`zl.input_rule(table)` turns one input device off, or back on, by its libinput name.
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `device` | The device's libinput name. Give the exact name, or a pattern `^...$` (also written `^(...)$`) with `.*` as its only wildcard and `\` to escape the next character. 1 to 127 bytes. Required. | string | none |
+| `enabled` | `false` suspends the device. It sends no events, and the seat no longer counts it as a keyboard, pointer or touch device. | bool | `true` |
+
+When several rules match a device, the last one decides. A rule with the same `device` as an earlier rule replaces it. A config holds at most 32 input rules. Rules apply to devices that are already plugged in and to ones that appear later. A reload that drops a rule turns its devices back on.
+
+`zoolanderctl inputs` lists every device under the name that rules match, and marks the ones a rule turned off.
+
+```lua
+-- A game controller's touchpad that moves the desktop pointer.
+zl.input_rule({ device = "^(.*DualSense.*Touchpad)$", enabled = false })
+```
+
 ## Floating windows
 
 `zl.set_floating(table)` sets how floating windows stack under the pointer.
@@ -197,6 +215,9 @@ You can also set these in the settings app, on the **Picture-in-picture** page.
 | `hdr` | HDR output mode on HDR-capable outputs. See the list below. | enum: `off`, `auto`, `always` | `"auto"` |
 | `sdr_brightness` | Brightness of SDR content while an output runs in HDR. Range `0.1..4`. | float | `1` |
 | `sdr_saturation` | Saturation of SDR content while an output runs in HDR. Range `0..2`. | float | `1` |
+| `sdr_min_luminance` | Where SDR black sits on an output in HDR, in nits. Range `0..10`. | float | `0` |
+| `sdr_max_luminance` | Where SDR white sits on an output in HDR, in nits. Range `40..1000`. | float | `100` |
+| `sdr_eotf` | How SDR content is decoded when it is composited onto an output in HDR. | enum: `srgb`, `gamma22`, `gamma24` | `"gamma24"` |
 | `partial_damage` | Repaints only the parts of the screen that changed. Set `false` to render every frame in full, for example to rule out a damage bug. | bool | `true` |
 
 `vrr` values:
@@ -261,6 +282,8 @@ zl.set_xwayland({ enabled = true, force_zero_scaling = true })
 | `axis` | Direction the workspace cards are laid out in. | enum: `vertical`, `horizontal` | `"vertical"` |
 | `rail` | Edge of the screen that holds the rail of workspace thumbnails. | enum: `bottom`, `top` | `"bottom"` |
 | `scale` | Size of the workspace cards against their default share of the screen. Below `1`, more of the neighbouring workspaces shows. Range `0.2..1.25`. | float | `1` |
+| `gap` | Pixels between neighbouring workspace cards. Range `0..512`. Unset, the gap follows the output's height. | int | unset |
+| `visible_windows` | How many windows a card shows at once when its windows reach past the screen. Super+scroll over the card shows the rest. `0` fits every window. Range `0..32`. | int | `0` |
 
 ```lua
 zl.set_overview({ axis = "horizontal", rail = "top", scale = 0.8 })
@@ -474,6 +497,7 @@ With `enabled`, Zoolander blurs the backdrop behind every translucent window. A 
 | `enabled` | Blurs behind translucent windows. | bool | `true` |
 | `size` | Blur radius per pass. Range `1..40`. | int | `8` |
 | `passes` | Number of blur passes. More passes give a stronger, smoother blur at a higher GPU cost. Range `1..8`. | int | `1` |
+| `resolution` | The size the blur's first level is drawn at, as a share of the output. A lower resolution costs less GPU memory and time. | enum: `full`, `half`, `quarter` | `"quarter"` |
 | `ignore_opacity` | Draws the blur at full strength whatever the surface's own opacity. With `false`, the blur fades with the surface opacity. | bool | `true` |
 | `backdrop_only` | Blurs only the wallpaper and the background and bottom layers. See [Blur only the wallpaper](#blur-only-the-wallpaper). | bool | `false` |
 | `popups` | Also blurs behind popups, such as menus and X11 override-redirect windows. | bool | `false` |

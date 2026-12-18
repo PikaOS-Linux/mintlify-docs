@@ -17,7 +17,7 @@ zl.on(event, callback)
 | `event` | One of the event names below. | string |
 | `callback` | The function to call. | function |
 
-`zl.on` returns nothing. An unknown event name raises `zl.on: event must be startup, config_reloaded, output_added or output_removed`.
+`zl.on` returns nothing. An argument of the wrong type raises `zl.on: expected event name and function`. An unknown event name raises `zl.on: event must be startup, config_reloaded, output_added or output_removed`.
 
 ## Events
 

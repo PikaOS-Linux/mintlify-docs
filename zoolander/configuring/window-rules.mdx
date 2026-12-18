@@ -321,7 +321,7 @@ Layer rules match layer-shell surfaces by their namespace. The namespace is the 
 | `zl.add_layer_no_animation_rule(namespace)` | `namespace`: pattern | Turn off open and close animations for matching layers. |
 | `zl.add_layer_animation_rule(namespace, style)` | `namespace`: pattern, `style`: string | Use this animation style for matching layers. |
 
-`style` is one of `slide`, `popin`, `fade`, `slide left`, `slide right`, `slide top` or `slide bottom`. The underscore forms (`slide_left` and so on) also work. The `layers` animation leaf sets the duration and curve. See [Animations](/zoolander/configuring/animations).
+`style` is one of `slide`, `popin`, `fade`, `minimize`, `slide left`, `slide right`, `slide top` or `slide bottom`. The underscore forms (`slide_left` and so on) also work. The `cube` and `drift` styles belong to the `workspaces` animation, and a layer rule that names one raises an error. The `layers` animation leaf sets the duration and curve. See [Animations](/zoolander/configuring/animations).
 
 A layer gets blur from `zl.set_blur({ enabled = true })` only through a blur rule. Without one, only the region the client asks to blur (through `ext-background-effect-v1`) is blurred.
 

@@ -18,6 +18,7 @@ Global settings. See [Variables](/zoolander/configuring/variables).
 | --- | --- |
 | `zl.set_keyboard(options)` | Key repeat rate and delay, Num Lock, the XKB rules, model, layout, variant and options, and `sticky_keys`, `slow_keys` and `bounce_keys`. |
 | `zl.set_pointer(options)` | Left-handed mode, acceleration profile, sensitivity, focus-follows-mouse mode, and touchpad tap to click, natural scrolling and disable while typing. |
+| `zl.input_rule(options)` | Turn one input device off, or back on, by its libinput name: `device` and `enabled`. See [Input devices](/zoolander/configuring/variables#input-devices). |
 | `zl.set_floating(options)` | Raise floating windows the pointer rests on: `raise_on_hover` and `raise_delay`. |
 | `zl.set_magnifier(options)` | The full-screen magnifier: `enabled`, `zoom`, `step`, `pan_ms`, `follow_focus` and `follow_text_input`. See [Magnifier](/zoolander/configuring/accessibility#magnifier). |
 | `zl.set_color_filter(filter [, output])` | A colour filter for every output, or one: `grayscale`, `invert`, `protanopia`, `deuteranopia`, `tritanopia`, `none`, or `{ matrix = { ... } }`. See [Colour filters](/zoolander/configuring/accessibility#colour-filters). |
@@ -32,8 +33,8 @@ Global settings. See [Variables](/zoolander/configuring/variables).
 | `zl.set_titlebar_actions(options)` | What a double, middle and right click on any title bar do. See [Title bar clicks](/zoolander/configuring/variables#title-bar-clicks). |
 | `zl.set_blur(options)` | Blur behind translucent windows, popups and input method surfaces, and whether it shows only the wallpaper (`backdrop_only`). |
 | `zl.set_dim(options)` | Dimming: `inactive` and `strength` for unfocused windows, plus the `special` and `around` strengths. |
-| `zl.set_tab_bar(enabled_or_options)` | Tab bar over tab groups in the tiled layouts. Off by default. See [Tab groups](/zoolander/configuring/layouts#tab-groups). |
-| `zl.set_overview(options)` | Overview axis (`vertical` or `horizontal`), rail position (`bottom` or `top`) and card `scale`. |
+| `zl.set_tab_bar(enabled_or_options)` | Tab bar over tab groups in the tiled layouts. Off by default. See [Tab bar](/zoolander/configuring/layouts#tab-bar). |
+| `zl.set_overview(options)` | Overview axis (`vertical` or `horizontal`), rail position (`bottom` or `top`), card `scale`, `gap` and `visible_windows`. |
 | `zl.set_bell_sound(name) -> boolean` | Pick the sound the system bell plays, or silence it. |
 | `zl.set_render_gpu(name) -> boolean` | Pick the GPU that draws the desktop on a laptop with two: `auto`, `integrated` or `discrete`. Applies from the next start. See [Render GPU](/zoolander/configuring/variables#render-gpu). |
 
@@ -64,6 +65,7 @@ Shaders and the effects built on them. See [Effects](/zoolander/configuring/effe
 | `zl.wobble() -> boolean` | Give the focused window a wobble. |
 | `zl.set_kamehameha(options)` | Timing, sound, colours and `force` for the Kamehameha. |
 | `zl.kamehameha() -> boolean` | Destroy the focused window with an energy wave, then ask it to close. |
+| `zl.set_audio_visualizer(style_or_options)` | Draw what is playing around the focused window. Takes a style name, `false`, or an options table. See [Audio visualizer](/zoolander/configuring/effects#audio-visualizer). |
 | `zl.set_drift(options)` | Length, sound, beat and look of the drift workspace race. |
 | `zl.drift(direction) -> boolean` | Switch to the `next` or `prev` workspace as a drift race. |
 
@@ -134,7 +136,7 @@ See [Layouts](/zoolander/configuring/layouts).
 
 | Function | Description |
 | --- | --- |
-| `zl.set_layout(name [, ratio [, master_count [, axis]]])` | Set the global layout. Pass a function instead of a name for a custom Lua layout. |
+| `zl.set_layout(name [, ratio [, master_count [, axis]]])` | Set the global layout to one of the 15 switcher entries. Pass a function instead of a name for a custom Lua layout. |
 | `zl.set_workspace_layout(workspace, name [, ratio [, master_count [, axis]]])` | Set the layout for one workspace. |
 | `zl.set_dwindle(options)` | Dwindle options: `preserve_split`, `smart_split`, `smart_resizing`, `force_split`, `split_width_multiplier`. |
 | `zl.set_spatial(options)` | Spatial layout options: fallback sizes, width cap, shelves, snapping, reveal margin, pan fingers. |

@@ -1,10 +1,10 @@
 ---
 title: "Effects"
 sidebarTitle: "Effects"
-description: "Draw windows and the screen through GLSL shaders, built in or your own, and turn on wobbly windows, the burn close effect, the Kamehameha and the drift workspace race."
+description: "Draw windows and the screen through GLSL shaders, built in or your own, and turn on wobbly windows, the burn close effect, the Kamehameha, the drift workspace race and the audio visualizer."
 ---
 
-Zoolander can draw a window, a window's opening or closing, or the whole screen through a shader. Four more effects come with it: wobbly windows, windows that burn away, the Kamehameha, and a workspace switch run as a drift race. You set them all from `~/.config/zoolander/init.lua`.
+Zoolander can draw a window, a window's opening or closing, or the whole screen through a shader. Five more effects come with it: wobbly windows, windows that burn away, the Kamehameha, a workspace switch run as a drift race, and an audio visualizer around the focused window. You set them all from `~/.config/zoolander/init.lua`.
 
 <Note>
 Effects need the Vulkan renderer. Where Zoolander draws in software, every setting on this page is still accepted and the effect is off or falls back to the plain behaviour. See [Without Vulkan](#without-vulkan).
@@ -384,6 +384,57 @@ zl.set_drift({ sound = "~/Music/my-track.wav", sound_start_ms = 0, beat_ms = 460
 ```
 
 With `enabled = false` or reduced motion on, the `drift` style becomes a `slide`. `zl.drift` makes an ordinary switch in those two cases, and also while animations are off.
+
+## Audio visualizer
+
+`zl.set_audio_visualizer` draws what is playing around the focused window. It reads the default output's audio and draws it through a shader. It is off by default. While it is off, Zoolander loads no capture library and runs no capture thread.
+
+While it is on, the capture thread and the compositor both sleep while nothing plays. Zoolander draws frames only while there is sound and a window to draw around, and each frame repaints only the strip around that window. Games (content type `game`), fullscreen windows and the windows under a fullscreen window never get a visualizer.
+
+The function takes one of three arguments:
+
+| Argument | Effect |
+| --- | --- |
+| A style name | Sets the style and keeps the other settings. |
+| `false` | Turns the visualizer off. |
+| A table | Merges with the current settings. See the options below. |
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `style` | `none`, `bars`, `blocks`, `waves`, `glow`, `line`, or `custom` to draw your own `layers`. | enum | `"none"` |
+| `size` | Logical pixels a full level reaches from the window edge, `8..256`. | int | `48` |
+| `opacity` | `0..1`. | float | `0.85` |
+| `sensitivity` | Scales the levels, which already follow the volume. Range `0.25..4`. | float | `1` |
+| `low` | The colour at the window edge. Unset, it follows the active border colour. | colour | unset |
+| `high` | The colour at full reach. Unset, it follows the title colour. | colour | unset |
+| `layers` | What `custom` draws: up to 4 layer tables, the first drawn at the bottom. Passing `layers` replaces the whole list. | list of tables | none |
+
+The spectrum has 24 bands, each a third of an octave, from 40 Hz to 16 kHz. A layer is one shape fed by a run of those bands:
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `shape` | `bars`, `wave`, `glow` or `line`. | enum | `"bars"` |
+| `low_band`, `high_band` | The bands the layer reads, spread around the window, `1..24`. `low_band` may not pass `high_band`. | int | `1`, `24` |
+| `reach` | Share of `size` a full level reaches, `0.1..1`. | float | `1` |
+| `period` | Pixels along the edge for one bar and its gap, or one wavelength, `2..512`. | float | `12` |
+| `fill` | Share of `period` a bar covers, of a wave's height that stays solid, or of a glow that stays bright. For `line`, the line's thickness. Range `0..1`. | float | `0.7` |
+| `segment` | Cuts bars into blocks this many pixels tall, `0..64`. `0` keeps them whole. | int | `0` |
+| `speed` | Pixels a second the pattern drifts along the edge, `-500..500`. | float | `0` |
+| `mirror` | `true` puts the bass at the bottom centre and the treble at the top centre, the same on both sides. `false` runs once around the window, clockwise. | bool | `true` |
+| `inner`, `outer` | The layer's colours. Unset, they follow `low` and `high`. | colour | unset |
+
+```lua
+zl.set_audio_visualizer("bars")
+zl.set_audio_visualizer({ style = "waves", size = 64, low = "#ff6ad5", high = "#8be9fd" })
+zl.set_audio_visualizer({
+    style = "custom",
+    layers = {
+        { shape = "glow", high_band = 6, inner = "#ff6ad580" },
+        { shape = "bars", period = 8, fill = 0.5, segment = 4 },
+        { shape = "line", low_band = 12, speed = 40, mirror = false },
+    },
+})
+```
 
 ## Sound
 

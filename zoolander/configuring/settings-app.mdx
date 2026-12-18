@@ -78,13 +78,14 @@ The window works down to 360 × 320. Below 980 px wide the sidebar gets narrower
 | --- | --- | --- |
 | System | Displays | `zl.output_rule` per output and the `zl.set_presentation` defaults |
 | System | Keyboard & Shortcuts | `zl.set_keyboard`, key binds, mouse, scroll and hot-corner binds |
-| System | Mouse & Touchpad | `zl.set_pointer` and `zl.set_floating` |
+| System | Mouse & Touchpad | `zl.set_pointer`, `zl.input_rule` and `zl.set_floating` |
 | Look | Windows & Borders | `zl.set_window_style` |
 | Look | Effects | `zl.set_blur` and `zl.set_dim` |
 | Look | Desktop effects | `zl.set_wobbly`, `zl.set_burn` and `zl.set_kamehameha` |
 | Look | Shaders | `zl.set_screen_shader` and your own `zl.add_shader` shaders |
 | Look | Animations | `zl.set_animations_enabled`, `zl.set_animations`, every `zl.set_animation_leaf` and `zl.set_drift` |
 | Look | Decorations | `zl.set_ssd` and `zl.set_titlebar_actions` |
+| Look | Audio visualizer | `zl.set_audio_visualizer` |
 | Behaviour | Workspaces & Layouts | Layouts, layout options, workspace rules, the workspace swipe and the overview |
 | Behaviour | Window switchers | `zl.set_window_switcher`, `zl.set_cube` and `zl.set_sphere` |
 | Behaviour | Picture-in-picture | `zl.set_pip` |
@@ -132,7 +133,7 @@ The sheet of a hot-corner bind has an **Activation** card with the corner's [act
 
 ### Mouse & Touchpad
 
-Three cards edit `zl.set_pointer`. **Pointer** has left-handed buttons, the acceleration profile and pointer speed. **Touchpad** has **Tap to click**, **Natural scrolling** and **Disable touchpad while typing**. **Focus** has focus follows mouse and **Open windows under the pointer**. Below them are **Raise on hover** and its **Raise delay** for floating windows. See [Pointer](/zoolander/configuring/variables#pointer) and [Floating windows](/zoolander/configuring/variables#floating-windows).
+Three cards edit `zl.set_pointer`. **Pointer** has left-handed buttons, the acceleration profile and pointer speed. **Touchpad** has **Tap to click**, **Natural scrolling** and **Disable touchpad while typing**. **Focus** has focus follows mouse and **Open windows under the pointer**. The **Input devices** card lists your `zl.input_rule` rules and the devices that are connected, and turns a device on or off. Connected devices come from `zoolanderctl inputs-json`, so they appear only while Zoolander runs. Below them are **Raise on hover** and its **Raise delay** for floating windows. See [Pointer](/zoolander/configuring/variables#pointer) and [Floating windows](/zoolander/configuring/variables#floating-windows).
 
 ### Windows & Borders, Effects and Decorations
 

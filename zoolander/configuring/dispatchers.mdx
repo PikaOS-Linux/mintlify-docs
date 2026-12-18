@@ -78,6 +78,8 @@ Window dispatchers act on the focused window:
 | [`zl.toggle_magnifier`](#toggle_magnifier) | none | Turns the full-screen magnifier on or off. |
 | [`zl.magnifier_zoom_in`](#magnifier_zoom_in-and-magnifier_zoom_out) | none | Magnifies the screen one step more. |
 | [`zl.magnifier_zoom_out`](#magnifier_zoom_in-and-magnifier_zoom_out) | none | Magnifies the screen one step less. |
+| [`zl.toggle_hdr`](/zoolander/configuring/monitors#toggle-hdr) | `[output]` | Turns HDR on or off on the focused monitor, or on a named one. |
+| [`zl.set_hdr`](/zoolander/configuring/monitors#toggle-hdr) | `mode [, output]` | Sets the HDR mode of the focused monitor, or of a named one. |
 | [`zl.set_color_filter`](/zoolander/configuring/accessibility#colour-filters) | `filter [, output]` | Sets the colour filter of every output, or of one. |
 | [`zl.quit`](#quit) | none | Exits Zoolander. |
 
@@ -494,7 +496,7 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT + zl.MOD_CTRL, "e", function() zl.quit() end)
 
 ## Layout actions
 
-Layout-specific actions, such as Canvas zoom, shelves and groups, go through one function, `zl.layout(action [, a [, b]])`. They are covered on [Layouts](/zoolander/configuring/layouts).
+Layout-specific actions, such as Canvas zoom, shelves and groups, go through one function, `zl.layout(action [, a [, b]])`. It returns the string `"done"`, `"no_target"` or `"unavailable"` instead of a boolean. [Run layout actions](/zoolander/configuring/layouts#run-layout-actions) lists every action and its arguments.
 
 ## Queries for callbacks
 
