@@ -344,6 +344,8 @@ return {
 }
 ```
 
+`w.now(time_format [, date_format, date_display])` uses the same date formatting as the native clock. The default `date_format` is `%o %B %Y`; `%o` is Otter's English ordinal day, so it produces `12th December 2026`. Pass `%d/%m/%Y` for a numeric date such as `12/12/2026`. The optional `date_display` value is `off`, `always`, or `hover`.
+
 ## Write a binding in otr
 
 A binding module is a `binding.Module` value. Its `open` function fills the module table through `Open.add(name, function, capability)`. An empty capability string means the function needs none. This is the whole of `otter-tools-core/otr/lua/calc.otr`, the source of `otter.tools.calc`:

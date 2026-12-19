@@ -77,7 +77,7 @@ Under **Globals**, change **Font Size** to resize text in Settings, the bar, the
 
 Open **Bar** or **Taskbar** and find **Date display**. Each clock has its own setting. Choose **On hover** to see the date when you point at the time, **Always** to keep it visible, or **Off** to hide it. Clicking the clock opens the calendar in all three modes.
 
-Both clocks default to **On hover**. **Date format** uses `strftime`: `%d/%m/%Y` shows `19/12/2026`, and `%a %d %b` shows `Sat 19 Dec` in English.
+Both clocks default to **On hover**. **Date format** accepts `strftime` patterns plus Otter's `%o`, an English day-of-month with a suffix. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for a numeric date such as `19/12/2026`.
 
 ## Theme Gen tab
 

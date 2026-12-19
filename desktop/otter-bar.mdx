@@ -84,12 +84,12 @@ dnd_enabled = true
 # Clock
 clock_time_format = "%H:%M"
 clock_date_display = hover     # off, always or hover
-clock_date_format = "%d/%m/%Y" # strftime format, for example "%a %d %b"
+clock_date_format = "%o %B %Y" # default; %o is an English ordinal day, for example "12th December 2026"
 ```
 
 Widget color fields are optional. Omit them to inherit from [theme.conf](/configuration/themes). Saving `theme.conf` updates bar widget colors without editing `otter-bar.conf`.
 
-The bar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show the formatted date beside the time. `clock_date_format` accepts any supported `strftime` format, such as `%a %d %b`; the default is `%d/%m/%Y`. Clicking the clock still opens the calendar.
+The bar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show the formatted date beside the time. `clock_date_format` accepts supported `strftime` formats plus Otter's `%o` ordinal day. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for a numeric date such as `12/12/2026`. Clicking the clock still opens the calendar.
 
 To resize bar text, open **Appearance** in Settings and change **Globals** > **Font Size**.
 

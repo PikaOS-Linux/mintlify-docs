@@ -70,7 +70,7 @@ show_workspaces = false
 clock_enabled = true
 clock_time_format = %H:%M
 clock_date_display = hover   # off, always or hover
-clock_date_format = %d/%m/%Y
+clock_date_format = "%o %B %Y" # default; %o is an English ordinal day, for example "12th December 2026"
 system_tray_enabled = true
 system_tray_icon_size = 18
 lua_widgets =
@@ -97,7 +97,7 @@ center_tasks = false
 | `show_workspaces`                         | Add clickable workspace buttons. Default off                                                                               |
 | `clock_enabled`                           | Show the clock. Default on                                                                                                 |
 | `clock_date_display`                      | Date mode: `off`, `always`, or `hover`. Default `hover`                                                                      |
-| `clock_time_format` / `clock_date_format` | strftime formats. Default date format is `%d/%m/%Y`; `%a %d %b` is another example                                        |
+| `clock_time_format` / `clock_date_format` | strftime formats. Default date format is `%o %B %Y`; use `%d/%m/%Y` for a numeric date                                      |
 | `system_tray_enabled`                     | Show the tray. Default on. Needs D-Bus at build time                                                                       |
 | `system_tray_icon_size`                   | Tray icon size. Default 18                                                                                                 |
 | `lua_widgets`                             | Comma-separated Lua widgets: `lua:<dir>` or `plugin:<id>`. Empty by default                                                |
@@ -106,7 +106,7 @@ center_tasks = false
 | `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 420 and 560                                                                                     |
 | `center_tasks`                            | Put Start and the task buttons in the middle of the bar. The clock and tray stay at the end. The Start panel opens from the Start button. Default off |
 
-The taskbar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show time and date as stacked lines. `clock_date_format` accepts free-form `strftime` text; the default is `%d/%m/%Y`. Clicking the clock still opens the calendar.
+The taskbar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show time and date as stacked lines. `clock_date_format` accepts free-form `strftime` text plus Otter's `%o` ordinal day. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for `12/12/2026`. Clicking the clock still opens the calendar.
 
 A labelled app button is as wide as its icon and title need, up to `button_width`. The theme's small spacing separates every part of the bar. When the apps outgrow the bar, the widest buttons shrink first, and then all buttons share the room equally.
 
