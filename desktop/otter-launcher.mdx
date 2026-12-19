@@ -75,11 +75,13 @@ Config: `~/.config/otter-shell/otter-launcher.conf`. Created on first run.
 
 <Tip>Size, colors, and placeholder text: [otter-settings](/desktop/otter-settings), **Launcher** tab.</Tip>
 
+With no color overrides, the launcher uses the theme's window, inset search, and selection colors. Panel and row padding use the theme's `spacing.large` value. The panel border defaults to 1 pixel; set `border_width` to change it.
+
 ```conf
 recent_apps = true
 width_percent = 30
 height_percent = 35
-border_width = 2
+border_width = 1
 icon_size = 32
 item_height = 48
 input_height = 40
@@ -95,6 +97,11 @@ Most color fields inherit from [theme.conf](/configuration/themes) when omitted.
 For `.desktop` entries with `Terminal=true`, the launcher picks a terminal:
 
 1. `$TERMINAL` environment variable
-2. Probes `$PATH` for `xdg-terminal-exec`, `foot`, `otter-term`, `ghostty`, `kitty`, `alacritty`, and others
+2. `otter-terminal-exec`, when it is installed and found in `$PATH`
+3. Probes `$PATH` for `xdg-terminal-exec`, `foot`, `otter-term`, `ghostty`, `kitty`, `alacritty`, and others
 
 Each terminal uses its correct exec flag (`-e`, `--`, etc.).
+
+`otter-terminal-exec [--dir=DIR] [--hold] [--] [COMMAND [ARG...]]` runs a command in the terminal selected by the freedesktop Terminal Intent (`org.freedesktop.Terminal1`) and `intentapps.list`. With no selected intent terminal, or when that terminal refuses the request, it falls back to the legacy `$PATH` list. With no command, it opens the terminal shell.
+
+The helper ships with `otter-launcher`; it does not register a terminal or make `otter-term` the default. Configure a terminal that implements the intent if you want the helper to use one.

@@ -60,6 +60,10 @@ Controls that sit against each other share a square edge. `drawing.frame.exposed
 
 `drawing.frame.text_baseline_y(center_y, font_size)` gives the y at which text is centered on a line. `text_baseline_in_rect(font, rect, font_size, factor)` does the same for a rectangle, using the font's metrics when you pass one. Use these so that your text lines up with the built-in controls.
 
+## Input geometry
+
+`drawing.input.InputBoxStyle` uses uniform `padding` unless you set `padding_edges`. Its `wrap_width(width)` helper subtracts those edge insets and the border from the available text width. `input_box` and `wrapping_input_box` return the painted caret `Rect`, which gives an IME a screen anchor. Their wrapping and click-to-cursor helpers use the command list's exact scale factor, so pass the same factor to related measurements.
+
 ## Lua
 
 `otter.ui.draw` has the geometry and color math of these helpers as pure functions. A Lua widget draws with `sd` and uses them to match native layout. It needs no capability.

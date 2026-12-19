@@ -54,6 +54,8 @@ See [otter-bar](/desktop/otter-bar). Launcher providers contribute search result
 
 `otter-shell-plugins` depends on `otter-bluetooth-plugin`. Use Blueman for additional device management.
 
+Enable `bluetooth-applet` and add `plugin:bluetooth-applet` to a bar layout. Its icon shows whether Bluetooth is off, on, or connected. The menu toggles the adapter, scans for nearby devices, pairs an available device, and connects or disconnects paired devices. **Bluetooth Console** opens `bluetoothctl` in [otter-term](/apps/otter-term).
+
 ## Install locations
 
 Each plugin is a directory containing `plugin.toml`, its entry script (normally `init.lua`), and any local Lua modules.

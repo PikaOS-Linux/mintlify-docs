@@ -1,10 +1,10 @@
 ---
 title: "otter-settings"
 sidebarTitle: "Settings app"
-description: "Graphical editor for Otter Shell app configs, themes, and bar layout."
+description: "Graphical editor for Otter Shell app configs, themes, wallpaper, and bar layout."
 ---
 
-`otter-settings` edits Otter Shell configuration through app-specific tabs, a theme browser, and a drag-and-drop bar layout. You can also edit the same files in `$EDITOR`.
+`otter-settings` edits Otter Shell configuration through app pages, the Appearance page, a wallpaper browser, plugin administration, and a drag-and-drop bar layout. You can also edit the same files in `$EDITOR`.
 
 ## Usage
 
@@ -12,144 +12,126 @@ description: "Graphical editor for Otter Shell app configs, themes, and bar layo
 otter-settings
 ```
 
-Launch from [otter-launcher](/desktop/otter-launcher) or bind a compositor hotkey (for example `Super+Comma`).
+Launch it from [otter-launcher](/desktop/otter-launcher) or bind a compositor hotkey such as `Super+Comma`.
 
-Settings only shows app tabs whose matching Otter executable is installed. **Theme**, **Plugins**, and **UI Scripts** stay available. Restart Settings after installing or removing a component so it can refresh the sidebar.
+Settings shows a page only when its component is installed. **Appearance** is always available. Theme Gen also needs `otter-wallpaper`; Plugins needs a Lua plugin host; UI Scripts needs an app that loads a Lua UI; Greeter appears when a greeter executable is installed. Restart Settings after installing or removing a component.
 
-<Note>Writes to `~/.config/otter-shell/*.conf`. Running apps reload via inotify after **Apply**.</Note>
+<Note>Most edits stay in a working copy until you click **Apply** or press **Ctrl+S**. **Revert** reloads every page with pending edits. Settings writes user files under `~/.config/otter-shell/`, except the system-wide Greeter config.</Note>
 
-## What otter-settings handles
+## Common controls
 
-| Area        | Detail                                                                      |
-| ----------- | --------------------------------------------------------------------------- |
-| Controls    | Toggles, dropdowns, color swatches, and steppers instead of key-value files. Up, Down, and Enter choose in an open dropdown |
-| Search      | Find fields by key, label, value, or section                                |
-| Bar layout  | Drag widget chips instead of editing `layout_left` strings                  |
-| Themes      | Preview all 12 presets before applying                                      |
-| File writes | Keeps comments, field order, and custom fields                              |
+- Search finds pages and form fields by name, label, key, or value. Choosing a field result opens its page, sub-tab, and section.
+- Form pages use switches, dropdowns, segmented controls, steppers, sliders, color fields, and text fields from the app's schema.
+- A **Default** badge means the file uses the compiled value. A **Reset** control restores it.
+- Optional theme-mapped fields show **Follows the theme** when the app file omits them. A present value shows **Overrides the theme**. Resetting that row removes only the app key.
+- Settings preserves comments, field order, and keys unknown to the schema when it saves a config document.
+- Tab and Shift+Tab move focus. Ctrl+Tab and Ctrl+Page Up/Down change page. Escape closes a popup, or closes Settings when there are no unsaved edits.
 
-## Config files managed
+## Files managed
 
-| Tab           | File                    |
-| ------------- | ----------------------- |
-| Bar           | `otter-bar.conf`        |
-| Launcher      | `otter-launcher.conf`   |
-| Plugins       | `plugins.conf`          |
-| Dock          | `otter-dock.conf`       |
-| Taskbar       | `otter-taskbar.conf`    |
-| Overview      | `otter-overview.conf`   |
-| Notifications | `notifications.conf`    |
-| Wallpaper     | `otter-wallpaper.conf`  |
-| OSD           | `otter-osd.conf`        |
-| Jade          | `otter-jade.conf`       |
-| Logout        | `otter-logout.conf`     |
-| Polkit        | `otter-polkit.conf`     |
-| Lock          | `otter-lock.conf`       |
-| Idle          | `otter-idle.conf`       |
-| Night Light   | `otter-nightlight.conf` |
-| Terminal      | `otter-term.conf`       |
-| Theme Gen     | `otter-theme-gen.conf`  |
-| Recorder      | `otter-rec.conf`        |
-| Voice         | `otter-vox.conf`        |
-| Theme         | `theme.conf`            |
-| Monitor       | `otter-monitor.conf`    |
-| Files         | `otter-files.conf`      |
-| [Groove](/apps/otter-groove#configuration) | `otter-groove.conf` |
-| Assist        | `otter-assist.conf`     |
-| Clicker       | `otter-clicker.conf`    |
+| Page | File |
+| --- | --- |
+| Bar | `otter-bar.conf` |
+| Launcher | `otter-launcher.conf` |
+| Plugins | `plugins.conf` |
+| Dock | `otter-dock.conf` |
+| Taskbar | `otter-taskbar.conf` |
+| Overview | `otter-overview.conf` |
+| Notifications | `notifications.conf` |
+| Wallpaper | `otter-wallpaper.conf` |
+| OSD | `otter-osd.conf` |
+| Jade | `otter-jade.conf` |
+| Logout | `otter-logout.conf` |
+| Polkit | `otter-polkit.conf` |
+| Lock | `otter-lock.conf` |
+| Idle | `otter-idle.conf` |
+| Night Light | `otter-nightlight.conf` |
+| Terminal | `otter-term.conf` |
+| Theme Gen | `otter-theme-gen.conf` |
+| Recorder | `otter-rec.conf` |
+| Voice | `otter-vox.conf` |
+| Appearance | `theme.conf` |
+| Monitor | `otter-monitor.conf` |
+| Files | `otter-files.conf` |
+| Greeter | `/etc/otter-shell/otter-greeter.conf` |
 
-Bar layout is drag-and-drop. You can add custom bar buttons. Text fields accept clipboard paste (Ctrl+V) through the Wayland data device.
+The Greeter page edits the system file. If direct writing fails, Settings asks for administrator authorization through `pkexec`.
 
-## Wallpaper picker
+## Appearance page
 
-Open the wallpaper grid directly from a keybinding:
+The **Appearance** page controls the shared four-layer theme:
+
+- **Style** chooses Light, Dark, or Automatic when the session exposes readable desktop colors.
+- **Color source** chooses the built-in Otter palette or generated wallpaper colors. Wallpaper colors become available after Theme Gen has produced `generated-colors.conf`.
+- **Accent color** offers quick choices and a color picker.
+- **Spacing** chooses Compact, Standard, or Spacious.
+- **Layout** chooses Current or Bank.
+- **Colors**, **Layout**, **Spacing**, and **Globals** edit the selected layer with provenance and reset controls.
+- **Use desktop colors** lets GNOME/libadwaita, KDE Plasma, or COSMIC provide effective colors when that session exposes them. Saved Otter palettes and custom layers remain unchanged.
+
+Editing a layer writes `custom-colors.conf`, `custom-layout.conf`, or `custom-spacing.conf`; it does not flatten values into `theme.conf`. Save a custom color palette under a name from the page to create `~/.config/otter-shell/themes/<name>.conf`. See [Themes and colors](/configuration/themes).
+
+Under **Globals**, change **Font Size** to resize text in Settings, the bar, the taskbar, and the launcher. Individual apps can override the theme size.
+
+## Clock dates
+
+Open **Bar** or **Taskbar** and find **Date display**. Each clock has its own setting. Choose **On hover** to see the date when you point at the time, **Always** to keep it visible, or **Off** to hide it. Clicking the clock opens the calendar in all three modes.
+
+Both clocks default to **On hover**. **Date format** uses `strftime`: `%d/%m/%Y` shows `19/12/2026`, and `%a %d %b` shows `Sat 19 Dec` in English.
+
+## Theme Gen tab
+
+The **Theme Gen** tab edits `otter-theme-gen.conf` and shows a live preview:
+
+- Enable or disable wallpaper-reactive generation.
+- Choose Dark or Light mode, extraction strategy, contrast, vibrancy, and surface tint.
+- Set OLED Pure Black, Pure Black Terminals, and Soft Foreground. OLED-dependent controls are disabled outside Dark mode but keep saved values.
+- Set `primary_output` when a specific output should drive the global generated palette.
+- Enable individual templates for terminals, GTK, compositors, KDE, Papirus, and other supported apps.
+
+Start [otter-wallpaper](/desktop/otter-wallpaper) and `otter-theme-gen` together. See [otter-theme-gen](/desktop/otter-theme-gen) for template backup and output details.
+
+## Wallpaper page
+
+The **Wallpaper** page has **Settings** and **Wallpapers** sub-tabs. Use the XDG portal folder chooser for the global folder and each per-display folder. The browser can apply an image, block it from rotation, or open the containing folder.
+
+Open the browser alone from a keybinding:
 
 ```bash
 otter-settings --wallpaper-picker
 ```
 
-Click an image to apply it, or press Escape to close. See [otter-wallpaper](/desktop/otter-wallpaper).
+Use arrow keys, Home, or End to browse. Press Enter to apply or Escape to close. The right half of a thumbnail toggles its rotation blocklist state. See [otter-wallpaper](/desktop/otter-wallpaper).
 
-## Theme Gen tab
+## Greeter page
 
-The **Theme Gen** tab edits `otter-theme-gen.conf`. The `otter-theme-gen` daemon ships with `otter-shell`. Autostart it with [otter-wallpaper](/desktop/otter-wallpaper) so it can read `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state` and update `generated-colors.conf`.
+When `otter-greeter` is installed, **Greeter** edits `/etc/otter-shell/otter-greeter.conf`. It includes the login compositor, PAM services, AccountsService and power controls, autologin, fingerprint login, and seat overrides.
 
-On the tab:
-
-- **Enabled**: turn wallpaper-reactive theming on or off
-- **Mode**: dark or light palette
-- **Islands mode**: Otter Shell Islands surface styling
-- **Strategy**: how colors are pulled from the wallpaper (`material_you`, `analogous`, `vibrant`, `monochromatic`, `direct`, `temperature`)
-- **Contrast**, **Vibrancy**, and **Opacity**: tune the generated palette
-- **Background blur**: request compositor blur behind translucent Otter surfaces
-- **Templates**: pick which third-party configs get rewritten (terminals, GTK, Hyprland Lua at `~/.config/hypr/otter-theme.lua`, Zoolander Lua at `~/.config/zoolander/otter-theme.lua`, `bottom`, btop, KDE color schemes, Papirus folder colors, and others)
-
-Turn on only the templates you want overwritten. Click **Apply** to save. For fixed presets instead, see [Themes](/configuration/themes). See [otter-theme-gen](/desktop/otter-theme-gen) for daemon details.
-
-## Monitor tab
-
-The **Monitor** tab edits `otter-monitor.conf` for [otter-monitor](/apps/otter-monitor):
-
-- **Refresh interval seconds**: how often the collector polls `/proc` and sysfs (1 to 3600)
-
-Restart `otter-monitor` after you change the refresh interval. Theme colors still hot-reload from `theme.conf`.
-
-## Clicker tab
-
-The **Clicker** tab edits `otter-clicker.conf` for [otter-clicker](/apps/otter-clicker). Set the interval, button, single or double click, repeat count, jitter, hold time, and fixed-position mode.
-
-## Assist tab
-
-The **Assist** tab edits `otter-assist.conf` for the [otter-assist](/apps/otter-assist) daemon (from `otter-shell-extras`):
-
-- **Backend**: `cpu` or `vulkan`
-- **Vulkan device**: GPU index, or `-1` for llama.cpp auto selection
-- **Idle seconds**: unload the idle model after this many seconds (default `120`)
-- Tool toggles and always-allow flags for knowledge, web, weather, and desktop search
-- **Pika search URL**, knowledge index path, and tool-call budgets
-
-Full key list: [otter-assist](/apps/otter-assist). The chat client keeps its own file, `otter-assistant.conf`, for window size, generation limits, and UI always-allow flags.
-
-## What otter-settings does not configure
-
-Compositor hotkeys (launcher, overview, screenshot, lock) belong in your Wayland compositor config. See [Keybinds](/configuration/keybinds).
-
-`otter-screenshot` has no persistent config file. CLI flags only.
-
-## Theme presets
-
-Otter Shell, Otter Shell Islands, Catppuccin variants, Nord, Gruvbox, Dracula, Tokyo Night, and One Dark. Settings writes the selected preset colors to `preset-colors.conf` and imports that file from root `theme.conf`. It does not flatten preset colors into your root overrides. See [Themes](/configuration/themes) for color token details.
+The page also controls `background_path` and `background_blur`. An empty background path follows the wallpaper state published by `otter-wallpaper`; a custom image must be readable by the greeter user. Changes apply when the greeter UI starts again.
 
 ## Plugins tab
 
-The **Plugins** tab discovers Lua plugin directories through their `plugin.toml` manifests. Compiled `.so` plugins are not supported. You can enable plugins, allow or deny each declared capability, and request a reload. **Apply** writes the enable flags and capability grants to `plugins.conf`.
-
-Running hosts can report load status, granted capabilities, heap use, reloads, failures, and their latest error or log message. Missing status means no running host has reported it, not that a plugin passed a health check. Enabled bar plugins also appear as `plugin:<id>` chips in the bar layout palette. See [Plugins](/desktop/plugins).
+The **Plugins** page discovers Lua plugin directories through `plugin.toml`, enables plugins, and narrows each declared capability. **Apply** writes enable flags and grants to `plugins.conf`. Enabled bar plugins appear as `plugin:<id>` chips in the bar layout palette.
 
 ## UI Scripts tab
 
-The **UI Scripts** tab manages Lua-drawn app surfaces such as `osd.lua` and `logout.lua`. It shows the system script, any user override, and runtime status when the app reports it.
+The **UI Scripts** page manages Lua-drawn surfaces such as `osd.lua` and `logout.lua`:
 
-- **Create override** copies a system script to your XDG data directory, normally `~/.local/share/otter-shell/ui/`.
-- **Reset to system** moves your override aside so the system script takes over.
+- **Create override** copies a system script into `~/.local/share/otter-shell/ui/`.
+- **Reset to system** moves the override aside so the system script takes over.
 - **Native UI** disables the script for that app.
-- **Hot reload** controls automatic script reloads.
-- **Reload now** is available for apps that support it, including OSD.
+- **Hot reload** and **Reload now** control supported script reloads.
 
-Click **Apply** to save per-app mode and hot-reload choices in `~/.config/otter-shell/ui.conf`. Layout, hit testing, and rendering remain native even when Lua describes the surface.
+The page shows runtime status when the app reports it. Native layout and hit testing remain in control even when Lua describes the surface.
 
-## Overview tab
+## Other pages
 
-The **Overview** tab edits `otter-overview.conf` for [otter-overview](/desktop/otter-overview): card axis and scale, empty-workspace policy, thumbnail capture, and optional colors.
+Bar layout uses draggable widget chips and custom buttons. Files has separate General and Search sub-tabs. Monitor, Clicker, Assist, Voice, Overview, Dock, Taskbar, Night Light, and the remaining app pages edit their matching config files from the table above.
 
-## Dock and Taskbar tabs
+The wallpaper browser and folder chooser save immediately. Theme layer actions, custom palette actions, and plugin or script administration can also write immediately; they are not part of the form working copy.
 
-**Dock** edits `otter-dock.conf`. **Taskbar** edits `otter-taskbar.conf`. Both are optional session components. See [otter-dock](/desktop/otter-dock) and [otter-taskbar](/desktop/otter-taskbar).
+## What Settings does not configure
 
-## Night Light tab
+Compositor hotkeys for launcher, overview, screenshot, and lock belong in your Wayland compositor config. See [Keybinds](/configuration/keybinds).
 
-The **Night Light** tab edits `otter-nightlight.conf`. Autostart the [otter-nightlight](/desktop/otter-nightlight) daemon so the bar widget and Settings can talk to it.
-
-## Files tab
-
-The **Files** tab edits `otter-files.conf` when `otter-files` is on `PATH`. It controls view mode, sorting, thumbnails, and confirmation dialogs. See [otter-files](/apps/otter-files).
+`otter-screenshot` has no persistent config file. Use its command-line flags.

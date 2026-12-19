@@ -1,10 +1,10 @@
 ---
 title: "otter-wallpaper"
 sidebarTitle: "Wallpaper"
-description: "Wallpaper daemon with per-monitor paths, rotation, and lock screen sync."
+description: "Wallpaper daemon with per-output paths, rotation, and lock screen sync."
 ---
 
-`otter-wallpaper` draws backgrounds on the Wayland background layer through `zwlr_layer_shell_v1`. It decodes each image to an SHM buffer, then frees it to keep memory use low.
+`otter-wallpaper` draws backgrounds on the Wayland background layer through `zwlr_layer_shell_v1`. It decodes images into SHM buffers and releases decoded image data after drawing.
 
 ## Usage
 
@@ -12,18 +12,19 @@ description: "Wallpaper daemon with per-monitor paths, rotation, and lock screen
 otter-wallpaper
 ```
 
-Autostart at login: see [Session setup](/desktop/session-setup).
+Autostart it at login from [Session setup](/desktop/session-setup).
 
 ## Pick or randomize a wallpaper
 
-Use these as compositor keybindings:
+Use these commands in compositor keybindings:
 
 ```bash
 otter-settings --wallpaper-picker
 otter-wallpaper --random
+otter-wallpaper --set /absolute/path/to/image.png
 ```
 
-The picker shows images from the configured folder. Click one to apply it, or press Escape to close. `--random` chooses another image and respects `blocklist`. A running wallpaper daemon reloads the updated config immediately.
+The picker shows images from the configured folder. Click one to apply it, or press Escape to close. `--random` chooses another allowed image from the configured folder. `--set` points the daemon at one absolute image path and is also the control path used by `xdg-desktop-portal-otter`.
 
 ## Configuration
 
@@ -31,39 +32,56 @@ Config file: `~/.config/otter-shell/otter-wallpaper.conf`
 
 ```conf
 path = /usr/share/wallpapers/pika/
-rotation_interval = 300
+filename = ""
+blocklist = []
+rotation_interval = 3600
 rotation_order = random
 scale_mode = cover
 same_on_all_displays = true
 overview_enabled = false
-overview_blur_radius = 20
+overview_blur_radius = 9
 ```
 
-| Key                    | Default                       | Description                              |
-| ---------------------- | ----------------------------- | ---------------------------------------- |
-| `path`                 | `/usr/share/wallpapers/pika/` | File or directory                        |
-| `rotation_interval`    | `300`                         | Seconds between rotations (0 = disabled) |
-| `rotation_order`       | `random`                      | `sequential` or `random`                 |
-| `scale_mode`           | `cover`                       | `cover` (fill+crop) or `fit` (letterbox) |
-| `same_on_all_displays` | `true`                        | Same image on all outputs                |
-| `overview_enabled`     | `false`                       | Blurred overview surface for Niri        |
-| `overview_blur_radius` | `20`                          | Blur strength for overview               |
+| Key | Default | Description |
+| --- | --- | --- |
+| `path` | `/usr/share/wallpapers/pika/` | Image file or folder. |
+| `filename` | empty | Current image name when `path` is a folder. |
+| `blocklist` | empty | Image names excluded from random rotation. |
+| `rotation_interval` | `3600` | Seconds between rotations. `0` disables rotation. |
+| `rotation_order` | `random` | `sequential` or `random`. |
+| `scale_mode` | `cover` | `cover` fills and crops; `fit` letterboxes. |
+| `same_on_all_displays` | `true` | Use one wallpaper on outputs without a path override. |
+| `overview_enabled` | `false` | Create a blurred overview surface for Niri. |
+| `overview_blur_radius` | `9` | Blur strength for the overview surface. |
+| `background_color` | theme background | Letterbox fill as `#RRGGBBAA`. Leave it unset to follow the theme. |
 
-Per-display overrides use `display_0_name`, `display_0_path`, through `display_7_*`.
+Per-output overrides use `display_0_name`, `display_0_path`, `display_0_filename`, and `display_0_blocklist`, through `display_7_*`. An override applies only when both its output name and path are set.
 
-## Lockscreen integration
+The daemon shares image lists between outputs using the same folder and keeps the current wallpaper when a config edit is invalid. Folder changes, theme changes, and output changes apply without restarting the daemon.
 
-On wallpaper change, `otter-wallpaper` writes the current path per output to:
+## Wallpaper state
+
+On every wallpaper change, the daemon rewrites:
 
 ```
 $XDG_RUNTIME_DIR/otter-shell/wallpaper-state
 ```
 
-Format: one `output_name=path` line per output. [otter-lock](/desktop/otter-lock) reads this file for the lock screen background. [otter-theme-gen](/desktop/otter-theme-gen) uses the same state to build wallpaper-reactive themes.
+The file starts with a policy comment followed by one `output_name=path` line per output with an image:
+
+```
+# otter-theme-gen-palette: shared-primary
+DP-1=/usr/share/wallpapers/pika/mountain.jpg
+HDMI-A-1=/usr/share/wallpapers/pika/mountain.jpg
+```
+
+With `same_on_all_displays = true`, the first valid non-override output is the shared-primary output. With it disabled, the first valid output is the fallback primary. The state file is consumed by [otter-lock](/desktop/otter-lock), [otter-greeter](/desktop/otter-greeter), [otter-theme-gen](/desktop/otter-theme-gen), and capture tools. The daemon removes it on normal exit and catchable shutdown signals.
+
+Theme Gen still chooses its source by `primary_output`, or by lexicographic output name when that setting is empty. It generates one global color layer, not one palette per display.
 
 ## Niri overview
 
-With `overview_enabled = true`, it creates a blurred layer surface with namespace `otter-wallpaper-overview`. Add to your Niri config:
+With `overview_enabled = true`, `otter-wallpaper` creates a blurred layer surface per output with namespace `otter-wallpaper-overview`. Add this rule to your Niri config:
 
 ```kdl
 layer-rule {
@@ -72,8 +90,8 @@ layer-rule {
 }
 ```
 
-That surface is Niri's own overview backdrop. The Otter Shell overlay is a separate app: [otter-overview](/desktop/otter-overview).
+That surface is Niri's overview backdrop. The Otter Shell overlay is a separate app: [otter-overview](/desktop/otter-overview).
 
 ## Hot reload
 
-Config and theme changes apply through inotify, with no restart. Reload keeps the current wallpaper.
+The daemon watches its config and the complete theme graph through inotify, including atomic replacement of `otter-wallpaper.conf`. A malformed edit keeps the last valid config, current wallpaper, and active theme. Changing `overview_enabled` creates or destroys overview surfaces while the daemon is running.

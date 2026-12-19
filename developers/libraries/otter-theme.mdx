@@ -1,7 +1,7 @@
 ---
 title: "otter-theme"
 sidebarTitle: "otter-theme"
-description: "Semantic otr theme values, 11 color presets, loading, and graph watching."
+description: "Semantic otr theme values, 12 color presets, loading, and graph watching."
 ---
 
 `otter-theme` is the visual system every Otter Shell app draws with. A `Theme` has four independent layers: `colors`, `layout`, `spacing` and `globals`. Apps read semantic roles and metrics from it and never branch on a palette or layout name.
@@ -33,14 +33,14 @@ A `Theme` owns its text fields, so release it with `deinit()`. `clone(alloc)` gi
 | Module | Purpose |
 | --- | --- |
 | `theme` | `Theme`, `Colors`, `Layout`, `Spacing`, `Globals` and the semantic methods |
-| `presets` | The 11 built-in color palettes |
+| `presets` | The 12 built-in color palettes |
 | `profiles` | The `current` and `bank` layouts and the three spacing scales |
 | `loader` | Read `theme.conf` and its layer files |
 | `theme_watcher` | Hot reload for the theme and its layer files |
 | `color_contrast` | WCAG relative luminance and contrast ratio |
 | `syntax` | Code colors derived from the color roles |
 
-There are 11 color presets. Islands is the `bar_islands` global and works with any of them.
+There are 12 color presets, including `otter-light`. Islands is the `bar_islands` global and works with any of them.
 
 ## Lua
 
@@ -62,6 +62,8 @@ local padding = t.spacing.tiny
 ```
 
 `subscribe` calls your function after a change that loaded. A broken edit keeps the previous theme and calls nobody.
+
+`theme.get()` includes an `appearance` table alongside the raw `colors` table. It contains the shared derived roles that controls use for surfaces, text, selection and status, including `card`, `raised`, `inset`, `hover`, `selected_text`, `link` and `line`.
 
 ## Reference pages
 

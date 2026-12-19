@@ -165,7 +165,7 @@ The table below lists the modules that the examples on this page use, with the c
 
 ### Theme
 
-`theme.get()` returns the resolved theme as plain tables: `colors`, `layout`, `spacing`, `globals`, and `tokens`. Colors are `0xRRGGBBAA` integers that `sd.*` accepts. `subscribe(f)` calls `f(generation)` after the theme files change and the new theme has loaded. A broken theme edit keeps the previous theme and calls no subscriber.
+`theme.get()` returns the resolved theme as plain tables: `colors`, `appearance`, `layout`, `spacing`, `globals`, and `tokens`. `appearance` contains the derived shared color roles. Colors are `0xRRGGBBAA` integers that `sd.*` accepts. `subscribe(f)` calls `f(generation)` after the theme files change and the new theme has loaded. A broken theme edit keeps the previous theme and calls no subscriber.
 
 This is from `examples-counter` in `otter-examples/otr/plugins/`:
 

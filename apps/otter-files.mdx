@@ -44,6 +44,14 @@ You can drop files in the window they came from, in another `otter-files` window
 
 Open in Terminal follows `xdg-terminal-exec`, keeps the selected folder as the child working directory, and falls back to [otter-term](/apps/otter-term) when that helper is missing.
 
+## Search
+
+Typing in the file pane starts **Focus match** typeahead. Prefix matches come before matches inside a name. Use Up and Down, or <kbd>Ctrl+Shift+G</kbd> and <kbd>Ctrl+G</kbd>, to cycle matches. Press Enter to open the selected item. Escape or a 1.5-second pause ends typeahead without changing the selection. <kbd>Ctrl+F</kbd> keeps search open.
+
+Set `search_find_mode` to `filter` for live filtering in the current folder, or `recursive` for a debounced search below the current folder. Set `search_results_enabled = true` to enable **Subfolders** search with <kbd>Ctrl+Shift+F</kbd> while keeping another default mode. Archives and Trash use folder filtering. Recursive results show each item's relative path and discard results from older queries when you start a new one.
+
+`search_fuzzy = true` adds ordered-subsequence and one- or two-edit typo matches. Exact, prefix, and substring matches still rank first. In recursive mode, `search_sort_by_depth = true` prefers shallower paths and folders first.
+
 ## Folder icons
 
 An explicit `icon_theme` in [theme.conf](/configuration/themes) takes priority. Leave it empty to follow desktop GTK/KDE icon preferences, including the generated Papirus folder theme selected by [otter-theme-gen](/desktop/otter-theme-gen).
@@ -121,6 +129,10 @@ restore_session = false
 confirm_delete = true
 confirm_permanent_delete = true
 confirm_empty_trash = true
+search_find_mode = focus       # focus, filter or recursive
+search_results_enabled = false # enable Ctrl+Shift+F for Subfolders search
+search_sort_by_depth = true
+search_fuzzy = false
 ```
 
 Set `expand_places = true` to start each window with all Places visible. Set `thumbnail_policy` to `local_only` or `never` to opt out of remote thumbnails.

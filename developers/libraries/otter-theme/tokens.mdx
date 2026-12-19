@@ -30,6 +30,10 @@ Import `otter_theme.theme`. `Theme` has four sections:
 | `border` | Dividers and outlines |
 | `success`, `warning`, `danger` | Status colors |
 
+`Colors.appearance()` derives shared roles from these twelve values. The `Appearance` value has `window`, `sidebar`, `card`, `raised`, `inset`, `hover`, `selected`, `fg`, `muted`, `disabled`, `accent`, `on_accent`, `selected_text`, `link`, `line`, `success`, `warning`, `danger` and `shadow`. It applies readable foreground alternatives and consistent derived tints once, so controls can use the same roles across palettes.
+
+The default layout uses `theme.default_control_radius` of 8 logical pixels and `theme.default_panel_radius` of 12. A selected layout file can override those values.
+
 ## Semantic methods
 
 Call these on a borrowed theme. They hold the opacity and structure rules, so each app applies them the same way.
@@ -92,7 +96,7 @@ std.io.printf("{} {}\n", .{ @tag_name(bank.layout.indicator), bank.spacing.row_h
 
 ## Lua snapshot
 
-`otter.theme.get()` returns `{ generation, colors, layout, spacing, globals, tokens }`. `tokens` holds the results of the semantic methods, such as `tokens.bar_background` and `tokens.label_size`. Colors are `0xRRGGBBAA` integers, the form `otter.sd` drawing calls take.
+`otter.theme.get()` returns `{ generation, colors, appearance, layout, spacing, globals, tokens }`. `appearance` holds the derived roles listed above. `tokens` holds the results of the semantic methods, such as `tokens.bar_background` and `tokens.label_size`. Colors are `0xRRGGBBAA` integers, the form `otter.sd` drawing calls take.
 
 ```lua
 local theme = require("otter.theme")

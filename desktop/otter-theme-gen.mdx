@@ -1,10 +1,10 @@
 ---
 title: "otter-theme-gen"
 sidebarTitle: "Theme generator"
-description: "Wallpaper-reactive themes for Otter Shell. Extracts palette colors from your wallpaper and writes generated-colors.conf."
+description: "Wallpaper-reactive colors for Otter Shell, with OLED options and templates for other apps."
 ---
 
-`otter-theme-gen` watches your wallpaper and writes matching colors to `generated-colors.conf`. It ships in the `otter-shell` metapackage. Configure it from the **Theme Gen** tab in [otter-settings](/desktop/otter-settings), or edit `otter-theme-gen.conf` by hand.
+`otter-theme-gen` watches the wallpaper state published by [otter-wallpaper](/desktop/otter-wallpaper), extracts a palette, and writes `generated-colors.conf`. It ships in the `otter-shell` metapackage.
 
 ## Usage
 
@@ -12,22 +12,24 @@ description: "Wallpaper-reactive themes for Otter Shell. Extracts palette colors
 otter-theme-gen
 ```
 
-Autostart it with [otter-wallpaper](/desktop/otter-wallpaper). Theme generation needs wallpaper state from `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state`.
+Start it after `otter-wallpaper` so the wallpaper state file exists:
 
 ```bash
 otter-wallpaper &
 otter-theme-gen &
 ```
 
-See [Session setup](/desktop/session-setup).
+The [Theme Gen](/desktop/otter-settings#theme-gen-tab) tab in Settings edits the same config. See [Session setup](/desktop/session-setup).
 
 ## How it works
 
-1. [otter-wallpaper](/desktop/otter-wallpaper) writes the current image path per output to `wallpaper-state`.
-2. `otter-theme-gen` reads that file, extracts a palette, and updates `~/.config/otter-shell/generated-colors.conf`.
-3. Apps watching the theme import graph pick up the new colors. [otter-term](/apps/otter-term) hot-reloads shared theme changes without a restart.
+1. `otter-wallpaper` publishes one path per output in `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state`.
+2. Theme Gen chooses the configured `primary_output`, or the lexicographically first output when that setting is empty or missing.
+3. It samples that image, writes the twelve semantic roles to `generated-colors.conf`, and updates enabled templates.
 
-If the wallpaper hash has not changed, the daemon skips the work.
+One global theme cannot hold a separate palette for each output. Per-output wallpaper rendering remains the wallpaper daemon's job. Theme Gen skips work when the wallpaper hash has not changed and reloads its config, the theme graph, and wallpaper state while running.
+
+Theme Gen never rewrites root `theme.conf`. It writes the generated color layer atomically. If root selects a manual color file, templates use those resolved manual colors. If root selects `generated-colors.conf`, templates use the generated layer. Templates never feed colors back into the generated palette.
 
 ## Configuration
 
@@ -38,62 +40,86 @@ Generated color layer: `~/.config/otter-shell/generated-colors.conf`
 ```conf
 enabled = true
 mode = dark
-islands_mode = false
 strategy = material_you
 contrast = 0.7
 vibrancy = 0.6
-global_opacity = 96
+surface_tint = balanced
+oled = false
+oled_pure_black_terminals = true
+oled_soft_foreground = false
+primary_output = ""
 ```
 
-| Key              | Default        | Description                                                                   |
-| ---------------- | -------------- | ----------------------------------------------------------------------------- |
-| `enabled`        | `true`         | Turn wallpaper-reactive theming on or off                                     |
-| `mode`           | `dark`         | `dark` or `light` palette                                                     |
-| `islands_mode`   | `false`        | Make the Bar rail transparent and give each section its own generated surface |
-| `strategy`       | `material_you` | Palette extraction style                                                      |
-| `contrast`       | `0.7`          | Palette contrast (0.0 to 1.0)                                                 |
-| `vibrancy`       | `0.6`          | Palette vibrancy (0.0 to 1.0)                                                 |
-| `global_opacity` | `96`           | Panel and surface opacity (0 to 100)                                          |
+| Key | Default | Description |
+| --- | --- | --- |
+| `enabled` | `true` | Watch wallpaper state and regenerate colors. |
+| `mode` | `dark` | Generate a dark or light palette. |
+| `strategy` | `material_you` | `material_you`, `analogous`, `vibrant`, `monochromatic`, `direct`, or `temperature`. |
+| `contrast` | `0.7` | Role separation, clamped to `0..1`. |
+| `vibrancy` | `0.6` | Generated chroma, clamped to `0..1`. |
+| `surface_tint` | `balanced` | Wallpaper influence on neutral surfaces: `neutral`, `balanced`, or `tonal`. |
+| `oled` | `false` | Enable the dark OLED window treatment. |
+| `oled_pure_black_terminals` | `true` | Use pure-black backgrounds in enabled terminal templates while OLED is active. |
+| `oled_soft_foreground` | `false` | Cap bright foreground roles in dark OLED output. |
+| `primary_output` | empty | Output whose wallpaper drives the global palette. Empty uses the lexicographically first output. |
 
-`strategy` options: `material_you`, `analogous`, `vibrant`, `monochromatic`, `direct`, `temperature`.
+`surface_tint` uses no wallpaper chroma for `neutral`, a restrained amount for `balanced`, and a stronger tint for `tonal`. It does not change layout or spacing.
 
-With `islands_mode = true`, gaps between Bar sections stay clear. When blur is enabled, each section clips blur to its own surface.
+## OLED dark mode
+
+OLED mode applies only when `mode = dark`. It anchors the application window and background at black while keeping cards, raised controls, selected states, and outlines distinct. It is not an all-black palette.
+
+Terminal backgrounds are controlled separately. With `oled_pure_black_terminals = false`, terminal templates keep a slightly lifted background even though the Otter window remains black. `oled_soft_foreground` reduces bright text to limit bloom on OLED panels.
+
+Light mode is never forced to black. Settings disables OLED-dependent controls outside Dark mode but keeps their saved values, so switching back to Dark restores them.
+
+## One-shot palette extraction
+
+`otter-theme-gen-cli` extracts one image without writing config or template files:
+
+```bash
+otter-theme-gen-cli wallpaper.png
+otter-theme-gen-cli --oled wallpaper.png
+otter-theme-gen-cli --soft-foreground wallpaper.png
+otter-theme-gen-cli --quiet wallpaper.png
+```
+
+Pass the image file itself, not a symbolic link. `--soft-foreground` also enables OLED. The command uses Material You, dark mode, contrast `0.7`, vibrancy `0.6`, and the default balanced surface tint. Without `--quiet`, it prints `primary`, `secondary`, `tertiary`, `surface`, and `on_surface` as hex values to stderr.
 
 ## Template outputs
 
-Optional template keys rewrite third-party config files when colors change. Templates start disabled. Turn on only the apps you want synced.
+Template entries use `template_<name>_enabled`, `template_<name>_target`, and `template_<name>_source` keys. All shipped templates start disabled. Enable only targets you want Theme Gen to rewrite.
+
+Templates cover terminals, GTK, Hyprland, Zoolander, `bottom`, btop, KDE color schemes, Papirus folder colors, and other supported apps. Representative outputs include:
 
 ```conf
-template_gtk3_enabled = true
-template_hyprland_enabled = true
-template_kcolorscheme_enabled = true
-template_papirus_colors_enabled = true
+template_otter_term_enabled = true
+template_otter_term_target = ~/.config/otter-shell/otter-term.conf
+template_otter_term_source = otter-term.conf
+
+template_zoolander_enabled = true
+template_zoolander_target = ~/.config/zoolander/otter-theme.lua
+template_zoolander_source = zoolander.lua
 ```
 
-Shipped templates cover terminals, GTK, Hyprland (`~/.config/hypr/otter-theme.lua`), Zoolander (`~/.config/zoolander/otter-theme.lua`), `bottom`, btop, KDE color schemes, Papirus folder colors, and more. Toggle them in the **Theme Gen** tab in otter-settings.
-
-### Zoolander borders
-
-Set `template_zoolander_enabled = true` to write `~/.config/zoolander/otter-theme.lua`. It defaults to `false`, like the other compositor templates. The file makes one `zl.set_window_style` call: active borders use the primary color and inactive borders use the surface color. It writes both ends of each border gradient, so a gradient set earlier in `init.lua` does not survive a theme change.
-
-Theme Gen does not edit your Zoolander config. Load the file from `~/.config/zoolander/init.lua` yourself:
+The Zoolander template writes one `zl.set_window_style` call. Active borders use the primary color, inactive borders use the surface color, and both ends of each gradient are written. Theme Gen does not edit `init.lua`; load it there:
 
 ```lua
 require("otter-theme")
 ```
 
-Zoolander reloads when a top-level `.lua` file in its config directory changes. See [Configuring Zoolander](/zoolander/configuring/overview).
+Zoolander reloads when a top-level Lua file in its config directory changes. See [Configuring Zoolander](/zoolander/configuring/overview).
 
-### KDE color schemes
+Enable `template_papirus_colors_enabled` to create a user-owned `Otter-Papirus-*` icon theme for GTK and Qt. It inherits installed Papirus icons and does not write under `/usr/share` or require root privileges. Papirus must already be installed.
 
-Enable `template_kcolorscheme_enabled` to write `~/.local/share/color-schemes/Otter.colors` and sync related keys through `kdeglobals`. When KDE CLI tools are installed, the daemon can refresh the live session too.
+Before overwriting a template target, Theme Gen saves a first backup under `~/.local/share/otter-shell/theme-gen/backups/<name>.bak`. It keeps that first backup across later updates. If backup creation fails, it skips the target. An unreadable or malformed terminal config is not reset to defaults.
 
-### Papirus folder colors
+Templates can use `{{meta.strategy}}`, `{{meta.mode}}`, `{{meta.wallpaper_path}}`, and `{{meta.oled}}`. `meta.oled` is the effective state, so it is `false` in Light mode even when `oled = true` is saved.
 
-Enable `template_papirus_colors_enabled` to create and select a user-owned `Otter-Papirus-*` icon theme for GTK and Qt. It inherits installed Papirus icons and points folder names at the closest Papirus color variant. This requires no root privileges and does not write under `/usr/share`. Papirus must already be installed.
+## KDE and MangoWM integration
 
-<Tip>`otter-theme-gen` never rewrites root `theme.conf`. It reads the selected profile and root overrides, then writes color keys only to `generated-colors.conf`.</Tip>
+Enable `template_kcolorscheme_enabled` to write `~/.local/share/color-schemes/Otter.colors` and related `kdeglobals` keys. Theme Gen can refresh the live KDE session when its CLI tools are installed.
 
-## Templates on disk
+Enable `template_mangowm_enabled` to write the MangoWM theme file. Theme Gen adds the matching `source=` line to MangoWM's main config once; this is the only template that edits an existing config outside its target.
 
 Installed templates live under `/usr/share/otter-shell/theme-gen/templates/`.

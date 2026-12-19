@@ -20,8 +20,10 @@ otter-weather --dry-run 51.5072 -0.1276   # print Open-Meteo URL without fetchin
 otter-weather --write-cache               # refresh bar widget cache
 otter-weather --write-cache /tmp/weather  # write the cache to a specific path
 otter-weather --watch 900 --write-cache   # refresh every 900 seconds
+otter-weather --once --write-cache       # refresh once, even if watch_seconds is set
 otter-weather --cache /path/to/cache      # print a cached forecast without HTTP
 otter-weather --layer                     # open 7-day popup from cache
+otter-weather --gui                       # open the forecast window
 ```
 
 City names resolve through Open-Meteo geocoding before the forecast fetch. A qualified name such as `Filey, UK` searches `Filey`, then filters candidates by country or admin region. A city or coordinates on the command line always win over the config file and `auto_location`.
@@ -34,9 +36,15 @@ The otter-bar weather widget reads from a bounded local cache file. Use `--write
 otter-weather --watch 900 --write-cache &
 ```
 
-The `--layer` flag opens the cached forecast in a small layer-shell popup that closes when clicked. Bind it to the bar widget button. The popup follows your theme, including Current and Bank profiles and generated colours, and reloads font, colour, radius, and border changes without restarting.
+The `--layer` flag opens the cached forecast in a small layer-shell popup that closes when clicked. It shows current conditions and up to six upcoming days, with lows, highs, rain chance, and wind in the cached units. The popup shrinks when the cache has fewer days or no data. Bind it to the bar widget button. It follows your theme, including Current and Bank profiles and generated colours, and reloads font, colour, radius, and border changes without restarting.
 
 <Note>Responses are capped at 128 KiB, so the cache file stays small and fetch time stays predictable.</Note>
+
+## Forecast window
+
+`otter-weather --gui` opens a decorated forecast window. All seven days fit at 420 × 360. Each day's temperature range uses one scale from the week's lowest low to its highest high. Wider windows add condition names and daily wind speeds.
+
+The window shows cached data while it refreshes in the background. If refresh fails, it keeps the previous forecast and reports the error in the footer. Press <kbd>Ctrl+R</kbd> to refresh, or <kbd>Escape</kbd> / <kbd>Ctrl+Q</kbd> to close. With `--gui --cache PATH`, refresh rereads the file without fetching or writing; a missing or invalid file leaves the previous forecast visible and reports the failed reload.
 
 ## Configuration
 

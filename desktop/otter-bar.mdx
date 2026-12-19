@@ -80,9 +80,18 @@ button_menu_command = otter-launcher
 
 # Do Not Disturb
 dnd_enabled = true
+
+# Clock
+clock_time_format = "%H:%M"
+clock_date_display = hover     # off, always or hover
+clock_date_format = "%d/%m/%Y" # strftime format, for example "%a %d %b"
 ```
 
 Widget color fields are optional. Omit them to inherit from [theme.conf](/configuration/themes). Saving `theme.conf` updates bar widget colors without editing `otter-bar.conf`.
+
+The bar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show the formatted date beside the time. `clock_date_format` accepts any supported `strftime` format, such as `%a %d %b`; the default is `%d/%m/%Y`. Clicking the clock still opens the calendar.
+
+To resize bar text, open **Appearance** in Settings and change **Globals** > **Font Size**.
 
 ### Section sizes
 
@@ -182,13 +191,15 @@ otter-weather --watch 900 --write-cache &
 
 Set coordinates in `~/.config/otter-shell/otter-weather.conf`. See [otter-weather](/apps/otter-weather).
 
+Click the weather chip to open its forecast. Use **Refresh**, or press Enter or Space, to fetch once even when the watcher is running. A failed fetch keeps the last forecast and shows **Retry**.
+
 ### Media widget
 
 When a track title is wider than `mpris_max_title_width` (default `300` pixels), it scrolls back and forth while the track plays. `mpris_marquee_fps` sets how many times a second the bar redraws that scroll. The default is `30`, and values from `1` to `255` work. A higher value looks smoother but costs more CPU while the title moves. In [otter-settings](/desktop/otter-settings), set it with the **Title Scroll FPS** slider on the **Media** tab of the **Bar** page.
 
 ### Calendar popover
 
-Left-click the clock to open the calendar popover. Click the bar or outside the popover to close it. The popover lists today's agenda lines from `~/.config/otter-shell/agenda`, one `YYYY-MM-DD text` entry per line. Set `clock_agenda_path` to read another file.
+Left-click the clock to open the calendar popover. Click the bar or outside the popover to close it. The popover reads the personal agenda and locally cached calendar subscriptions. Select a date to see its event count and agenda. Timed entries show their start time. Use Left/Right or Page Up/Page Down to browse months, Home to return to today, and Escape to close. The default personal agenda is `~/.config/otter-shell/agenda`, with one `YYYY-MM-DD text` or `YYYY-MM-DD HH:MM text` entry per line. Set `clock_agenda_path` to read another file.
 
 ## Dependencies
 

@@ -1,56 +1,68 @@
 ---
 title: "otter-greeter"
 sidebarTitle: "Display manager"
-description: "Wayland display manager with PAM login, fingerprint auth, and AccountsService user list."
+description: "Wayland display manager with PAM login, fingerprint auth, and AccountsService user lists."
 ---
 
-`otter-greeter` is the display manager. It runs before your user compositor session starts.
+`otter-greeter` is Otter Shell's display manager. It starts before your user compositor session and hosts the login UI on a separate greeter compositor.
 
 ## Components
 
-| Binary             | Role                                                                 |
-| ------------------ | -------------------------------------------------------------------- |
-| `otter-greeterd`   | Root daemon: PAM, logind seats, AccountsService, IPC, session launch |
-| `otter-greeter-ui` | Unprivileged Wayland login UI                                        |
+| Binary | Role |
+| --- | --- |
+| `otter-greeterd` | Root daemon for PAM, logind seats, AccountsService, IPC, and session launch. |
+| `otter-greeter-ui` | Unprivileged Wayland login UI hosted by the greeter compositor. |
 
-The greeter UI runs on [Zoolander](/zoolander/overview) by default, for the login screen only. Hyprland is the alternative greeter compositor. Your session compositor is separate.
+The default greeter compositor is [Zoolander](/zoolander/overview), for the login screen only. Hyprland is an alternative greeter compositor. Your user session uses its own compositor.
 
 ## Installation
 
-After `pikman install otter-shell`, enable the systemd service:
+Install the shell package and enable the display-manager service:
 
 ```bash
+pikman install otter-shell
 sudo systemctl enable otter-greeter.service
 ```
 
-The package installs:
+The package creates the dedicated `otter-greeter` system user and installs:
 
 - `/etc/otter-shell/otter-greeter.conf`
 - `/etc/otter-shell/otter-greeter-zoolander.lua`
 - `/etc/otter-shell/otter-greeter-hyprland.lua`
 - `/etc/pam.d/otter-greeter`
+- `/etc/pam.d/otter-greeter-fingerprint`
+- `/etc/pam.d/otter-greeter-greeter`
 - `/etc/pam.d/otter-greeter-autologin`
 - `/usr/lib/systemd/system/otter-greeter.service`
 
-Package install creates a dedicated system user named `otter-greeter`.
+The package also installs a theme skeleton under `/usr/share/otter-greeter/skel/otter-shell/`.
 
 ## Configuration
 
-Main config: `/etc/otter-shell/otter-greeter.conf`
+Main config: `/etc/otter-shell/otter-greeter.conf`. The greeter reads the system file only because it runs before a user session exists.
 
-| Setting            | Default                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| Greeter compositor | `/usr/bin/zoolander --config=/etc/otter-shell/otter-greeter-zoolander.lua`         |
-| Default session    | `zoolander`                                                                        |
-| Display VT         | `7`                                                                                |
-| State path         | `/var/lib/otter-greeter/state.conf`                                                |
-| Runtime sockets    | `/run/otter-greeter/<seat>.sock`                                                   |
+| Setting | Default |
+| --- | --- |
+| `greeter_user` | `otter-greeter` |
+| `greeter_command` | `/usr/bin/zoolander --config=/etc/otter-shell/otter-greeter-zoolander.lua` |
+| `default_session` | `zoolander` |
+| `vt` | `7` |
+| `wayland_sessions` | `/usr/share/wayland-sessions:/usr/local/share/wayland-sessions` |
+| `session_log` | `.local/state/otter-greeter/session.log` |
+| `enable_accountsservice` | `true` |
+| `enable_power_controls` | `true` |
+| `enable_fingerprint` | `false` |
+| `background_path` | empty, follow wallpaper state |
+| `background_blur` | `true` |
+| `autologin_enabled` | `false` |
+| State file | `/var/lib/otter-greeter/state.conf` |
+| Runtime socket | `/run/otter-greeter/<seat>.sock` |
 
-The greeter discovers Wayland sessions from configured `.desktop` directories. X11 sessions are ignored.
+Wayland sessions are discovered from the configured `.desktop` directories. X11 sessions are ignored. `seat_N_*` keys override compositor, session, and autologin settings for one logind seat.
 
 ### Greeter compositor
 
-`greeter_command` picks the compositor that hosts the login UI. `default_session` picks the session preselected at login:
+`greeter_command` selects the compositor that hosts the login UI. `default_session` selects the session shown first:
 
 ```conf
 # Hyprland alternative:
@@ -59,20 +71,45 @@ greeter_command = "/usr/bin/zoolander --config=/etc/otter-shell/otter-greeter-zo
 default_session = "zoolander"
 ```
 
-To host the greeter on Hyprland, comment out the Zoolander line and uncomment the Hyprland one. The daemon sets `XDG_CURRENT_DESKTOP=Zoolander` only for a Zoolander `greeter_command`; other compositors name themselves. Install `hyprland` first; the package only suggests it.
+Install Hyprland before selecting its command. The package suggests it but uses Zoolander by default. The daemon sets `XDG_CURRENT_DESKTOP=Zoolander` only when the greeter command runs Zoolander.
 
-`otter-greeter-zoolander.lua` is a greeter-only Zoolander config. It turns off XWayland, server-side decorations, borders, gaps, blur, and animations. Its `startup` handler launches `otter-wallpaper`, `otter-theme-gen`, and `otter-greeter-ui`. `otter-greeterd` sets `XDG_CURRENT_DESKTOP=Zoolander` in the greeter environment.
-
-With several monitors, the login screen shows on each of them. On Zoolander, typing goes to the one under the pointer, and the pointer starts in the middle of the [primary output](/zoolander/configuring/monitors#primary-output).
+The packaged compositor configs turn off desktop effects that are not useful on a login surface. Their startup handler launches `otter-wallpaper`, `otter-theme-gen`, and `otter-greeter-ui`.
 
 ## Authentication
 
-- PAM handles password authentication
-- Fingerprint auth is PAM-controlled (via fprintd when configured)
-- Autologin runs once per daemon process per seat; failure falls back to interactive login
-- Expired-password flows use PAM conversation prompts on the auth surface
-- User listing prefers AccountsService; falls back to `/etc/passwd` for normal login users
+- PAM handles password authentication, account checks, credentials, and session setup.
+- AccountsService supplies the user list when available; the daemon falls back to normal login users from `/etc/passwd`.
+- Autologin runs once per daemon process per seat. Failure falls back to interactive login.
+- Expired-password flows use PAM conversation prompts on the login surface.
 
-## Dependencies
+### Fingerprint login
 
-`otter-greeter` depends on `otter-wallpaper`, `otter-theme-gen`, `zoolander` (greeter compositor), `accountsservice`, and `adduser`. It suggests `hyprland` for the alternative greeter compositor. Because `otter-shell` depends on `otter-greeter`, installing the metapackage pulls in `zoolander` through this dependency.
+Enable the administrator-owned setting in [otter-settings](/desktop/otter-settings): **Greeter** → **Enable fingerprint**. The equivalent config is:
+
+```conf
+enable_fingerprint = true
+```
+
+Enroll a fingerprint first. Select a user, then click **Fingerprint** or press **F8**. **Login** remains available for password authentication. Each scan waits at most ten seconds.
+
+The daemon selects the fixed `otter-greeter-fingerprint` PAM service only when `enable_fingerprint` permits it. A status message from fprintd in the UI never grants login by itself. PAM authentication and account checks still have to succeed. The lock screen's fingerprint setting is separate.
+
+## Greeter background and theme
+
+`background_path` selects one image readable by the `otter-greeter` user. Leave it empty to follow the per-output paths in `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state`. `background_blur` controls the downsampled wallpaper behind the login surface and defaults to enabled. The UI watches wallpaper state, so a running greeter can follow wallpaper changes.
+
+The greeter uses `theme.conf` in the greeter account, not the account selected for login. The packaged root selects:
+
+```conf
+colors_path = "generated-colors.conf"
+layout_path = "layouts/current.conf"
+spacing_path = "spacing/standard.conf"
+```
+
+The greeter compositor starts `otter-theme-gen`, which updates `generated-colors.conf` from the greeter wallpaper. A custom color path or color layer in the greeter account takes precedence, so check that `theme.conf` if colors stop following the wallpaper. Theme changes reload from the root and its selected layers; invalid edits keep the last valid theme.
+
+Package upgrades preserve greeter theme overrides. The installed `greeter-theme-seed.sh` helper fills missing skeleton files and refreshes only known stock files. It does not replace a changed, linked, or unsafe path.
+
+## Settings integration
+
+The **Greeter** page in [otter-settings](/desktop/otter-settings) edits `/etc/otter-shell/otter-greeter.conf`. Settings can save directly when permitted or ask for administrator authorization. Background changes apply on the next greeter UI start.

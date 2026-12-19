@@ -137,6 +137,8 @@ fn search_box() void {
 
 Feed it committed text with `commit_text` and composition text with `set_preedit`. `otter_ui.text_edit` and `otter_ui.text_box` add key handling and multi-line editing.
 
+`TextInputSpec.padding` defaults to 6 logical pixels on the top and bottom and 12 on each side (`TextInputSpec.inset`). For custom drawing, `drawing.input.InputBoxStyle.padding_edges` overrides its uniform `padding`, and `wrap_width(width)` reports the text width after insets and borders. `input_box` and `wrapping_input_box` return the painted caret `Rect`; use it to place an IME popup. They measure text and map pointer positions with the command list's exact scale factor.
+
 ### Password fields
 
 Lock, greeter, polkit and keyring prompts share one key map, so that they behave the same.
@@ -175,4 +177,4 @@ A bar widget can also export `tooltip`, which returns the rows of its hover text
 
 ## Source reference
 
-`otr/ui_frame.otr`, `otr/ui_frame_types.otr`, `otr/scroll_view.otr`, `otr/input_buffer.otr`, `otr/auth_input.otr`, `otr/focus_ring.otr` in the component repository.
+`otr/ui_frame.otr`, `otr/ui_frame_types.otr`, `otr/ui_frame_spec.otr`, `otr/scroll_view.otr`, `otr/input_buffer.otr`, `otr/drawing/input.otr`, `otr/auth_input.otr`, `otr/focus_ring.otr` in the component repository.

@@ -1,19 +1,33 @@
 ---
 title: "otter-cal"
 sidebarTitle: "Calendar"
-description: "Print a month grid and agenda list to stdout. Works with bar clock popovers and plain-text agenda files."
+description: "Calendar window and month-grid CLI with agenda files and iCalendar subscriptions."
 ---
 
-`otter-cal` prints a month grid and a bounded agenda list to stdout. That is what the status bar clock shows when you left-click it. Today's date uses your theme accent color. You can also pipe the output into any bar or launcher that displays text, or run it in a terminal.
+`otter-cal --gui` opens Calendar. Running `otter-cal` without `--gui` prints a month grid and its agenda to stdout. Weeks start on Monday. The calendar window starts on today, and you can select any date to see its events.
 
 ## Usage
 
 ```bash
+otter-cal --gui
+otter-cal --gui ~/calendar.ics
 otter-cal                                              # current month
 otter-cal --month 2026-06                              # specific month
 otter-cal --today 2026-06-05 --agenda ~/.config/otter-shell/agenda  # with agenda file
 otter-cal --next 1                                     # next month
 ```
+
+## Calendar window
+
+Arrow keys select a date. Page Up and Page Down change month, Ctrl+Page Up and Ctrl+Page Down change year, and Home returns to today. A dot marks dates with events. Timed events show their start time; all-day events are labelled separately. Use the event arrows or the mouse wheel to see more entries on a busy day.
+
+In **My calendar**, press Ctrl+N to add a personal event. Enter saves it to the local agenda and Escape cancels. Press Ctrl+O to open a local schedule through [otter-files](/apps/otter-files). External schedules are read-only.
+
+## Connect a calendar
+
+Open **Calendars**, choose **Connect calendar**, and paste an iCalendar subscription link. HTTPS is required; `webcal://` links are upgraded to HTTPS. Calendar stores up to six feeds and keeps the last valid download in its cache for offline use. The link is stored locally, so treat a private URL like a password.
+
+Calendar reads all-day and timed events, named time zones, and common daily, weekly, monthly, and yearly repeats. Complex recurrence rules, such as the last Friday of a month, are not supported.
 
 ## Agenda file format
 
@@ -22,13 +36,20 @@ Each line has a date in `YYYY-MM-DD` format, a space, and the event description.
 ```text
 2026-06-15 Team retrospective
 2026-06-20 Release day
+2026-06-21 09:30 Design review
 ```
+
+Use a 24-hour time after the date. Entries without a time are all-day events.
 
 Pass the file path with `--agenda`, or set `agenda_path` in the config file.
 
 ## Bar integration
 
-The Otter Shell status bar clock runs a command on left-click. The default is `otter-cal`, which opens the calendar popover inline. Override it with `clock_calendar_command` in your bar configuration:
+The Otter Shell status bar and taskbar clock popovers read the personal agenda and locally cached calendar subscriptions. Click a date to see its agenda, use Left/Right or Page Up/Page Down to browse months, and press Escape to close. Set `clock_agenda_path` in bar configuration to use another agenda file.
+
+The standalone CLI uses `agenda_path` or an explicit `--agenda` argument. `--agenda` reads one local file; `agenda_path` also combines the personal file with locally cached subscriptions.
+
+The bar's calendar command can still be overridden with `clock_calendar_command`:
 
 ```conf
 clock_calendar_command = "otter-cal"

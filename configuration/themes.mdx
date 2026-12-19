@@ -1,10 +1,10 @@
 ---
 title: "Themes and colors"
 sidebarTitle: "Themes"
-description: "Choose independent color, layout, and spacing layers in Otter Shell v0.13.12, with shared fonts and appearance settings."
+description: "Choose independent color, layout, and spacing layers in Otter Shell, with shared fonts and appearance settings."
 ---
 
-Use **Theme** in [otter-settings](/desktop/otter-settings) to choose a color scheme, layout, and spacing scale independently. Running applications share the resolved `otter-theme` graph.
+Use **Appearance** in [otter-settings](/desktop/otter-settings) to choose colors, layout, and spacing independently. Running applications share the resolved `otter-theme` graph.
 
 ```bash
 otter-settings
@@ -25,6 +25,7 @@ icon_coloring = true
 opacity = 100
 blur = false
 bar_islands = false
+use_desktop_colors = true
 ```
 
 Absolute paths, `~/` paths, and paths relative to the root theme file are supported. Settings preserves custom layer paths when you edit an unrelated field.
@@ -34,7 +35,7 @@ Absolute paths, `~/` paths, and paths relative to the root theme file are suppor
 | Colors  | Twelve semantic color roles                                                  |
 | Layout  | Shape, radii, indicators, dock anatomy, decorations, and window buttons      |
 | Spacing | Density, control and row heights, bar height, titlebar height, and icon size |
-| Globals | Selected paths, font, icon theme, opacity, blur, and bar islands             |
+| Globals | Selected paths, font, icon theme, opacity, blur, bar islands, and desktop colors |
 
 User `theme.conf` takes precedence over `/etc/otter-shell/theme.conf`; compiled defaults provide the final fallback. The loader also supports migrating older flat theme files. For new configuration, use the selected layer files instead of obsolete `colors_*`, `icons_theme`, `csd_*`, or `transparency_background_blur` root keys.
 
@@ -57,13 +58,13 @@ warning = "#d4a64a"
 danger = "#e56b72"
 ```
 
-Settings has 11 built-in color presets: Otter Shell, Catppuccin Mocha/Latte/Frappe/Macchiato, Nord, Gruvbox Dark/Light, Dracula, Tokyo Night, and One Dark. A preset writes `preset-colors.conf` and selects it through `colors_path` without replacing layout or spacing.
+Settings has 12 built-in color presets: Otter Shell, Catppuccin Mocha/Latte/Frappe/Macchiato, Nord, Gruvbox Dark/Light, Dracula, Tokyo Night, One Dark, and Otter Light. A preset writes `preset-colors.conf` and selects it through `colors_path` without replacing layout or spacing.
 
-**Islands** is the `bar_islands` global, not a twelfth color preset.
+**Islands** is the `bar_islands` global, not a color preset.
 
 ## Layout and density
 
-Choose **Current** or **Bank** as layout. Current uses 4 px standalone control and panel radii. Bank uses status markers, 2 px control radii, 6 px panel radii, a wider navigation column, and a dock panel. Layout selection does not replace your colors. Generic list selection uses tonal fill rather than adding a second focus indicator.
+Choose **Current** or **Bank** as layout. Current uses 8 px control radii and 12 px panel radii. Bank uses status markers, 2 px control radii, 6 px panel radii, a wider navigation column, and a dock panel. Layout selection does not replace your colors. Generic list selection uses tonal fill rather than adding a second focus indicator.
 
 Choose **Compact**, **Standard**, or **Spacious** for density. Changing colors does not change these dimensions. For custom layout files, supported fields include:
 
@@ -102,20 +103,34 @@ Blur is off by default and is not required by either layout. Unsupported composi
 
 Some compositors, including Zoolander and Hyprland, blur a window only when it asks. With `blur = true`, Files, Settings, Monitor, Shot, Assistant, the PikaOS installer, First Setup, and Welcome request `ext-background-effect` blur behind the whole window. Terminal and Packages do the same. These apps draw their background with the theme's surface opacity, so the blur shows through.
 
+## Desktop colors
+
+When **Use desktop colors** is enabled and the session exposes a readable palette, Otter Shell can use colors from KDE `kdeglobals`, GNOME/libadwaita, COSMIC, or the GTK fallback. The setting changes effective colors only. It does not overwrite your selected Otter palette or custom layer files. Turn it off to use the selected Otter colors again.
+
 ## App overrides
 
-Apps can override selected theme values in their own config. Missing optional color keys inherit the shared theme. Settings marks present overrides with **App override** and offers **Reset** to remove only that key.
+Apps can override selected theme values in their own config. Missing optional color keys inherit the shared theme. Settings marks an inherited value as **Follows the theme** and a present value as **Overrides the theme**. Use that row's **Reset** to remove only the app key and restore inheritance.
 
 Do not assume that an empty string has the same meaning for every field. Use Settings or the application's documented config schema.
 
+## Custom layers
+
+When you edit a color, layout, or spacing token in Settings, it writes the edited section to `custom-colors.conf`, `custom-layout.conf`, or `custom-spacing.conf`. `theme.conf` selects those files instead of copying resolved values into the root. A custom palette saved from the Appearance page lives under `~/.config/otter-shell/themes/<name>.conf`.
+
 ## Wallpaper-reactive colors
 
-[otter-theme-gen](/desktop/otter-theme-gen) watches the wallpaper state from [otter-wallpaper](/desktop/otter-wallpaper) and writes `generated-colors.conf`. Select that file as the color source through Settings. Generated colors do not replace layout, density, typography, or decoration choices.
+[otter-theme-gen](/desktop/otter-theme-gen) watches the wallpaper state from [otter-wallpaper](/desktop/otter-wallpaper) and writes `generated-colors.conf`. Select **Wallpaper** as the color source through Settings. Generated colors do not replace layout, density, typography, or decoration choices.
 
 The **Theme Gen** tab controls the generator and optional templates for other apps. Hyprland template output uses `~/.config/hypr/otter-theme.lua` and Zoolander template output uses `~/.config/zoolander/otter-theme.lua`; enabling a template does not configure your compositor's imports for you.
+
+## Legacy migration
+
+The loader migrates an old import-based or flattened `theme.conf` once. It resolves imports before applying explicit overrides and ignores comments, then stages `theme.conf.legacy`, `custom-colors.conf`, `custom-layout.conf`, and `custom-spacing.conf` with private permissions before replacing the root file last. The root keeps its existing permissions.
+
+Migration leaves malformed or linked legacy roots unchanged. It never overwrites conflicting files. Move a conflict aside before retrying. A retry accepts private, byte-identical output left by an interrupted migration.
 
 ## Hot reload
 
 Long-running applications watch `theme.conf` and the selected color, layout, and spacing files. Saving a valid edit refreshes the theme. A failed reload retains the previous valid theme rather than publishing partial state.
 
-Normal reads of layered themes do not rewrite files. Loading an older flat theme can perform a one-time migration: the loader keeps a `.legacy` backup, writes custom color/layout/spacing files, and updates the root to select them. Settings and Theme Gen own intentional normalization and later theme changes. See [Configuration overview](/configuration/overview) for app-specific reload behavior.
+Normal reads of layered themes do not rewrite files. Settings and Theme Gen own intentional normalization and later theme changes. Invalid selected layers keep the last valid theme instead of publishing partial colors. See [Configuration overview](/configuration/overview) for app-specific reload behavior.

@@ -194,7 +194,8 @@ end,
 menu = function(state, screen_w)
   return {
     { kind = "item", id = "refresh", label = "Refresh", depth = "0",
-      enabled = "1", submenu = "0", selected = "0", open = "0" },
+      enabled = "1", submenu = "0", selected = "0", open = "0",
+      detail = "Connected", min_label_width = "120" },
   }
 end,
 menu_activate = function(id)
@@ -237,6 +238,8 @@ A menu record has these fields:
 | `open`     | `"1"` on the item whose submenu is open.                    |
 | `toggle`   | `"checkmark"` or `"radio"` to draw a native marker.         |
 | `checked`  | `"1"` when the marker is set.                               |
+| `detail`   | Optional right-aligned secondary text.                      |
+| `min_label_width` | Optional decimal width reserved for the label, in logical pixels. Values are 0 through 255. |
 
 `state` is `"submenu"` while the menu shows a submenu panel. `screen_w` is the output width, or zero when the host does not know it. The menu closes after `menu_activate` unless the record says `close = "0"`.
 

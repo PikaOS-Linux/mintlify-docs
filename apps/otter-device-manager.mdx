@@ -18,7 +18,7 @@ It needs `cfhdb`, `otter-pkg`, `pkexec`, the PCI and USB ID databases, NetworkMa
 
 The sidebar groups devices by class: the DMI strings (the chassis), PCI functions, USB devices, and Bluetooth devices. Each row shows the device's bus ID and status.
 
-A device page shows its values: status, driver, bus ID, and vendor, device, and product IDs. Bluetooth devices also show paired, connected, trusted, blocked, adapter, address, and modalias. The page has controls for the device:
+A device page shows its values: status, driver, bus ID, and vendor, device, and product IDs. The chassis page groups BIOS, board, and product details into separate cards. Bluetooth devices also show paired, connected, trusted, blocked, adapter, address, and modalias. The page has controls for the device:
 
 PCI and USB devices have **Start**, **Stop**, **Enable**, and **Disable**, which run cfhdb's sysfs helper through `pkexec`. Bluetooth devices have **Pair**, **Connect**, **Disconnect**, **Trust**, **Untrust**, **Block**, and **Unblock**, through BlueZ. If a control fails, a dialog opens.
 
