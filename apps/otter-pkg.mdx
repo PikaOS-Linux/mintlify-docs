@@ -1,16 +1,19 @@
 ---
 title: "otter-pkg"
 sidebarTitle: "Packages"
-description: "Graphical Debian package manager with app discovery, per-action reviews, updates, and polkit elevation."
+description: "Software centre for apt packages, Flatpak apps, web apps, and AppImages, with a review before every change."
 ---
 
-`otter-pkg` is a graphical package manager for Debian-family systems. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
+`otter-pkg` is the software centre for Debian-family systems. It installs and updates apt packages, Flatpak apps, web apps, and AppImages from one window. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
 
 ## Usage
 
 ```bash
 otter-pkg
 otter-pkg path/to/file.deb
+otter-pkg path/to/App.AppImage
+otter-pkg path/to/app.flatpakref
+otter-pkg appstream://org.mozilla.firefox
 otter-pkg --tray
 otter-pkg --updates
 ```
@@ -19,14 +22,21 @@ Launch from [otter-launcher](/desktop/otter-launcher) or the **Otter Packages** 
 
 Use `otter-pkg path/to/file.deb` to open a local package in a separate review window. The page shows its facts without permission. Choose **Install** only for a file you trust because its scripts can run as root. While it installs, the page shows progress and the installer's last line; full output is under **Show details**.
 
+AppImages, Flatpak files, and links open in the same kind of review window. See [Open files and links](#open-files-and-links).
+
 ## Places and search
 
-The sidebar has three places and **Settings**:
+The sidebar has six places and **Settings**:
 
 - **Discover** shows AppStream apps as cards. Category chips filter them. Search lists apps and packages together, with apps first. Start a query with `?` for apt patterns.
 - **Installed** lists your apps, **All packages**, **Paused**, and **Needs help**.
-- **Updates** shows the update summary, per-update actions, **Recent activity**, and **Clean up** when installed packages are no longer needed. System package updates appear in one row.
+- **Updates** shows the update summary, per-update actions, **Recent activity**, and **Clean up** when installed packages are no longer needed. System package updates appear in one row. Flatpak and AppImage updates follow the packages under their own headings.
+- **Flatpak** browses, installs, and removes Flatpak apps. See [Flatpak apps](#flatpak-apps).
+- **Web Apps** turns websites into apps with their own menu entries. See [Web apps](#web-apps).
+- **AppImages** adds AppImage files to the app menu and keeps them updated. See [AppImages](#appimages).
 - **Settings** controls recommended extras, unused-package cleanup, and in-app help. Its recommended-extras choice persists between runs.
+
+The Flatpak, Web Apps, and AppImages pages work before the package lists have loaded.
 
 Package pages show versions, repositories, dependencies, reverse dependencies, installed files, reasons, and change notes. The mouse's back thumb button follows **Back**, and the forward thumb button follows the page trail forward. You can drag scrollbar thumbs on package pages and lists.
 
@@ -36,7 +46,7 @@ You can install, update, reinstall, remove, purge, pause updates, and switch aut
 
 Every action opens one confirmation card. It names the change, lists what else it installs or removes, and shows download and disk-space effects. **See the packages** lists the plan. **Cancel** returns to the page that opened the card. Actions are not queued between requests.
 
-**Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
+**Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists Flatpak and AppImage updates under **Also updates**. After you confirm, packages update first, then Flatpak apps, then AppImages. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
 
 Before authentication, the review shows package, download, disk-space, dependency, held-package, and essential-package effects. A paused update must be allowed in its question. Removing software the system needs requires the exact phrase `REMOVE ESSENTIAL`. If APT cannot plan a request, the card explains why and offers the way back.
 
@@ -48,11 +58,89 @@ Package work holds a logind idle inhibitor and releases it afterward, including 
 
 <Note>Package changes need a polkit authentication agent running in your session, such as [otter-polkit](/desktop/otter-polkit). Installing `pkexec` alone does not give you a password dialog.</Note>
 
+## Flatpak apps
+
+The **Flatpak** page needs the `flatpak` package, which `otter-pkg` recommends. Without it, the page says Flatpak is not installed.
+
+The page has three tabs:
+
+- **Explore** shows Flathub's app of the day, then **Popular**, **Trending**, and **Recently updated** apps, then categories. The lists come from Flathub and are kept for a day. If they cannot be read, you can still browse by category.
+- **Installed** lists apps from the system-wide and per-user installations, with **Open**, **Update**, and **Remove**. Runtimes are folded into one row.
+- **Sources** lists the Flatpak remotes of both installations. **Refresh** updates their app lists. If no Flathub remote exists, a button adds it.
+
+The search field searches the Flatpak catalog from any tab.
+
+An app's page shows its developer, a verified mark where Flathub has one, version, release date, download and installed size, license, screenshots, description, and website. **What it can reach** lists the app's permissions in plain sentences and marks an app that can read your whole home folder or the host file system. The page also shows an end-of-life notice and add-ons where they exist.
+
+**Install** asks one question first. It names the app, lists the runtimes that come with it, and gives the download and disk space. Choose **For everyone on this computer** or **Just for me**. System-wide installs ask for permission through polkit. One change runs at a time and later ones wait in a queue. **Stop** cancels a running change.
+
+**Remove** asks once and offers **Also delete its data**, which moves the app's folder under `~/.var/app/` to the trash. Runtimes that no app uses any more are removed afterward.
+
+## Web apps
+
+A web app opens a website in a window of its own, without tabs or an address bar, and has its own entry in the app menu. It runs in a browser you already have.
+
+Click **Add web app** and fill in the form:
+
+- **Name** and **Address**. `https://` is assumed when you leave the scheme out.
+- **Icon**. **Fetch icon** downloads the site's own icon. Only the website itself is contacted.
+- **Category**, which decides where the app menu lists it.
+- **Browser**, when more than one supported browser is installed.
+- **Isolated profile** (Chromium-family browsers) keeps logins and settings apart from the browser's own.
+- **Navigation bar** (Firefox-family browsers) keeps the address bar visible.
+- **Private window** and **Custom parameters**.
+
+Supported browsers are the Firefox family, the Chromium family, Epiphany, and Falkon, including their Flatpak builds. Otter Browser is not offered because it has no app mode.
+
+Each row has **Open**, **Edit**, and **Remove**. **Remove** deletes the menu entry, the app's browser profile with its saved logins, and its icon.
+
+Web apps use the same files as Linux Mint's Webapp Manager, so apps made by either tool show up in both. Menu entries are `WebApp-*.desktop` files in `~/.local/share/applications/`. Profiles and icons live under `~/.local/share/ice/`.
+
+## AppImages
+
+The **AppImages** page keeps AppImage files in `~/AppImages` and gives each one a menu entry. Click **Add AppImage** to choose a file, or open one from the file manager.
+
+Before a file is added, a review shows its name, version, architecture, size, SHA-256, and where its updates come from. An AppImage runs with your full access to your files, and nobody has checked it. Add only apps you trust. **Add to the app menu** moves the file to `~/AppImages`, writes its menu entry, and stores its icon in `~/AppImages/.icons/`. If an app of the same name is already there, choose **Replace** or **Keep both**.
+
+`otter-pkg` reads an AppImage's name, icon, and update source from the file's bytes and never runs the file to inspect it. If a file's contents cannot be read, it is still added: the name comes from the file name and it gets a plain icon.
+
+Each row has **Open**, **Update** when a new version is known, and **Remove**, which moves the file to the trash. Click a row for the app's page. There you can pick the update source (the one built into the file, GitHub, GitLab, Codeberg or another Forgejo host, or a plain URL), add command-line arguments and environment variables, and refresh the app's details.
+
+An update downloads to a temporary file. The old file is replaced only after the new one is complete and matches the size, and the checksum when the release publishes one.
+
+The layout matches Gear Lever's, so apps added by either tool show up in both. Update sources and launch settings are stored in `~/.config/otter-shell/otter-pkg-appimages.conf`.
+
+### Taking over from appimaged
+
+The first time the window starts, `otter-pkg` takes over from `appimaged` if it finds it:
+
+- It stops and disables the `appimaged` user service and removes its unit file.
+- It moves every AppImage that `appimaged` had registered into `~/AppImages` and gives it a normal menu entry.
+- It deletes the `appimagekit_*.desktop` entries and thumbnails that `appimaged` created.
+- It leaves the `appimaged` AppImage file itself where it is.
+
+Disabling a system-wide `appimaged` service asks for your password once. The takeover runs one time and does not ask first.
+
+## Open files and links
+
+`otter-pkg` opens these from a file manager, a browser, or the command line. It tells file types apart by content, not by name.
+
+| What you open | What happens |
+|---|---|
+| `.deb` file | The local package review |
+| AppImage | The AppImage review. An AppImage that is already in the app menu shows **Open** instead |
+| `.flatpak` bundle or `.flatpakref` file | A review of what the app is, where it comes from, what it can reach, and what comes with it, then **Install** |
+| `flatpak+https://` link, or an `https://` link to a `.flatpakref` | The same review |
+| `appstream://ID` | The app's page, in the source it is installed from. If it is installed from both apt and Flatpak, or from neither, the package's page opens. An ID that no source knows gets a message in the sidebar |
+| `flatpak:app/ID/ARCH/BRANCH` | The app's page on the **Flatpak** page. Other `flatpak:` links are refused with a message |
+
+A Flatpak bundle is a file from outside your software sources. It updates on its own only if it names a source to update from.
+
 ## Update tray
 
 `otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window on **Updates**. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
 
-The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password.
+The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak and AppImage updates. Flatpak installations are read about every ten minutes, and AppImage sources are asked over the network at most every six hours.
 
 The `otter-pkg-refresh.timer` systemd timer refreshes repository lists every six hours, with a random delay of up to 15 minutes. It downloads metadata only and never installs updates. To stop periodic refreshes:
 
@@ -72,5 +160,7 @@ Essential removals require the exact phrase `REMOVE ESSENTIAL` before elevation.
 
 `$XDG_STATE_HOME/otter-pkg/` (or `~/.local/state/otter-pkg/`) holds:
 
-- `history`: the newest 100 completed or failed operations
+- `history`: the newest 100 completed or failed operations, including Flatpak and AppImage installs, updates, and removals
 - `options`: Settings choices, including whether recommended extras are enabled
+- `appimage-takeover`: the record that the takeover from `appimaged` has run
+- `appimage-updates` and `appimage-hashes`: the last AppImage update check and file checksums
