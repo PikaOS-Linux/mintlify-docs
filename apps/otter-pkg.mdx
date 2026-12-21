@@ -1,10 +1,10 @@
 ---
 title: "otter-pkg"
 sidebarTitle: "Packages"
-description: "Software centre for apt packages, Flatpak apps, web apps, and AppImages, with a review before every change."
+description: "Software centre for apt packages, Flatpak apps, web apps, AppImages, Android apps, and firmware, with a review before every change."
 ---
 
-`otter-pkg` is the software centre for Debian-family systems. It installs and updates apt packages, Flatpak apps, web apps, and AppImages from one window. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
+`otter-pkg` is the software centre for Debian-family systems. It installs and updates apt packages, Flatpak apps, web apps, AppImages, Android apps, and firmware from one window. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
 
 ## Usage
 
@@ -13,30 +13,34 @@ otter-pkg
 otter-pkg path/to/file.deb
 otter-pkg path/to/App.AppImage
 otter-pkg path/to/app.flatpakref
+otter-pkg path/to/app.apk
 otter-pkg appstream://org.mozilla.firefox
 otter-pkg --tray
 otter-pkg --updates
+otter-pkg --webapps
 ```
 
 Launch from [otter-launcher](/desktop/otter-launcher) or the **Otter Packages** desktop entry.
 
 Use `otter-pkg path/to/file.deb` to open a local package in a separate review window. The page shows its facts without permission. Choose **Install** only for a file you trust because its scripts can run as root. While it installs, the page shows progress and the installer's last line; full output is under **Show details**.
 
-AppImages, Flatpak files, and links open in the same kind of review window. See [Open files and links](#open-files-and-links).
+AppImages, Flatpak files, `.apk` files, and links open in the same kind of review window. See [Open files and links](#open-files-and-links). `otter-pkg --webapps` opens the window on the **Web Apps** page.
 
 ## Places and search
 
-The sidebar has six places and **Settings**:
+The sidebar has eight places and **Settings**:
 
 - **Discover** shows AppStream apps as cards. Category chips filter them. Search lists apps and packages together, with apps first. Start a query with `?` for apt patterns.
 - **Installed** lists your apps, **All packages**, **Paused**, and **Needs help**.
-- **Updates** shows the update summary, per-update actions, **Recent activity**, and **Clean up** when installed packages are no longer needed. System package updates appear in one row. Flatpak and AppImage updates follow the packages under their own headings.
+- **Updates** shows the update summary, per-update actions, **Recent activity**, and **Clean up** when installed packages are no longer needed. System package updates appear in one row. Updates from the other sources follow the packages, each under its own heading.
 - **Flatpak** browses, installs, and removes Flatpak apps. See [Flatpak apps](#flatpak-apps).
 - **Web Apps** turns websites into apps with their own menu entries. See [Web apps](#web-apps).
 - **AppImages** adds AppImage files to the app menu and keeps them updated. See [AppImages](#appimages).
+- **Android** installs Android apps from F-Droid-format repositories and runs them through apklayer. See [Android apps](#android-apps).
+- **Firmware** updates device firmware through fwupd. See [Firmware](#firmware).
 - **Settings** controls recommended extras, unused-package cleanup, and in-app help. Its recommended-extras choice persists between runs.
 
-The Flatpak, Web Apps, and AppImages pages work before the package lists have loaded.
+The Flatpak, Web Apps, AppImages, and Android pages work before the package lists have loaded.
 
 Package pages show versions, repositories, dependencies, reverse dependencies, installed files, reasons, and change notes. The mouse's back thumb button follows **Back**, and the forward thumb button follows the page trail forward. You can drag scrollbar thumbs on package pages and lists.
 
@@ -46,7 +50,7 @@ You can install, update, reinstall, remove, purge, pause updates, and switch aut
 
 Every action opens one confirmation card. It names the change, lists what else it installs or removes, and shows download and disk-space effects. **See the packages** lists the plan. **Cancel** returns to the page that opened the card. Actions are not queued between requests.
 
-**Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists Flatpak and AppImage updates under **Also updates**. After you confirm, packages update first, then Flatpak apps, then AppImages. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
+**Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists updates from the other sources under **Also updates**. After you confirm, packages update first. Then each source runs in sidebar order: Flatpak apps, AppImages, Android apps, and firmware last. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
 
 Before authentication, the review shows package, download, disk-space, dependency, held-package, and essential-package effects. A paused update must be allowed in its question. Removing software the system needs requires the exact phrase `REMOVE ESSENTIAL`. If APT cannot plan a request, the card explains why and offers the way back.
 
@@ -121,6 +125,64 @@ The first time the window starts, `otter-pkg` takes over from `appimaged` if it 
 
 Disabling a system-wide `appimaged` service asks for your password once. The takeover runs one time and does not ask first.
 
+## Android apps
+
+The **Android** page lists apps from F-Droid-format repositories. F-Droid and IzzyOnDroid are on to begin with. Apps run through apklayer, which runs each Android app as a program in a window of its own.
+
+### Set up apklayer
+
+The **Sources** tab starts with the **Runtime** card. If apklayer is missing, click **Install apklayer**. It asks the same question as an install from **Discover**. You can also install it yourself:
+
+```bash
+pikman install apklayer
+```
+
+Next, choose what comes with the Android runtime and click **Set up**. Setup downloads the runtime for your account, so it needs the network.
+
+- **Standard** is Android with no Google parts. Most open-source apps need nothing more.
+- **microG** adds an open replacement for Google's services, for apps that need push messages or maps, without a Google account.
+- **Google Play services** adds Google's own services, for apps that work only with them. The instance is tied to a Google account.
+
+You pick one of the three, so microG and Google Play services never run together. The card shows each setup step as apklayer reports it.
+
+### Browse and install
+
+The page has three tabs:
+
+- **Explore** shows new and recently updated apps, then the repositories' categories. The search field searches the Android catalog.
+- **Installed** lists the apps of the current instance, with **Open** or **Stop**, **Update**, and **Uninstall**.
+- **Sources** holds the **Runtime** card and the repositories.
+
+An app's page shows its description, version, size, license, and links. It also lists the other repositories that carry the app. A repository's warnings about an app (its anti-features) appear under **The repository warns**.
+
+**Install** downloads the build made for this computer: x86-64, or ARM64 through apklayer's translator. The bar follows the download. Then it pulses while apklayer converts and installs the app, because apklayer does not report how far it has got. If apklayer refuses an install, for example because the app has another signer or the version is older, the page says why and nothing changes.
+
+**Uninstall** removes the app and deletes its data in every instance. **Clear data** deletes its data in the current instance only. Both ask first.
+
+### Instances
+
+Each instance keeps its own app data and runs apart from the others. Installed apps are shared by all of them. You pick, create, or remove the instance apps run in on the **Runtime** card. The `default` instance cannot be removed. **Installed**, **Open**, and **Clear data** use the chosen instance.
+
+### Repositories
+
+To add a repository, paste the link it shares into the field on **Sources** and click **Add**. The link must carry `?fingerprint=`, the fingerprint of the repository's signing key. Each repository has a switch that turns it on or off. Repositories you added also have **Remove**. **Refresh** reads every repository's app list again. Otherwise the lists come from the network at most once a day. While a repository cannot be reached, the page shows the last list it read.
+
+A repository is pinned to the key its link names. Its `entry.jar` is accepted only when that key signed it, and its app list only when the size and SHA-256 match what the entry names. A downloaded APK goes to apklayer only when its size and SHA-256 match the index. A file that differs is deleted.
+
+### Updates
+
+An update comes from a repository version signed by the same key as the installed app. Android updates appear on **Updates** under their own heading with the installed and new versions. **Update all** runs them after the Flatpak and AppImage updates, and the tray counts them.
+
+The repositories and the chosen instance are stored in `~/.config/otter-shell/otter-pkg-android.conf`.
+
+## Firmware
+
+The **Firmware** page lists the devices fwupd can update: this computer's UEFI or BIOS, its Secure Boot lists, and many docks, drives, keyboards, mice, and other peripherals. Their firmware comes from the Linux Vendor Firmware Service (LVFS).
+
+Each row shows the device's vendor and version. When an update exists, the row shows the new version and an **Update** button. **Update** asks once before it starts. The row also says what the update needs, such as a restart or mains power. **Check again** looks for new firmware, and **Update all** appears when more than one device has an update. If LVFS is turned off, **Turn on LVFS** enables it.
+
+Firmware updates also appear on **Updates** and run last in **Update all**. The tray counts them too. The page needs the `fwupd` package with its service enabled. If fwupd is missing, or its service is masked or disabled, the page says so.
+
 ## Open files and links
 
 `otter-pkg` opens these from a file manager, a browser, or the command line. It tells file types apart by content, not by name.
@@ -133,6 +195,8 @@ Disabling a system-wide `appimaged` service asks for your password once. The tak
 | `flatpak+https://` link, or an `https://` link to a `.flatpakref` | The same review |
 | `appstream://ID` | The app's page, in the source it is installed from. If it is installed from both apt and Flatpak, or from neither, the package's page opens. An ID that no source knows gets a message in the sidebar |
 | `flatpak:app/ID/ARCH/BRANCH` | The app's page on the **Flatpak** page. Other `flatpak:` links are refused with a message |
+| `.apk` file | A review of what apklayer reads from the file: package, version, label, icon, and permissions. **Install** adds it to the current instance |
+| `market://details?id=ID` or `https://f-droid.org/packages/ID` | The app's page on the **Android** page |
 
 A Flatpak bundle is a file from outside your software sources. It updates on its own only if it names a source to update from.
 
@@ -140,7 +204,7 @@ A Flatpak bundle is a file from outside your software sources. It updates on its
 
 `otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window on **Updates**. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
 
-The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak and AppImage updates. Flatpak installations are read about every ten minutes, and AppImage sources are asked over the network at most every six hours.
+The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak, AppImage, Android, and firmware updates. Flatpak, Android, and firmware updates are read about every ten minutes. AppImage sources are asked over the network at most every six hours. Android updates count only once apklayer is installed and set up, and until then nothing is fetched for them.
 
 The `otter-pkg-refresh.timer` systemd timer refreshes repository lists every six hours, with a random delay of up to 15 minutes. It downloads metadata only and never installs updates. To stop periodic refreshes:
 
@@ -160,7 +224,9 @@ Essential removals require the exact phrase `REMOVE ESSENTIAL` before elevation.
 
 `$XDG_STATE_HOME/otter-pkg/` (or `~/.local/state/otter-pkg/`) holds:
 
-- `history`: the newest 100 completed or failed operations, including Flatpak and AppImage installs, updates, and removals
+- `history`: the newest 100 completed or failed operations, including Flatpak, AppImage, Android, and firmware changes
 - `options`: Settings choices, including whether recommended extras are enabled
 - `appimage-takeover`: the record that the takeover from `appimaged` has run
 - `appimage-updates` and `appimage-hashes`: the last AppImage update check and file checksums
+
+The Android page caches each repository's app list under `$XDG_CACHE_HOME/otter-pkg/android/`. A downloaded APK waits there only until apklayer has installed it.
