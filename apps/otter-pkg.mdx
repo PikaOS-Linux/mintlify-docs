@@ -150,7 +150,7 @@ You pick one of the three, so microG and Google Play services never run together
 The page has three tabs:
 
 - **Explore** shows new and recently updated apps, then the repositories' categories. The search field searches the Android catalog.
-- **Installed** lists the apps of the current instance, with **Open** or **Stop**, **Update**, and **Uninstall**.
+- **Installed** lists the apps of the current instance, with **Open** or **Stop**, **Update**, and **Uninstall**. **Install from file…** installs an APK you already have. See [Install an APK file](#install-an-apk-file).
 - **Sources** holds the **Runtime** card and the repositories.
 
 An app's page shows its description, version, size, license, and links. It also lists the other repositories that carry the app. A repository's warnings about an app (its anti-features) appear under **The repository warns**.
@@ -158,6 +158,16 @@ An app's page shows its description, version, size, license, and links. It also 
 **Install** downloads the build made for this computer: x86-64, or ARM64 through apklayer's translator. The bar follows the download. Then it pulses while apklayer converts and installs the app, because apklayer does not report how far it has got. If apklayer refuses an install, for example because the app has another signer or the version is older, the page says why and nothing changes.
 
 **Uninstall** removes the app and deletes its data in every instance. **Clear data** deletes its data in the current instance only. Both ask first.
+
+### Install an APK file
+
+Apps that no repository carries install from their `.apk` file. On **Installed**, click **Install from file…** and choose the file in the file picker. The page then shows a review of what apklayer reads from the file: package, version, label, icon, and permissions. Click **Install** to add the app to the current instance, then **Done** to return to **Installed**, where the app is listed. **Cancel** leaves without installing.
+
+The same review opens when you open an `.apk` from the file manager or run `otter-pkg path/to/app.apk`. See [Open files and links](#open-files-and-links).
+
+<Warning>
+  An APK file has no repository vouching for it. Install files only from sources you trust: the app runs with the permissions the review lists.
+</Warning>
 
 ### Instances
 
