@@ -19,6 +19,8 @@ otter-pick --no-copy             # print values only, no clipboard
 otter-pick --hex '#336699'       # offline conversion / test
 ```
 
+In the overlay, arrow keys move one display pixel at a time, on scaled displays too. Press <kbd>Enter</kbd> to pick. Right-click, <kbd>Esc</kbd>, or <kbd>Ctrl+C</kbd> cancels.
+
 ## Output
 
 `otter-pick` prints the sampled color in three formats, one per line.
@@ -36,9 +38,11 @@ oklch(44.9% 0.083 249.1)
 ```conf
 copy = true
 loupe = false
+dim = 40
 ```
 
 - `copy`: set to `false` to skip clipboard writes by default
 - `loupe`: set to `true` to always print the ANSI loupe when you sample with `--x` and `--y`
+- `dim`: how dark the frozen screen is shaded, from `0` (off) to `100`. Leave it out to follow the theme's [`capture_dim`](/configuration/themes#capture-dim)
 
 <Note>Requires `ext-image-copy-capture-v1` from the compositor, with wlr screencopy as a fallback. The loupe uses the same capture path as otter-screenshot.</Note>

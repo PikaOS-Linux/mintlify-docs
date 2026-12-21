@@ -26,12 +26,28 @@ otter-screenshot --annotate                            # freeze, select, then an
 | `--output PATH` | `-o PATH` | Write the PNG to `PATH` instead of copying it to the clipboard. |
 | `--fullscreen` |: | Capture all outputs immediately, without opening the selection overlay. |
 | `--active` |: | Capture the compositor-reported active toplevel immediately. See [Compositor requirements](#compositor-requirements) for the necessary protocol support. |
-| `--freeze` |: | Capture the screen first, then display that frozen image behind the selection overlay. Useful when the content you want to capture would disappear while you drag. |
+| `--freeze` |: | Capture the screen first, then display that frozen image behind the selection overlay. Useful when the content you want to capture would disappear while you drag. The frozen image is sharp at any display scale and dimmed outside the selection. |
 | `--annotate` |: | Freeze the capture, select a region, then keep the same layer surfaces open for annotation. |
 | `--cursor` |: | Include the cursor in the captured image. The cursor is hidden by default. |
 | `--border` |: | Keep the selection border in the final image. By default the border is only a visual selection aid and is cropped out. |
 | `--tonemap-hdr` |: | Apply a simple SDR tonemap before encoding. Use this as a best-effort fallback when capturing HDR outputs. It is not color-managed output. |
 | `--help` | `-h` | Print usage and exit. |
+
+## Resolution
+
+Screenshots keep the display's own pixels. A region on a 4K display at 150% is saved at 4K detail, not at its smaller logical size. If a capture spans displays with different scales, it uses the densest one.
+
+Annotations are exported at the same resolution and look as they did in the editor.
+
+## Configuration
+
+`otter-screenshot` reads `~/.config/otter-shell/otter-screenshot.conf`. You can also edit it on the **Screenshot** page in [otter-settings](/desktop/otter-settings).
+
+```conf
+dim = 40
+```
+
+- `dim`: how dark the screen is shaded outside the selection, from `0` (off) to `100`. Leave it out to follow the theme's [`capture_dim`](/configuration/themes#capture-dim)
 
 ## Annotation
 

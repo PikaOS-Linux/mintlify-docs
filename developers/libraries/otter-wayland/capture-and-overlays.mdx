@@ -12,13 +12,18 @@ Capture modules that decode into images are in the `otter_wayland_render` packag
 
 | Method | Captures | Returns |
 | --- | --- | --- |
-| `capture_all` | Every output, composed into one image. | `Result` with `image`, `origin_x`, `origin_y` |
+| `capture_frames` | The outputs you list, each in its own pixels. | `Frames` |
+| `capture_all` | Every output, composed into one image. | `Result` with `image`, `origin_x`, `origin_y`, `scale` |
 | `capture_outputs` | The outputs you list. | `Result` |
 | `capture_toplevel` | One window, by its ext foreign-toplevel handle. | `Image` |
 | `capture_output_raw`, `capture_output_region_raw` | One output or a region of it. | `RawFrame` |
 | `capture_toplevel_raw`, `capture_wlr_toplevel_raw` | One window. | `RawFrame` |
 | `capture_workspace_raw` | A whole workspace. | `RawFrame` |
 | `capture_source_raw` | Any `ext_image_capture_source_v1`. | `RawFrame` |
+
+`Frames` and `Result` are in `capture.frames`. `Frames` never resamples one output to match another. `frames.cut(rect)` returns a global logical rectangle exactly as captured, and only composes pixels when the rectangle spans outputs. `frames.of(output)` returns one output's `Frame`, and `frames.compose_all(resolution)` puts everything on one canvas.
+
+`capture_all`, `capture_outputs` and `compose_all` take a `Resolution`. `.native` keeps the densest output's pixels. `.logical` scales every output to its logical size.
 
 A `RawFrame` holds the pixels in the compositor's format, with `width`, `height`, `stride`, `format` and `transform`. `capture_buffer` converts raw frames to RGBA.
 
@@ -47,12 +52,10 @@ import otter_wayland_render.selection_overlay
 
 fn pick_region(conn: &mut connection.Connection, io: std.Io, outputs: &capture_output.OutputList) !?selection_overlay.SelectionRect {
     capturer := capture_session.Capturer{}
-    frozen, origin_x, origin_y := try capturer.capture_all(conn, io, outputs, false)
+    frozen := try capturer.capture_frames(conn, io, outputs, outputs.items(), false)
 
     var selector = selection_overlay.Selector.init(&conn.hub, outputs.items(), frozen, selection_overlay.preset.screenshot)
     defer selector.deinit()
-    selector.frozen_origin_x = origin_x
-    selector.frozen_origin_y = origin_y
     return try selector.run(conn, io, outputs, null)
 }
 
@@ -70,18 +73,20 @@ Start from a preset and adjust it:
 
 | Preset | Layer namespace | Picture |
 | --- | --- | --- |
-| `preset.screenshot` | `otter-screenshot` | Frozen capture, unshaded |
+| `preset.screenshot` | `otter-screenshot` | Frozen capture, dimmed |
 | `preset.shot` | `otter-screenshot` | Frozen capture, dimmed |
 | `preset.rec` | `otter-rec` | Frozen capture, dimmed |
 | `preset.clicker` | `otter-clicker` | Live desktop, no shade |
 
-`Style.from_theme(theme)` takes the selection colors from an otter-theme value. Assign the result to `config.style` before you create the selector.
+Pass `null` instead of the frames to select over the live desktop.
+
+`Style.from_theme(theme)` takes the selection colors and the `capture_dim` shade from an otter-theme value. `style.with_dim(percent)` replaces the shade with an app's own. Assign the result to `config.style` before you create the selector.
 
 The selector paints straight into shared-memory buffers and damages only the area that changed. It is not a Surface Description tree.
 
 ### Editing after selection
 
-`selector.edit(E, conn, io, &mut editor, external)` hands the overlay to an editor after a selection, for annotation tools. `open_editor` does the same for a rectangle you supply. The editor is any type that implements the `selection.editor.Editor` interface: `draw`, `motion`, `button`, `scroll`, `key` and `cursor`. Each input method returns an `EditorAction`.
+`selector.edit(E, conn, io, &mut editor, external)` hands the overlay to an editor after a selection, for annotation tools. `open_editor` does the same for a rectangle you supply. The editor is any type that implements the `selection.editor.Editor` interface: `draw`, `motion`, `button`, `scroll`, `key` and `cursor`. Each input method returns an `EditorAction`. Points are global logical coordinates. The surface `draw` receives is in buffer pixels, and its `scale_factor()` says how many of them make a logical pixel.
 
 ## Popup placement
 

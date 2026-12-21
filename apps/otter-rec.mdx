@@ -69,6 +69,7 @@ crf = 20
 bitrate = 8500000
 audio = true
 audio_source = "system"
+dim = 40
 ```
 
 - `output`: destination file path. Empty writes to `~/Videos/YYYY-MM-DD-HH-MM-SS.mp4`. The `YYYY-MM-DD-HH-MM-SS` token expands to the local start time
@@ -83,6 +84,7 @@ audio_source = "system"
 - `bitrate`: ceiling in CRF mode or target in bitrate mode, in bits per second (default `8500000`, 8.5 Mbps)
 - `audio`: include audio (default `true`)
 - `audio_source`: `system` for desktop output (default), or `microphone` for the default input
+- `dim`: how dark the screen is shaded while you select a region, from `0` (off) to `100`. Leave it out to follow the theme's [`capture_dim`](/configuration/themes#capture-dim)
 
 CLI quality controls are `--rate-control crf|bitrate`, `--crf N`, and `--bitrate N`.
 

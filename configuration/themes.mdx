@@ -26,6 +26,7 @@ opacity = 100
 blur = false
 bar_islands = false
 use_desktop_colors = true
+capture_dim = 40
 ```
 
 Absolute paths, `~/` paths, and paths relative to the root theme file are supported. Settings preserves custom layer paths when you edit an unrelated field.
@@ -35,7 +36,7 @@ Absolute paths, `~/` paths, and paths relative to the root theme file are suppor
 | Colors  | Twelve semantic color roles                                                  |
 | Layout  | Shape, radii, indicators, dock anatomy, decorations, and window buttons      |
 | Spacing | Density, control and row heights, bar height, titlebar height, and icon size |
-| Globals | Selected paths, font, icon theme, opacity, blur, bar islands, and desktop colors |
+| Globals | Selected paths, font, icon theme, opacity, blur, bar islands, desktop colors, and capture dim |
 
 User `theme.conf` takes precedence over `/etc/otter-shell/theme.conf`; compiled defaults provide the final fallback. The loader also supports migrating older flat theme files. For new configuration, use the selected layer files instead of obsolete `colors_*`, `icons_theme`, `csd_*`, or `transparency_background_blur` root keys.
 
@@ -61,6 +62,12 @@ danger = "#e56b72"
 Settings has 12 built-in color presets: Otter Shell, Catppuccin Mocha/Latte/Frappe/Macchiato, Nord, Gruvbox Dark/Light, Dracula, Tokyo Night, One Dark, and Otter Light. A preset writes `preset-colors.conf` and selects it through `colors_path` without replacing layout or spacing.
 
 **Islands** is the `bar_islands` global, not a color preset.
+
+## Capture dim
+
+`capture_dim` sets how dark the capture tools shade the screen while you select, from 0 to 100 percent. The default is `40`, and `0` turns the shade off. It applies to [otter-screenshot](/apps/otter-screenshot), [otter-shot](/apps/otter-shot), [otter-rec](/apps/otter-rec), and [otter-pick](/apps/otter-pick).
+
+Change it with the **Capture Dim** slider under **Appearance** > **Globals** in Settings. To give one app its own value, set `dim` in `otter-screenshot.conf`, `otter-rec.conf`, or `otter-pick.conf`. `otter-shot` always follows the theme.
 
 ## Layout and density
 

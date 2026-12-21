@@ -49,6 +49,8 @@ Settings shows a page only when its component is installed. **Appearance** is al
 | Terminal | `otter-term.conf` |
 | Theme Gen | `otter-theme-gen.conf` |
 | Recorder | `otter-rec.conf` |
+| Color Picker | `otter-pick.conf` |
+| Screenshot | `otter-screenshot.conf` |
 | Voice | `otter-vox.conf` |
 | Appearance | `theme.conf` |
 | Monitor | `otter-monitor.conf` |
@@ -72,6 +74,8 @@ The **Appearance** page controls the shared four-layer theme:
 Editing a layer writes `custom-colors.conf`, `custom-layout.conf`, or `custom-spacing.conf`; it does not flatten values into `theme.conf`. Save a custom color palette under a name from the page to create `~/.config/otter-shell/themes/<name>.conf`. See [Themes and colors](/configuration/themes).
 
 Under **Globals**, change **Font Size** to resize text in Settings, the bar, the taskbar, and the launcher. Individual apps can override the theme size.
+
+**Capture Dim**, also under **Globals**, sets how dark the screenshot, recording, and color picker overlays shade the screen. The Screenshot, Recorder, and Color Picker pages can override it with **Screen Dim (%)**.
 
 ## Clock dates
 
@@ -134,4 +138,4 @@ The wallpaper browser and folder chooser save immediately. Theme layer actions, 
 
 Compositor hotkeys for launcher, overview, screenshot, and lock belong in your Wayland compositor config. See [Keybinds](/configuration/keybinds).
 
-`otter-screenshot` has no persistent config file. Use its command-line flags.
+`otter-screenshot` keeps only its screen dim in a config file. Use its command-line flags for everything else.

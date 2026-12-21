@@ -35,6 +35,8 @@ It ships a `.desktop` file, so it appears in the app launcher. Bind it to a comp
   </Card>
 </CardGroup>
 
+Captures keep the display's own pixels, so images from scaled displays stay at full resolution. While you drag a selection, the shade outside it follows the theme's [`capture_dim`](/configuration/themes#capture-dim).
+
 <Note>If your compositor exposes `ext_foreign_toplevel_list_v1` metadata but not the full capture protocol, the window list still appears in the inspector. Those rows are marked metadata-only instead of failing silently when you try to capture them.</Note>
 
 ## Composer controls
