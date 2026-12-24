@@ -56,6 +56,7 @@ Key settings:
 
 ```conf
 position = bottom       # bottom, left or right
+displays = []           # displays the taskbar is on; empty is all
 height = 48
 vertical_width = 48     # width on the left or right edge
 auto_hide = false
@@ -84,6 +85,7 @@ center_tasks = false
 | Key                                       | Meaning                                                                                                                    |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `position`                                | Edge the taskbar sits on: `bottom`, `left`, or `right`. Default `bottom`                                                   |
+| `displays`                                | Displays the taskbar is on, by connector name, for example `["DP-1"]`. Default `[]`, every display                         |
 | `height`                                  | Bar height in pixels on the bottom edge. Default 48                                                                        |
 | `vertical_width`                          | Column width in pixels on the left or right edge. Default 48                                                               |
 | `auto_hide`                               | Opt-in. Default `false`                                                                                                    |
@@ -105,6 +107,8 @@ center_tasks = false
 | `preview_refresh_ms`                      | Hover preview refresh interval. Default 1000                                                                               |
 | `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 420 and 560                                                                                     |
 | `center_tasks`                            | Put Start and the task buttons in the middle of the bar. The clock and tray stay at the end. The Start panel opens from the Start button. Default off |
+
+Tick displays under **Displays** on the **Taskbar** page of [otter-settings](/desktop/otter-settings) to limit the taskbar to them. If none of the displays you chose is connected, the taskbar is on all of them, and it goes back to your choice when one returns.
 
 The taskbar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show time and date as stacked lines. `clock_date_format` accepts free-form `strftime` text plus Otter's `%o` ordinal day. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for `12/12/2026`. Clicking the clock still opens the calendar.
 

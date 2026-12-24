@@ -80,7 +80,7 @@ Import `otter_config_types.fields`. Each function takes the schema type and a fl
 | `field_needs_quoting(T, key)` | Whether the value is written quoted, or null for an unknown key |
 | `get_enum_field_names(T, key)` | The enum's variant names, or null |
 | `get_enum_field_labels(T, key)` | The enum's `labels`, index for index with the names |
-| `get_presentation(T, key)` | The field's `Presentation`: a label, fixed choices for free text, or a slider |
+| `get_presentation(T, key)` | The field's `Presentation`: a label, fixed choices for free text, a slider, or the connected displays to tick |
 | `get_theme_fallback(T, key)` | The field's `ThemeValue`, or null |
 
 ```otr

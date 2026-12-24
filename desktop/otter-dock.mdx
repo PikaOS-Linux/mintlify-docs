@@ -44,6 +44,7 @@ Key settings:
 
 ```conf
 position = bottom
+displays = []
 auto_hide = false
 auto_hide_delay = 500
 show_on = all
@@ -63,9 +64,10 @@ middle_click_action = close
 | Key                        | Meaning                                                                                                                  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `position`                 | `bottom`, `left`, or `right`                                                                                             |
+| `displays`                 | Displays the dock is on, by connector name, for example `["DP-1"]`. Default `[]`, every display                          |
 | `auto_hide`                | Hide until you hit the edge. Default off                                                                                 |
 | `auto_hide_delay`          | Hide delay in milliseconds. Default 500                                                                                  |
-| `show_on`                  | `all` (every output), `floating` (floating layouts only), or `tags` (see `show_on_tags`)                                 |
+| `show_on`                  | `all` (always), `floating` (floating layouts only), or `tags` (see `show_on_tags`)                                       |
 | `show_on_tags`             | Comma-separated tags. Used when `show_on = tags`                                                                         |
 | `icon_size`                | Icon pixel size. Default 48                                                                                              |
 | `icon_padding`             | Gap between icons in pixels. Default 4                                                                                   |
@@ -77,6 +79,8 @@ middle_click_action = close
 | `pinned_apps`              | Comma-separated desktop ids                                                                                              |
 | `launch_animation`         | `pulse` or `none`                                                                                                        |
 | `middle_click_action`      | `close` or `none`                                                                                                        |
+
+Tick displays under **Displays** on the **Dock** page of [otter-settings](/desktop/otter-settings) to limit the dock to them. If none of the displays you chose is connected, the dock is on all of them, and it goes back to your choice when one returns. `show_on` then applies on each of those displays.
 
 Omit color keys to inherit from [theme.conf](/configuration/themes). Saving the theme updates dock colours without editing `otter-dock.conf`.
 

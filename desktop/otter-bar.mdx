@@ -65,6 +65,7 @@ Key settings:
 ```conf
 general_height = 32
 general_position = top          # top, bottom, left or right
+general_displays = []           # displays the bar is on; empty is all
 general_vertical_width = 48     # width of a left or right bar
 general_padding = 8
 general_auto_hide = false       # slide off the edge when the pointer leaves
@@ -98,6 +99,16 @@ To resize bar text, open **Appearance** in Settings and change **Globals** > **F
 Each layout section takes the room its widgets need. The left section packs from the left edge and the right section from the right edge. The center section stays centred on the bar, unless that would overlap a neighbour, and then it moves aside. A crowded section grows into space that an emptier one leaves. `layout_padding` (default `8`) is the gap between widgets and between sections.
 
 A section only drops widgets when all the widgets need more than the whole bar. Then any section that needs no more than an equal share keeps all of its widgets, and the others split the rest. Side bars lay out the same way.
+
+### Choosing displays
+
+The bar is on every display by default. To limit it, open **Bar** in [otter-settings](/desktop/otter-settings) and tick the ones you want under **Displays**. The same choice in the config is a list of connector names:
+
+```conf
+general_displays = ["DP-1", "eDP-1"]
+```
+
+If none of the displays you chose is connected, the bar is on all of them, and it goes back to your choice when one returns. Connector names belong to the port, so a monitor moved to another port needs ticking again. The [dock](/desktop/otter-dock) and [taskbar](/desktop/otter-taskbar) have the same setting under the key `displays`.
 
 ### Auto-hide
 
