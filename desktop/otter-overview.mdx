@@ -12,7 +12,7 @@ The overlay uses `zwlr_layer_shell_v1` on the output under the cursor. It is not
 
 Niri has its own overview. That one uses [otter-wallpaper](/desktop/otter-wallpaper) `overview_enabled` for a blurred backdrop. `otter-overview` is a separate app.
 
-[Zoolander](/zoolander/overview) also draws its own overview. On Zoolander, bind `zl.toggle_overview()` rather than `otter-overview`. `otter-overview` cannot read Zoolander's workspace membership from the foreign-toplevel protocol, so it may group windows under the wrong workspace. The [taskbar](/desktop/otter-taskbar) task view button opens the Zoolander overview for you.
+[Zoolander](/zoolander/overview) also draws its own overview. On Zoolander, `otter-overview` opens and closes that one, because the Wayland protocols don't say which workspace a window is on. In your own config you can bind `zl.toggle_overview()` directly. The [taskbar](/desktop/otter-taskbar) task view button opens the Zoolander overview for you.
 
 ## Usage
 

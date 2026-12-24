@@ -33,7 +33,7 @@ otter-term --self-test                          # run the built-in PTY self-test
     Split any tab horizontally or vertically. Each pane has its own focus, resizes independently, and closes without affecting the others.
   </Card>
   <Card title="Shell Integration" icon="terminal">
-    OSC 7 tracks the current working directory so new tabs and splits open in the right place. OSC 133 reports command status, shown with the directory at the right of the tab strip, and can capture command output for the context menu.
+    New tabs and splits open in the current directory. The shell can report it with OSC 7; without that, Otter Terminal uses the directory of the program in the foreground. OSC 133 reports command status, shown with the directory at the right of the tab strip, and can capture command output for the context menu.
   </Card>
   <Card title="URL Handling" icon="link">
     OSC 8 hyperlinks and detected `http://`, `https://`, and `www.` URLs are underlined on hover and opened with a configurable command (default: `xdg-open`).
