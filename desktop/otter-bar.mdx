@@ -192,6 +192,14 @@ A tray menu opens at once from the last layout the app sent, even when the app i
 
 `cpu_temp` shows the CPU temperature. `gpu_temp` shows the first GPU sensor it finds (amdgpu, nouveau, xe or i915), so both temperatures can sit on the bar. The two widgets look the same and take the same keys, with the `cpu_temp_` or `gpu_temp_` prefix. The value changes color at `warning_temp` and `critical_temp`: `70` and `85` for the CPU, `80` and `95` for the GPU. Click either one to list every hwmon sensor.
 
+Both widgets show degrees Celsius. To show Fahrenheit, set **CPU and GPU Temperature Unit** on the **Bar** page of [otter-settings](/desktop/otter-settings), or edit `~/.config/otter-shell/otter-bar.conf`:
+
+```conf
+general_hardware_temperature_unit = fahrenheit
+```
+
+Set `warning_temp` and `critical_temp` in Celsius, whatever unit the widgets show. The weather widget has a unit of its own, in the [otter-weather](/apps/otter-weather) settings.
+
 ### Weather widget
 
 Add `weather` to a layout section, then run the cache watcher:

@@ -1,10 +1,10 @@
 ---
 title: "otter-pkg"
 sidebarTitle: "Packages"
-description: "Software centre for apt packages, Flatpak apps, web apps, AppImages, Android apps, and firmware, with a review before every change."
+description: "Software centre for apt packages, Flatpak apps, web apps, AppImages, Android apps, containers, KDE add-ons, and firmware, with a review before every change."
 ---
 
-`otter-pkg` is the software centre for Debian-family systems. It installs and updates apt packages, Flatpak apps, web apps, AppImages, Android apps, and firmware from one window. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
+`otter-pkg` is the software centre for Debian-family systems. It installs and updates apt packages, Flatpak apps, web apps, AppImages, Android apps, KDE add-ons, and firmware from one window, and manages programs that run in containers. It reads apt through the `zapt` API instead of parsing command output. Browse, search, and inspect packages without taking the apt lock or asking for a password. Elevation starts only with a system change.
 
 ## Usage
 
@@ -28,7 +28,7 @@ AppImages, Flatpak files, `.apk` files, and links open in the same kind of revie
 
 ## Places and search
 
-The sidebar has eight places and **Settings**:
+The sidebar has these places and **Settings**:
 
 - **Discover** shows AppStream apps as cards. Category chips filter them. Search lists apps and packages together, with apps first. Start a query with `?` for apt patterns.
 - **Installed** lists your apps, **All packages**, **Paused**, and **Needs help**.
@@ -37,10 +37,12 @@ The sidebar has eight places and **Settings**:
 - **Web Apps** turns websites into apps with their own menu entries. See [Web apps](#web-apps).
 - **AppImages** adds AppImage files to the app menu and keeps them updated. See [AppImages](#appimages).
 - **Android** installs Android apps from F-Droid-format repositories and runs them through apklayer. See [Android apps](#android-apps).
+- **Containers** runs programs from other Linux distributions. See [Containers](#containers).
+- **KDE add-ons** installs widgets, themes, and more from the KDE Store. It appears only when KDE Plasma is installed. See [KDE add-ons](#kde-add-ons).
 - **Firmware** updates device firmware through fwupd. See [Firmware](#firmware).
-- **Settings** controls recommended extras, unused-package cleanup, and in-app help. Its recommended-extras choice persists between runs.
+- **Settings** controls recommended extras, unused-package cleanup, the update icon, how often to check for updates, and software sources. See [Update tray](#update-tray).
 
-The Flatpak, Web Apps, AppImages, and Android pages work before the package lists have loaded.
+The Flatpak, Web Apps, AppImages, Android, and Containers pages work before the package lists have loaded.
 
 Package pages show versions, repositories, dependencies, reverse dependencies, installed files, reasons, and change notes. The mouse's back thumb button follows **Back**, and the forward thumb button follows the page trail forward. You can drag scrollbar thumbs on package pages and lists.
 
@@ -50,7 +52,7 @@ You can install, update, reinstall, remove, purge, pause updates, and switch aut
 
 Every action opens one confirmation card. It names the change, lists what else it installs or removes, and shows download and disk-space effects. **See the packages** lists the plan. **Cancel** returns to the page that opened the card. Actions are not queued between requests.
 
-**Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists updates from the other sources under **Also updates**. After you confirm, packages update first. Then each source runs in sidebar order: Flatpak apps, AppImages, Android apps, and firmware last. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
+**Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists updates from the other sources under **Also updates**. After you confirm, packages update first. Then each source runs in sidebar order: Flatpak apps, AppImages, Android apps, KDE add-ons, and firmware last. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
 
 Before authentication, the review shows package, download, disk-space, dependency, held-package, and essential-package effects. A paused update must be allowed in its question. Removing software the system needs requires the exact phrase `REMOVE ESSENTIAL`. If APT cannot plan a request, the card explains why and offers the way back.
 
@@ -185,6 +187,47 @@ An update comes from a repository version signed by the same key as the installe
 
 The repositories and the chosen instance are stored in `~/.config/otter-shell/otter-pkg-android.conf`.
 
+## Containers
+
+A container is a small Linux system inside yours. Use one for programs that PikaOS does not have. The **Containers** page uses [Distrobox](https://distrobox.it) and Podman. If either is missing, the page offers to install it.
+
+### Create a container
+
+1. Click **New container**.
+2. Choose a system: Arch Linux, Fedora, Alpine Linux, or openSUSE. The Arch Linux container includes `yay`, so you can install from the AUR.
+3. Keep the suggested name or type your own.
+
+The page shows whether it is downloading, creating, or setting up the container. **Stop** cancels and leaves nothing behind.
+
+### Add programs to your app menu
+
+Open a container with **Manage**, then click **Open terminal** and install the program with that system's package manager. The page shows the command to type. Back on the container's page, click **Look for programs** and add the ones you want to your app menu.
+
+For a program without a window, use **Add a command**. You can then type its name in any terminal. The command is a script in `~/.local/bin`.
+
+The **Containers** page lists the programs you added, with **Open** and **Remove from menu**.
+
+### Update and delete
+
+**Update its software** updates everything inside the container. Deleting a container asks first. It removes the container, the programs in it, and their menu entries. The files in your home folder stay.
+
+Containers made by Apx or an older Distrobox appear here too. The page prepares them for the installed Distrobox the first time you use them.
+
+## KDE add-ons
+
+The **KDE add-ons** page installs what people share in the [KDE Store](https://store.kde.org): Plasma widgets, global themes, wallpapers, icons, pointers, color schemes, window decorations, and more. The page appears only when KDE Plasma is installed. It lists only add-ons for your version of Plasma.
+
+- **Explore** shows popular add-ons by kind. Pick a kind to sort it, or search all of them.
+- **Installed** lists your add-ons, including those you got in Discover or System Settings.
+
+An add-on's page shows its pictures, version, rating, download count, license, and latest changes. **Install** asks first. If the author offers several files, you choose one. If you are not sure, take the first.
+
+<Warning>
+  Anyone can share add-ons in the KDE Store, and nobody checks them first. Some kinds, such as widgets, contain programs that run as you and can reach your files. Install them only if you trust the author.
+</Warning>
+
+An add-on that turns out to be for another version of Plasma is refused, and nothing is installed. Updates appear on **Updates** under **KDE add-ons**. **Update all** and the tray count include them.
+
 ## Firmware
 
 The **Firmware** page lists the devices fwupd can update: this computer's UEFI or BIOS, its Secure Boot lists, and many docks, drives, keyboards, mice, and other peripherals. Their firmware comes from the Linux Vendor Firmware Service (LVFS).
@@ -214,15 +257,19 @@ A Flatpak bundle is a file from outside your software sources. It updates on its
 
 `otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window on **Updates**. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
 
-The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak, AppImage, Android, and firmware updates. Flatpak, Android, and firmware updates are read about every ten minutes. AppImage sources are asked over the network at most every six hours. Android updates count only once apklayer is installed and set up, and until then nothing is fetched for them.
+To turn the tray off for good, open **Settings** and switch off **Update icon and notifications**. The icon goes away at once and does not come back at your next login. You get no notifications about updates while it is off.
 
-The `otter-pkg-refresh.timer` systemd timer refreshes repository lists every six hours, with a random delay of up to 15 minutes. It downloads metadata only and never installs updates. To stop periodic refreshes:
+The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak, AppImage, Android, KDE add-on, and firmware updates. Flatpak, Android, and firmware updates are read about every ten minutes. AppImage sources and the KDE Store are asked over the network only as often as you choose below. Android updates count only once apklayer is installed and set up, and until then nothing is fetched for them.
+
+The `otter-pkg-refresh.timer` systemd timer refreshes repository lists every six hours, with a random delay of up to 15 minutes. It downloads metadata only and never installs updates.
+
+To change how often it runs, open **Settings** and pick a time under **Check for updates every**: an hour, 3, 6, or 12 hours, a day, or a week. You do not need a password. The setting applies to every user of the computer.
+
+To stop periodic refreshes:
 
 ```bash
 sudo systemctl disable --now otter-pkg-refresh.timer
 ```
-
-Disable the tray through your desktop's autostart settings.
 
 ## Safety
 
@@ -234,8 +281,10 @@ Essential removals require the exact phrase `REMOVE ESSENTIAL` before elevation.
 
 `$XDG_STATE_HOME/otter-pkg/` (or `~/.local/state/otter-pkg/`) holds:
 
-- `history`: the newest 100 completed or failed operations, including Flatpak, AppImage, Android, and firmware changes
+- `history`: the newest 100 completed or failed operations, including Flatpak, AppImage, Android, container, KDE add-on, and firmware changes
 - `options`: Settings choices, including whether recommended extras are enabled
+- `tray`: whether the update icon is turned off
+- `kde-updates`: the last KDE add-on update check
 - `appimage-takeover`: the record that the takeover from `appimaged` has run
 - `appimage-updates` and `appimage-hashes`: the last AppImage update check and file checksums
 

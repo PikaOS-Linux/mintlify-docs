@@ -39,9 +39,11 @@ Config file: `~/.config/otter-shell/otter-monitor.conf`
 
 ```conf
 refresh_interval_seconds = 3
+temperature_unit = celsius
 ```
 
 - `refresh_interval_seconds`: how often counters refresh (1 to 3600 seconds, default `3`)
+- `temperature_unit`: the unit for hardware temperatures, `celsius` (default) or `fahrenheit`. The bar has its own setting, see [Temperature widgets](/desktop/otter-bar#temperature-widgets).
 
 Edit the file in [otter-settings](/desktop/otter-settings) on the **Monitor** tab, or by hand. Restart `otter-monitor` after changing the refresh interval.
 
