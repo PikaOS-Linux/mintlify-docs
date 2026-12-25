@@ -1,7 +1,7 @@
 ---
 title: "Window rules"
 sidebarTitle: "Window rules"
-description: "Match windows by app ID, title or tag and set floating, fullscreen, workspace, borders, shaders, close effects and more. Add blur and animation rules for layer surfaces."
+description: "Match windows by app ID, title or tag and set floating, fullscreen, workspace, borders, opacity, shaders, close effects and more. Add blur and animation rules for layer surfaces."
 ---
 
 A window rule matches windows by one property and applies a set of actions to every window that matches. Layer rules do the same for layer-shell surfaces such as bars, launchers and notifications.
@@ -34,7 +34,7 @@ zl.add_window_rule(match, pattern,
     float, dim_around, no_animation, idle_inhibit, fullscreen,
     content, border_size, rounding, shadow, decorate, workspace, follow,
     confine_cursor, force_game_hdr, no_minimize, shader, shader_params,
-    close_effect, width, height)
+    close_effect, width, height, opacity)
 ```
 
 Pass `nil` to skip an argument. Both forms check values the same way. The table form is easier to read, so the examples on this page use it.
@@ -109,6 +109,7 @@ Inside the anchored form:
 | `content` | Content type: `none`, `photo`, `video` or `game`, in place of the one the client declares through `wp_content_type_v1`. Left out, the client's type stays. It decides `vrr = "fullscreen_game"` and `immediate_fullscreen = "game"`: `game` opts an app in, `none` takes a game out. Zoolander also passes it to a display that supports content types when the window is shown fullscreen on its own. See [Content type](/zoolander/configuring/variables#content-type). | string | the client's |
 | `border_size` | Border width in pixels for this window, `0..64`. | int | the global `border_size` |
 | `rounding` | Corner radius in pixels for this window, `0..128`. | int | the global `rounding` |
+| `opacity` | How see-through the window is, from `0` to `1`. `1` is solid. Replaces the global `active_opacity` and `inactive_opacity`. See [Opacity for one app](#opacity-for-one-app). | float | the global opacity |
 | `shadow` | Turn the window's shadow on or off, overriding `shadow.enabled`. | bool | the global setting |
 | `decorate` | Allow (`true`) or refuse (`false`) server-side decorations for this window. Decorations still need `zl.set_ssd` to be on. | bool | the window's own choice |
 | `confine_cursor` | Keep the pointer inside the window while it has keyboard focus. See [Confine the cursor](#confine-the-cursor). | bool | `false` |
@@ -123,6 +124,21 @@ Inside the anchored form:
 A rule must set at least one action. A rule with none raises `zl.add_window_rule: the rule sets nothing`. Unknown keys in the actions table log a warning (`zl.add_window_rule: unknown field ...`) and the rest of the rule still applies.
 
 For the global values these actions override, see [Variables](/zoolander/configuring/variables). For `vrr`, see `zl.set_presentation` on the same page.
+
+### Opacity for one app
+
+`opacity` keeps one app solid while every other window stays see-through, or the other way round:
+
+```lua
+zl.set_window_style({ active_opacity = 0.9, inactive_opacity = 0.8 })
+zl.add_window_rule("app_id", "^(brave-browser)$", { opacity = 1 })
+```
+
+A fullscreen window uses the higher of `fullscreen_opacity` and the rule's `opacity`, so a rule never makes a fullscreen game more see-through.
+
+An app that draws a transparent background itself stays see-through at `1`. Turn off transparency in that app's own settings.
+
+In [Zoolander Settings](/zoolander/configuring/settings-app), open the rule on the **Window Rules** page and drag the **Opacity** slider. The reset button next to it goes back to the global opacity.
 
 ### Shaders and close effects
 
@@ -213,7 +229,7 @@ The layer loads into Vulkan programs Zoolander starts. To keep it out of a game,
 Zoolander tests every rule, in the order you added them, against the window's current app ID, title and tag. Every matching rule contributes:
 
 - Boolean actions (`float`, `fullscreen`, `dim_around`, `no_animation`, `idle_inhibit`, `confine_cursor`, `force_game_hdr`, `no_minimize`) add up. If any matching rule sets one, it is on.
-- Value actions (`content`, `border_size`, `rounding`, `shadow`, `decorate`, `close_effect`, `width`, `height`) take the value from the last matching rule that sets them.
+- Value actions (`content`, `border_size`, `rounding`, `opacity`, `shadow`, `decorate`, `close_effect`, `width`, `height`) take the value from the last matching rule that sets them.
 - `shader` and `shader_params` come together from the last matching rule that sets `shader`.
 - `workspace` and `follow` come together from the last matching rule that sets `workspace`.
 
@@ -249,6 +265,7 @@ Rules follow the window's current state. If a title change means a `float` rule 
 | `content must be none, photo, video, or game` | Unknown content type. |
 | `border size must be 0..64` | `border_size` out of range or not a number. |
 | `rounding must be 0..128` | `rounding` out of range or not a number. |
+| `opacity must be 0..1` | `opacity` out of range or not a number. |
 | `shadow/decorate/follow/confine_cursor/force_game_hdr/no_minimize must be boolean` | One of those is not a boolean. |
 | `shader must name a built-in shader or one zl.add_shader registered` | `shader` is not a string, or names no shader. |
 | `shader_params must be up to 4 numbers within 10000 of 0` | `shader_params` is not a list of one to four numbers in range. |
@@ -294,6 +311,9 @@ zl.add_window_rule("app_id", "^(launcher)$", { float = true, border_size = 0, sh
 -- Shade one app, and choose how others close
 zl.add_window_rule("app_id", "^(mpv)$", { shader = "grayscale", shader_params = { 0.2 } })
 zl.add_window_rule("app_id", "^(foot)$", { close_effect = "burn" })
+
+-- Keep the browser solid while other windows are see-through
+zl.add_window_rule("app_id", "^(brave-browser)$", { opacity = 1 })
 
 -- Keep server-side decorations off for one app
 zl.add_window_rule("app_id", "org.wezfurlong.wezterm", { decorate = false })

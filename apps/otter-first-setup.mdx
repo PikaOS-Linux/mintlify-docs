@@ -16,6 +16,18 @@ A runtime lock prevents duplicate startup requests from opening multiple windows
 otter-first-setup
 ```
 
+The screen does not lock or turn off while First Setup is open.
+
+## Internet
+
+If you are connected by a network cable or a phone (USB tethering), the **Internet** step says so and you can continue.
+
+Otherwise it lists the Wi-Fi networks in reach. Choose yours, type its password, and click **Connect**. If the password is wrong, First Setup tells you and asks again. For a network that does not show its name, choose **Hidden Network** and type the name yourself. If Wi-Fi is off, you can turn it on here.
+
+The network is saved for the whole computer, so the account you create next is online too.
+
+Networks that need a user name as well as a password, such as many company and university networks, cannot be joined here. Click **Open Network Settings** for those, or skip the step and connect after setup.
+
 ## Account and packages
 
 Account creation applies the installed shell profile to the new home and preserves the selected login session. If you chose Zoolander, Hyprland, Niri, or Mango in the installer, First Setup runs `pika-shell-apply` for the new account. It also comments out a live-session autologin for Zoolander, Hyprland, or Niri in `/etc/greetd/paragreet.toml`. Account and completion steps use a privileged helper; a missing helper is an error, not a successful setup.
