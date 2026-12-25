@@ -75,6 +75,14 @@ Install Hyprland before selecting its command. The package suggests it but uses 
 
 The packaged compositor configs turn off desktop effects that are not useful on a login surface. Their startup handler launches `otter-wallpaper`, `otter-theme-gen`, and `otter-greeter-ui`.
 
+### Use your displays and wallpaper on the login screen
+
+In a Zoolander session, open [otter-settings](/desktop/otter-settings) and choose **Greeter** → **Sync display settings**. After you enter an administrator password, the login screen uses the display settings of your Zoolander config (resolution, refresh rate, scale, position) and your `otter-wallpaper` settings. It is a one-time copy: sync again after you change something.
+
+- Display rules go to `/etc/otter-shell/otter-greeter-displays.lua`. Delete that file to go back to automatic display settings.
+- The login screen cannot read your home folder, so pictures outside `/usr` are copied to its own account, up to 300 MB.
+- A `background_path` set on the Greeter page still takes precedence over the wallpaper.
+
 ## Authentication
 
 - PAM handles password authentication, account checks, credentials, and session setup.
