@@ -32,6 +32,17 @@ A device page lists the CFHDB profiles that match the device, by priority. Open 
 
 A profile with an install or remove script is listed with a note and cannot be installed here. Scripts from the catalogue are never run.
 
+## Macs with the Apple T2 chip
+
+Intel Macs from 2018 to 2020 get the `pika-mac-support` profile: sleep, fan control, sound, and the built-in keyboard and trackpad. The installer adds it on such a Mac by itself. On a system installed earlier, choose it under **All Device Profiles**.
+
+Wi-Fi on these Macs needs files that belong to Apple, so PikaOS cannot include them. While they are missing, the page of the Wi-Fi card offers to get them:
+
+- **Copy from macOS** reads them from macOS on the same Mac and needs no internet. It does not work while macOS is locked by FileVault.
+- **Get Wi-Fi Files** downloads them from Apple, 45 to 66 MB. Connect a network cable first, or a phone by USB with USB tethering turned on.
+
+First Setup offers the same in its Internet step. Once the files are there, the page can remove them again.
+
 ## Catalogues
 
 At start, each catalogue (DMI, PCI, USB, Bluetooth) is downloaded over HTTPS from the URL in `/etc/cfhdb/profile-config.json` and cached in `/var/cache/cfhdb/<kind>.json`. If the download fails, the cached copy is used. The loading screen shows each step. A profile counts as installed when all of its packages are installed.
