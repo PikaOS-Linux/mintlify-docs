@@ -101,14 +101,18 @@ The option names, ranges and defaults behind each control are on [Variables](/zo
 
 ### Displays
 
-The **Arrangement** card draws the enabled outputs to scale at their logical size and position. Drag one to move it. It snaps to the edges of the others and stays next to them. Disabled outputs show as chips underneath. Pick an output to see its settings in these cards:
+The **Arrangement** card draws the enabled outputs to scale at their logical size and position. Drag one to move it. It snaps to the edges of the others and stays next to them. Disabled outputs, and outputs that duplicate another, show as chips underneath. Pick an output to see its settings in these cards:
 
 | Card | Settings |
 | --- | --- |
-| Display | On or off, primary (where X11 apps and popups open), resolution grouped by aspect ratio, refresh rate, scale (with a custom slider) and orientation |
-| Colour & HDR | HDR mode, bit depth, SDR brightness and saturation with a preview, and under **Advanced HDR** the SDR white and black levels, the SDR transfer function and the display's own luminance values (**Use EDID** by default) |
+| Display | On or off, primary (where X11 apps and popups open), what the display is used for, resolution grouped by aspect ratio, refresh rate, scale (with a custom slider) and orientation |
+| Colour & HDR | HDR mode, bit depth, color profile, SDR brightness and saturation with a preview, and under **Advanced HDR** the SDR white and black levels, the SDR transfer function and the display's own luminance values (**Use EDID** by default) |
 | Sync | Variable refresh rate |
 | All displays | The `zl.set_presentation` defaults that apply wherever an output sets nothing: tearing, immediate fullscreen (**Off**, **All fullscreen windows** or **Games**), direct scanout, VRR, HDR, and under **Advanced** the SDR levels and partial repaints |
+
+With two or more displays, **Use this display to** chooses between **Extend the desktop** and **Duplicate** another display, which shows that display's picture on this one. The number of the duplicating display then joins the other one's in the arrangement, and the settings it does not use meanwhile are held. See [Duplicate an output](/zoolander/configuring/monitors#duplicate-an-output).
+
+**Colour profile** offers **sRGB**, **Display (EDID)**, **File…** and the ICC profiles installed in `~/.local/share/icc`, `~/.color/icc`, `/usr/local/share/color/icc` and `/usr/share/color/icc`, listed by name. **File…** opens a field for a profile of your own, with a button to browse for it. The page tells you when a file is missing or can't be used, and turns the choice off while HDR is always on. See [ICC profiles](/zoolander/configuring/monitors#icc-profiles).
 
 A setting the output leaves unset shows what it inherits, such as **Inherits global (Auto)**, and the **Inherit** choice clears the output's own value. Choices the display does not support are disabled, for example HDR on a display without it. Real modes and capabilities come from the running compositor. Without it, the page shows your saved output rules only.
 
@@ -218,7 +222,9 @@ The button beside **Pattern** lists the windows open now, by app ID, title or ta
 
 ### Startup & Environment
 
-**Autostart programs** lists the commands your `startup` handler runs, in order. You can edit, remove, reorder and add them when they are written as literals. A command that runs from a list, such as `for _, c in ipairs({ "otter-bar", ... }) do zl.exec_command(c .. " &") end`, can be removed, which deletes its entry from the list, but not edited or moved. **Environment variables** edits the `zl.set_env` calls. See [Environment variables](/zoolander/configuring/environment-variables).
+To start an app at login, click **Choose an app** next to **Add an app**, pick it from the list, and click **Apply**. The list has every installed app, Flatpaks included, and you can type to search it. **Autostart apps** shows the apps that start with the session.
+
+**Autostart commands** lists the other commands your `startup` handler runs, in order. **Add a command** takes anything that is not in the list of apps. You can edit, remove, reorder and add them when they are written as literals. A command that runs from a list, such as `for _, c in ipairs({ "otter-bar", ... }) do zl.exec_command(c .. " &") end`, can be removed, which deletes its entry from the list, but not edited or moved. **Environment variables** edits the `zl.set_env` calls. See [Environment variables](/zoolander/configuring/environment-variables).
 
 ### Sound and XWayland
 

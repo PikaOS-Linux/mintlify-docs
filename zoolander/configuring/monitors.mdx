@@ -63,6 +63,7 @@ Only `output` is required. A field you leave out keeps what the output has now: 
 | `transform` | Rotation and flip. See [Transforms](#transforms). | string | the current transform |
 | `enabled` | `false` turns the output off. See [Turn an output off](#turn-an-output-off). | boolean | `true` |
 | `primary` | Makes this the primary output. See [Primary output](#primary-output). | boolean | `false` |
+| `mirror` | Name of the output to duplicate. See [Duplicate an output](#duplicate-an-output). | string | none |
 | `cutouts` | Notches and other parts of the panel that show nothing. See [Display cutouts and rounded corners](#display-cutouts-and-rounded-corners). | list of tables | none |
 | `corner_radius` | How far the panel's corners are rounded, in layout pixels, 0 to 1000. | integer | `0` |
 
@@ -119,6 +120,31 @@ zl.output_rule({
 zl.output_rule({ output = "HDMI-A-1", enabled = false })
 ```
 
+### Duplicate an output
+
+`mirror` makes an output show the picture of another one, for example a projector that shows what is on your laptop:
+
+```lua
+zl.output_rule({ output = "HDMI-A-1", mirror = "eDP-1" })
+```
+
+The picture keeps its shape and is scaled to fit, with black bars where the two displays differ in shape. With the same resolution on both, it is copied pixel for pixel. The duplicating output keeps its own mode, refresh rate and `transform`. The pointer shows on it, and an HDR picture is shown in SDR.
+
+While it duplicates, the output is not part of the desktop:
+
+- It has no workspaces, windows, bars or wallpaper of its own, and the pointer cannot move onto it. Its workspaces are parked, as when it is unplugged, and come back when it stops duplicating.
+- Its `scale`, `x`, `y`, HDR, VRR and color settings wait until it is part of the desktop again.
+- It turns off and on with the output it duplicates, and shows the lock screen when that output does.
+- It never slows the other output down. Direct scanout, VRR and tearing keep working there.
+
+When the other output is unplugged or turned off, the duplicating one becomes a normal output with its own workspaces, so no display stays black. It duplicates again when the other one is back.
+
+An output cannot duplicate itself or an output that duplicates another, and it cannot be `primary`. Such rules raise `zl.output_rule: an output cannot mirror itself`, `zl.output_rule: an output cannot mirror one that mirrors another` or `zl.output_rule: a mirroring output cannot be primary`. If the output named in `mirror` is not connected, the rule waits for it.
+
+`zoolanderctl monitors` lists the output as `HDMI-A-1 (duplicates eDP-1)`. Clients of wlr-output-management, such as `wlr-randr`, see it as enabled at the position of the output it duplicates. They can change its mode and rotation or turn it off, but only the config can start or stop duplicating.
+
+[Zoolander Settings](/zoolander/configuring/settings-app#displays) has the same option on its **Displays** page.
+
 ### Primary output
 
 `primary = true` makes the output the primary one. X11 windows and popups that do not pick an output open on it, and `zoolanderctl monitors` lists it first. Xwayland also reports it as the primary RandR output, so X11 games that size their window and fullscreen mode to the primary monitor use it.
@@ -158,7 +184,7 @@ These fields override the global [`zl.set_presentation`](/zoolander/configuring/
 | `vrr` | `off`, `always`, `fullscreen`, `fullscreen_game`, or `0` to `3`. | string or integer |
 | `hdr` | `off`, `auto` or `always`. | string |
 | `bitdepth` | `8` or `10`. See [Bit depth](#bit-depth). | integer |
-| `color_profile` | `srgb` or `edid`. See [Colour profile](#colour-profile). | string |
+| `color_profile` | `srgb`, `edid` or the path of an ICC profile. See [Colour profile](#colour-profile). | string |
 | `sdr_brightness` | 0.1 to 4. | number |
 | `sdr_saturation` | 0 to 2. | number |
 | `sdr_min_luminance` | 0 to 10 nits. | number |
@@ -198,7 +224,28 @@ Use it only with the display in its native or wide colour mode. In its own sRGB 
 zl.output_rule({ output = "DP-1", color_profile = "edid" })
 ```
 
-`zoolanderctl monitors` prints the primaries the renderer encodes in on its `render primaries` line.
+##### ICC profiles
+
+If you have an ICC profile measured on your monitor, for example with DisplayCAL and a colorimeter, give its path. Zoolander then corrects the monitor's primaries, its response and its white:
+
+```lua
+zl.output_rule({ output = "DP-1", color_profile = "~/.local/share/icc/my-monitor.icc" })
+```
+
+- Matrix and LUT profiles for RGB displays work, up to 16 MiB. The file name must end in `.icc` or `.icm`. A path starting with `~` is in your home directory. Any other relative path starts at the config directory.
+- The calibration curves in the profile (`vcgt`) are applied too. Don't load them with another program as well.
+- Colors are matched relative to the monitor's own white and black.
+- Untagged windows are treated as sRGB. Color-managed apps get the monitor's description from Zoolander, so their colors are not corrected twice. Leave the monitor profile in those apps on automatic.
+- Night light keeps working on top. A screenshot leaves out a color filter while a profile is in use.
+- Fullscreen games are composited instead of scanned out directly, which adds a small amount of GPU work to each frame. Monitors without a profile are not affected. Without a GPU driver, when Zoolander draws on the CPU, full-screen changes become slow.
+- HDR ignores the profile. With `hdr = "auto"` it applies whenever the monitor is in SDR.
+- `bitdepth = 10` gives smoother gradients, if the monitor supports it.
+
+The file is read when the config loads, and again on a reload after it changes. If it is missing, damaged or made for something other than an RGB display, Zoolander logs a warning and the monitor stays sRGB.
+
+[Zoolander Settings](/zoolander/configuring/settings-app#displays) lists the installed profiles by name.
+
+`zoolanderctl monitors` shows the profile on its `colour profile` line, with the reason when it is not used, and the primaries the renderer encodes in on its `render primaries` line.
 
 ### Change presentation at runtime
 
@@ -269,7 +316,7 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT + zl.MOD_CTRL, "h", function() zl.set_hdr("au
 
 ### What output rules do not set
 
-`zl.output_rule` has no option for mirroring. To change an output while Zoolander runs without editing the config, use a client of the wlr-output-management protocol, such as `wlr-randr` or `kanshi`.
+To change an output while Zoolander runs without editing the config, use a client of the wlr-output-management protocol, such as `wlr-randr` or `kanshi`.
 
 ## When rules apply
 
@@ -337,8 +384,8 @@ The [split workspaces recipe](/zoolander/configuring/workspaces#split-workspaces
 
 | Function | Arguments | Description |
 | --- | --- | --- |
-| `zl.monitor_count()` | none | Number of connected monitors. Returns `0` before startup. |
-| `zl.monitor_info(index)` | `index` | A monitor table for the monitor at zero-based `index`, or `nil` if there is none. |
+| `zl.monitor_count()` | none | Number of connected monitors, without outputs that [duplicate another](#duplicate-an-output). Returns `0` before startup. |
+| `zl.monitor_info(index)` | `index` | A monitor table for the monitor at zero-based `index`, or `nil` if there is none. Outputs that duplicate another follow after the last counted one. |
 | `zl.active_monitor_index()` | none | Zero-based index of the active monitor, or `-1` when there is none or before startup. |
 | `zl.monitor_at_cursor_index()` | none | Zero-based index of the monitor under the pointer, or `-1` when the pointer is in a gap or before startup. |
 | `zl.focus_monitor(direction)` | `"left"`, `"right"`, `"up"` or `"down"` | Moves focus and the pointer to the nearest monitor in that direction. See [Dispatchers](/zoolander/configuring/dispatchers#focus_monitor). |
@@ -353,9 +400,9 @@ The active monitor is the one with focus. A monitor becomes active when keyboard
 
 | Field | Description | Type |
 | --- | --- | --- |
-| `id` | The output's `wl_output` global name in the Wayland registry. | integer |
+| `id` | The output's `wl_output` global name in the Wayland registry. `0` for an output that duplicates another, which has none. | integer |
 | `name` | Output name, such as `DP-1`. | string |
-| `mirror` | Whether the output mirrors another. Zoolander currently always reports `false`. | boolean |
+| `mirror` | Whether the output duplicates another. | boolean |
 | `active_workspace` | `{ name = string }`, the regular workspace shown on the monitor. `name` is `""` when there is none. | table |
 
 ```lua

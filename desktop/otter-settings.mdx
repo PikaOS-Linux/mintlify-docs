@@ -55,9 +55,9 @@ Settings shows a page only when its component is installed. **Appearance** is al
 | Appearance | `theme.conf` |
 | Monitor | `otter-monitor.conf` |
 | Files | `otter-files.conf` |
-| Greeter | `/etc/otter-shell/otter-greeter.conf` |
+| Login Screen | `/etc/otter-shell/otter-greeter.conf` |
 
-The Greeter page edits the system file. If direct writing fails, Settings asks for administrator authorization through `pkexec`.
+The Login Screen page edits the system file. If direct writing fails, Settings asks for administrator authorization through `pkexec`.
 
 ## Appearance page
 
@@ -127,11 +127,28 @@ Under **Use a finger for**, turn signing in, unlocking, and approving on or off 
 
 Adding a finger stops when another window or the lock screen comes to the front, so nobody else can add theirs while you are away. Without a reader, the page says **No fingerprint reader found**.
 
+Many readers store fingers themselves and take each one only once. If Windows or an earlier installation left the finger there, the page says so and offers two ways on:
+
+- **Use another finger** leaves the other system as it is. Choose this if you start both.
+- **Remove the other system's fingers** clears what other systems stored, then adds yours. Fingerprint sign-in in Windows then has to be set up again.
+
+Nothing in the reader is removed unless you choose it.
+
 The page needs `fprintd`. See [otter-greeter](/desktop/otter-greeter#fingerprint-login), [otter-lock](/desktop/otter-lock#authentication), [otter-polkit](/desktop/otter-polkit), and [otter-keyring](/desktop/otter-keyring#after-a-fingerprint-login) for what each of them does with a finger.
 
-## Greeter page
+## Login Screen page
 
-When `otter-greeter` is installed, **Greeter** edits `/etc/otter-shell/otter-greeter.conf`. It includes the login compositor, PAM services, AccountsService and power controls, autologin, fingerprint login, and seat overrides.
+When `otter-greeter` is installed, **Login Screen** edits `/etc/otter-shell/otter-greeter.conf`. Automatic login, fingerprint login, the background, and the power menu are at the top. The login compositor, PAM services, AccountsService, and seat overrides are under **Advanced**.
+
+### Log in automatically
+
+1. Turn on **Log in automatically**. It picks your account and the desktop you are using.
+2. To log in someone else or start another desktop, change **Account to log in** or **Desktop to start**.
+3. Click **Apply** and enter an administrator password.
+
+The desktop opens by itself the next time the computer starts. When you log out, the login screen appears as usual.
+
+<Warning>Anyone who turns on the computer gets into your account. Your saved passwords stay locked, so an app that needs one asks for your password once after the start.</Warning>
 
 The page also controls `background_path` and `background_blur`. An empty background path follows the wallpaper state published by `otter-wallpaper`; a custom image must be readable by the greeter user. Changes apply when the greeter UI starts again.
 
