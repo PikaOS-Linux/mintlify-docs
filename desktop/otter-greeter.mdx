@@ -51,7 +51,7 @@ Main config: `/etc/otter-shell/otter-greeter.conf`. The greeter reads the system
 | `session_log` | `.local/state/otter-greeter/session.log` |
 | `enable_accountsservice` | `true` |
 | `enable_power_controls` | `true` |
-| `enable_fingerprint` | `false` |
+| `fingerprint` | `true` |
 | `background_path` | empty, follow wallpaper state |
 | `background_blur` | `true` |
 | `autologin_enabled` | `false` |
@@ -92,15 +92,26 @@ In a Zoolander session, open [otter-settings](/desktop/otter-settings) and choos
 
 ### Fingerprint login
 
-Enable the administrator-owned setting in [otter-settings](/desktop/otter-settings): **Greeter** → **Enable fingerprint**. The equivalent config is:
+Once a user has a finger enrolled, the login screen waits for it as soon as that user is selected. Touch the reader, or type the password and press Enter. To enroll a finger, run this in a terminal:
 
-```conf
-enable_fingerprint = true
+```sh
+fprintd-enroll
 ```
 
-Enroll a fingerprint first. Select a user, then click **Fingerprint** or press **F8**. **Login** remains available for password authentication. Each scan waits at most ten seconds.
+- The login screen remembers per user whether you last chose your finger or your password. A scan that fails does not change that. A password you type while the reader waits does.
+- If you last used your password, click **Fingerprint** or press **F8** to scan.
+- Users with an encrypted home folder start with the password, because it opens their files.
+- A finger also opens your [login keyring](/desktop/otter-keyring#after-a-fingerprint-login).
 
-The daemon selects the fixed `otter-greeter-fingerprint` PAM service only when `enable_fingerprint` permits it. A status message from fprintd in the UI never grants login by itself. PAM authentication and account checks still have to succeed. The lock screen's fingerprint setting is separate.
+To turn fingerprint login off, open [otter-settings](/desktop/otter-settings), select **Greeter**, and turn off **Use fingerprint**. The equivalent config is:
+
+```conf
+fingerprint = false
+```
+
+The older `enable_fingerprint` key is no longer read.
+
+The daemon selects the fixed `otter-greeter-fingerprint` PAM service only when `fingerprint` permits it. A status message from fprintd in the UI never grants login by itself. PAM authentication and account checks still have to succeed. The lock screen's fingerprint setting is separate.
 
 ## Greeter background and theme
 

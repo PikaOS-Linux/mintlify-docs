@@ -58,6 +58,16 @@ At login, `pam_otter_keyring.so` passes your login password over the control soc
 
 When you change your password with `passwd`, the PAM module sends the old and new passwords, and the daemon re-encrypts the login keyring under the new one. The keyring keeps unlocking at login.
 
+### After a fingerprint login
+
+A finger leaves no password, so the machine keeps a second key to your login keyring and uses it after a successful scan on the login screen. Your password is never stored.
+
+- The key is sealed by the computer's TPM chip. Without a TPM it is kept only if the disk is encrypted. With neither, apps ask for your password once after each fingerprint login.
+- The first time after you enroll a finger, or after a firmware change, apps may ask for your password once.
+- Remove your fingers, or turn off **Use fingerprint** under **Greeter**, and the key is deleted.
+
+<Warning>On a disk that is not encrypted, someone with the whole computer and enough skill could open the keyring this way. Encrypt the disk if that matters to you.</Warning>
+
 ### When an app asks
 
 A locked keyring that an app needs opens `otter-keyring-prompt` on your focused output. The dialog depends on what the app asked for:

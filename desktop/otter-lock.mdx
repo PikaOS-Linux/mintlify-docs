@@ -28,7 +28,7 @@ clock_font_size = 72
 date_font_size = 18
 font_size = 14
 dialog_width = 360
-enable_fingerprint = true
+fingerprint = true
 show_clock = true
 show_avatar = true
 pam_service = "otter-lock"
@@ -44,7 +44,8 @@ When [otter-wallpaper](/desktop/otter-wallpaper) is running, the lockscreen read
 ## Authentication
 
 - PAM password authentication (`pam_service` config key)
-- Fingerprint via fprintd when `enable_fingerprint = true`
+- Fingerprint via fprintd once a finger is enrolled. Touch the reader or type your password. Set `fingerprint = false`, or turn off **Use fingerprint** under **Lock** in [otter-settings](/desktop/otter-settings), to use only the password.
+- The lock screen remembers whether you last used your finger or your password. **F8** starts a scan by hand.
 - Build with `-Denable_pam=false` or `-Denable_dbus=false` disables auth features (developer builds only)
 
 ## Keybindings
