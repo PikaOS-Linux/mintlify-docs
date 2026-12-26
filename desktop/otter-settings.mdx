@@ -113,6 +113,22 @@ otter-settings --wallpaper-picker
 
 Use arrow keys, Home, or End to browse. Press Enter to apply or Escape to close. The right half of a thumbnail toggles its rotation blocklist state. See [otter-wallpaper](/desktop/otter-wallpaper).
 
+## Fingerprint
+
+The **Fingerprint** page adds and removes the fingers of the user who is signed in.
+
+1. Click **Add**, then choose a finger.
+2. Enter your password in the window that opens. A finger is not enough here, and the password is asked for every time.
+3. Touch the reader until the bar is full. The page tells you when to lift your finger or try again.
+
+You can use the finger right away to sign in, unlock, and approve. A second finger helps when the first is wet or hurt. **Remove** takes one finger away, and **Remove all fingers** leaves only your password.
+
+Under **Use a finger for**, turn signing in, unlocking, and approving on or off separately. All three are on by default and do nothing until you add a finger.
+
+Adding a finger stops when another window or the lock screen comes to the front, so nobody else can add theirs while you are away. Without a reader, the page says **No fingerprint reader found**.
+
+The page needs `fprintd`. See [otter-greeter](/desktop/otter-greeter#fingerprint-login), [otter-lock](/desktop/otter-lock#authentication), [otter-polkit](/desktop/otter-polkit), and [otter-keyring](/desktop/otter-keyring#after-a-fingerprint-login) for what each of them does with a finger.
+
 ## Greeter page
 
 When `otter-greeter` is installed, **Greeter** edits `/etc/otter-shell/otter-greeter.conf`. It includes the login compositor, PAM services, AccountsService and power controls, autologin, fingerprint login, and seat overrides.
