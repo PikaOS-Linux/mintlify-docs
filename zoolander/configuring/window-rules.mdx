@@ -34,7 +34,8 @@ zl.add_window_rule(match, pattern,
     float, dim_around, no_animation, idle_inhibit, fullscreen,
     content, border_size, rounding, shadow, decorate, workspace, follow,
     confine_cursor, force_game_hdr, no_minimize, shader, shader_params,
-    close_effect, width, height, opacity)
+    close_effect, width, height, opacity,
+    active_opacity, inactive_opacity)
 ```
 
 Pass `nil` to skip an argument. Both forms check values the same way. The table form is easier to read, so the examples on this page use it.
@@ -109,7 +110,9 @@ Inside the anchored form:
 | `content` | Content type: `none`, `photo`, `video` or `game`, in place of the one the client declares through `wp_content_type_v1`. Left out, the client's type stays. It decides `vrr = "fullscreen_game"` and `immediate_fullscreen = "game"`: `game` opts an app in, `none` takes a game out. Zoolander also passes it to a display that supports content types when the window is shown fullscreen on its own. See [Content type](/zoolander/configuring/variables#content-type). | string | the client's |
 | `border_size` | Border width in pixels for this window, `0..64`. | int | the global `border_size` |
 | `rounding` | Corner radius in pixels for this window, `0..128`. | int | the global `rounding` |
-| `opacity` | How see-through the window is, from `0` to `1`. `1` is solid. Replaces the global `active_opacity` and `inactive_opacity`. See [Opacity for one app](#opacity-for-one-app). | float | the global opacity |
+| `opacity` | How see-through the window is, from `0` to `1`. `1` is solid. Sets `active_opacity` and `inactive_opacity` together. See [Opacity for one app](#opacity-for-one-app). | float | the global opacity |
+| `active_opacity` | The same, only while the window is focused. Wins over `opacity` in the same rule. | float | the global `active_opacity` |
+| `inactive_opacity` | The same, only while the window is not focused. Wins over `opacity` in the same rule. | float | the global `inactive_opacity` |
 | `shadow` | Turn the window's shadow on or off, overriding `shadow.enabled`. | bool | the global setting |
 | `decorate` | Allow (`true`) or refuse (`false`) server-side decorations for this window. Decorations still need `zl.set_ssd` to be on. | bool | the window's own choice |
 | `confine_cursor` | Keep the pointer inside the window while it has keyboard focus. See [Confine the cursor](#confine-the-cursor). | bool | `false` |
@@ -134,7 +137,16 @@ zl.set_window_style({ active_opacity = 0.9, inactive_opacity = 0.8 })
 zl.add_window_rule("app_id", "^(brave-browser)$", { opacity = 1 })
 ```
 
-A fullscreen window uses the higher of `fullscreen_opacity` and the rule's `opacity`, so a rule never makes a fullscreen game more see-through.
+Set `active_opacity` or `inactive_opacity` to change only one of them. What the rule leaves out keeps the global value:
+
+```lua
+-- Solid while you use it, like every other window when you don't
+zl.add_window_rule("app_id", "^(foot)$", { active_opacity = 1 })
+```
+
+In Zoolander Settings, open Window Rules, add a rule for the app, and move **Active opacity** and **Inactive opacity** to 1. Until you move them, the sliders show the global values.
+
+A fullscreen window uses the higher of `fullscreen_opacity` and the rule's active opacity, so a rule never makes a fullscreen game more see-through.
 
 An app that draws a transparent background itself stays see-through at `1`. Turn off transparency in that app's own settings.
 
