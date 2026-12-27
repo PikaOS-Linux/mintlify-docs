@@ -4,40 +4,37 @@ sidebarTitle: "Overview"
 description: "Configure Otter Shell in otter-settings or by editing ~/.config/otter-shell/. Most changes hot-reload on save."
 ---
 
-`otter-settings` is the main config UI, with one tab per app, a theme browser, and drag-and-drop bar layout. It writes the same `~/.config/otter-shell/*.conf` files you would edit by hand, so the GUI and text stay in sync.
+`otter-settings` is the main config UI, with a page per app, a theme browser, desktop layouts, and drag-and-drop editing of the bar, dock, and taskbar. It writes the same `~/.config/otter-shell/*.conf` files you would edit by hand, so the GUI and text stay in sync.
 
 ```bash
 otter-settings
 ```
 
-Launch from [otter-launcher](/desktop/otter-launcher), bind a compositor hotkey, or run the command above. See [otter-settings](/desktop/otter-settings) for tabs, features, and theme presets.
+Launch from [otter-launcher](/desktop/otter-launcher), bind a compositor hotkey, or run the command above. See [otter-settings](/desktop/otter-settings) for its pages, features, and theme presets.
 
 <Note>Click **Apply** to reload most running apps via inotify without restarting them.</Note>
 
 ## What you can configure in otter-settings
 
-| Tab                                  | What you edit                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| Bar                                  | Widget layout, clock, volume, tray, custom buttons                                |
-| Launcher                             | Size, colors, placeholder text                                                    |
-| Plugins                              | Enable Lua plugins, review capabilities, inspect status, and request reloads      |
-| UI Scripts                           | Inspect surface scripts, select native fallback, and control supported hot reload |
-| Dock                                 | Magnification dock layout and pinned apps                                         |
-| Taskbar                              | Taskbar height, clock, tray, pinned apps                                          |
-| Overview                             | Workspace overview card size, axis, captures                                      |
-| Notifications                        | Position, timeouts, margins                                                       |
-| Wallpaper                            | Path, rotation, scale mode                                                        |
-| OSD                                  | Volume/brightness overlay appearance                                              |
-| Terminal                             | Fonts, colors, padding, keybinds                                                  |
-| Theme                                | Color schemes (11 built-in presets), layout, spacing, fonts, opacity, and blur    |
-| Theme Gen                            | Wallpaper-reactive themes, opacity, template outputs                              |
-| Monitor                              | System monitor refresh interval                                                   |
-| Files                                | File manager view, sort, thumbnails, confirms                                     |
-| Night Light                          | Schedule and color temperature                                                    |
-| Assist                               | `otter-assist` backend (`otter-shell-extras`)                                     |
-| Clicker                              | Auto-clicker interval, button, and fixed-position mode                            |
-| Lock / Logout / Idle / Polkit / Jade | Session and overlay settings                                                      |
-| Recorder / Voice                     | `otter-rec` and `otter-vox` options                                               |
+| Topic          | Page                                                    | What you edit                                                                              |
+| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Appearance     | Theme                                                   | Color schemes (11 built-in presets), layout, spacing, fonts, opacity, and blur             |
+| Appearance     | Colours from wallpaper                                  | Wallpaper-reactive themes, OLED options, template outputs                                  |
+| Appearance     | Wallpaper                                               | Path, rotation, scale mode                                                                 |
+| Panels         | Desktop layouts                                         | Which of bar, dock, and taskbar run, and where                                             |
+| Panels         | Bar / Dock / Taskbar                                    | Items and their order, widget options, custom buttons, size, position, displays            |
+| Panels         | Launcher                                                | Size, colors, placeholder text                                                             |
+| Desktop        | Night Light                                             | Schedule and color temperature                                                             |
+| Desktop        | Overview                                                | Workspace overview card size, axis, captures                                               |
+| Desktop        | Search                                                  | Folders that desktop search looks in                                                       |
+| Desktop        | Desktop otter                                           | Jade, the desktop pet                                                                      |
+| Notifications  | Notifications                                           | Position, timeouts, margins                                                                |
+| Notifications  | Volume and brightness popup                             | Appearance and position of the on-screen display                                           |
+| Lock and power | Lock screen / When idle / Power menu / Password prompts | `otter-lock`, `otter-idle`, `otter-logout`, and `otter-polkit`                             |
+| Lock and power | Fingerprint / Login screen                              | Fingers, automatic login, and the greeter                                                  |
+| Apps           | One page per app                                        | Terminal, Files, Text Editor, Music, Monitor, Recorder, Voice, Clicker, and the other apps |
+| Extensions     | Plugins                                                 | Enable Lua plugins, review capabilities, inspect status, and request reloads               |
+| Extensions     | UI Scripts                                              | Inspect surface scripts, select native fallback, and control supported hot reload          |
 
 Compositor hotkeys (screenshot, launcher, overview, lock) are **not** in otter-settings. Bind those in your compositor config. See [Keybinds](/configuration/keybinds).
 
@@ -108,7 +105,7 @@ Apps that normalize config add missing defaults and remove unknown fields at sta
 
 ## Lua plugins and surface scripts
 
-Bar widgets and launcher providers use hosted Lua plugins. Put a plugin's `plugin.toml` and `init.lua` in a directory named after its ID. Hosts search these roots in order; the first matching plugin ID wins:
+Panel widgets and launcher providers use hosted Lua plugins. Put a plugin's `plugin.toml` and `init.lua` in a directory named after its ID. Hosts search these roots in order; the first matching plugin ID wins:
 
 1. Colon-separated roots in `$OTTER_PLUGIN_PATH`
 2. `$XDG_DATA_HOME/otter-shell/plugins/` (default `~/.local/share/otter-shell/plugins/`)
@@ -135,13 +132,14 @@ otter-osd_hot_reload = true
 otter-logout_mode = native
 ```
 
-`auto` uses a valid script when available and falls back to native UI otherwise. Privileged surfaces ignore user overrides and only accept trusted root-owned system scripts. Use **UI Scripts** in Settings to see which scripts and controls a host supports. See [UI scripts](/developers/lua/ui-scripts) for the host contract and [Runtime safety](/developers/lua/runtime) for trust boundaries.
+`auto` uses a valid script when available and falls back to native UI otherwise. Privileged surfaces ignore user overrides and only accept trusted root-owned system scripts. Use **Extensions** > **UI Scripts** in Settings to see which scripts and controls a host supports. See [UI scripts](/developers/lua/ui-scripts) for the host contract and [Runtime safety](/developers/lua/runtime) for trust boundaries.
 
 ## Hot reload
 
 Most daemons watch their config (and often `theme.conf`) with inotify:
 
 - **otter-bar**: reloads `otter-bar.conf` on save; `theme.conf` changes refresh widget colors without a full bar config reload
+- **otter-taskbar**, **otter-dock**: reload their config on save, including changes to `items`
 - **otter-notifications**, **otter-wallpaper**, **otter-osd**, **otter-idle**: reload on save
 - **otter-term**: hot-reloads `otter-term.conf` and shared `theme.conf`
 - **otter-edit**, **otter-music**, **otter-video**, **otter-image-viewer**: reload their config and `theme.conf` on save

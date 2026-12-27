@@ -316,11 +316,19 @@ Hosts search these roots in order, and the first matching directory name wins:
 
 `OTTER_PLUGIN_SYSTEM_ROOTS` replaces the system roots for tests and development. An empty value excludes system plugins. The configuration directory holds policy and never plugin code.
 
-Add a bar widget to `otter-bar.conf`:
+Add the widget to a panel. The bar has three layout lists in `otter-bar.conf`:
 
 ```conf
 layout_right = "plugin:my-chip,clock"
 ```
+
+The taskbar and dock have one `items` list, in `otter-taskbar.conf` and `otter-dock.conf`:
+
+```conf
+items = "start,tasks,spacer,plugin:my-chip,clock"
+```
+
+On the taskbar, also name the capabilities you grant in `lua_widget_capabilities`. The dock needs `provides = ["dock"]` in the manifest, and shows a tile that `items` does not name after its last item.
 
 ## Enable and grant capabilities
 
@@ -345,7 +353,7 @@ The host watches each plugin's Lua files and manifest. A change loads a candidat
 
 A runtime error, a heap cap failure, or a watchdog timeout unloads only the failing plugin. The host releases its timers, child programs, watches, and subscriptions, and every other plugin keeps running. Fix the files or click **Reload** to load it again.
 
-The **Plugins** page in Settings shows each plugin's requested and granted capabilities, host status, heap use, reload and failure counts, and recent logs. [Runtime safety](/developers/lua/runtime) explains isolation and limits.
+**Extensions** > **Plugins** in Settings shows each plugin's requested and granted capabilities, host status, heap use, reload and failure counts, and recent logs. [Runtime safety](/developers/lua/runtime) explains isolation and limits.
 
 ## Continue
 

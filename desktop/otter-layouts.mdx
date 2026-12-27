@@ -18,7 +18,7 @@ pikman install otter-layouts
 otter-layouts
 ```
 
-Or open **Otter Layouts** from [otter-launcher](/desktop/otter-launcher).
+Or open **Otter Layouts** from [otter-launcher](/desktop/otter-launcher). The same layouts are at the top of **Panels** in [otter-settings](/desktop/otter-settings#desktop-layouts).
 
 The window shows one card per layout. Each card has a small preview drawn in your theme's colours, a name and a short description. Your current layout has an outline.
 
@@ -45,13 +45,15 @@ A switch saves your choice and sets each panel's edge in that panel's own config
 | `otter-layouts.conf` | `layout` |
 | `otter-bar.conf` | `general_position` |
 | `otter-dock.conf` | `position` |
-| `otter-taskbar.conf` | `position`, `center_tasks` |
+| `otter-taskbar.conf` | `position`, `items` |
+
+A taskbar that shows the default items gets the ones that suit the layout: Start and the app buttons at the start or in the middle, and network and volume only when no bar runs. If you changed the items yourself, your list stays. The switch then only adds or removes the first spacer, which centers Start and the app buttons.
 
 All four files live in `~/.config/otter-shell/`. A file that does not exist yet starts from the system copy in `/etc/otter-shell/`, or from the defaults.
 
 Then it stops the panels the new layout does not use, along with any panel whose edge changed, and starts the ones that are missing. A panel that keeps its edge keeps running. Only panels in your current session are affected, so another user's or another seat's desktop is left alone.
 
-The panels pick up your other settings as usual. To change a panel's height, pinned apps or widgets, edit its config or use [otter-settings](/desktop/otter-settings).
+The panels pick up your other settings as usual. To change a panel's height, pinned apps or widgets, edit its config or open **Panels** in [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar).
 
 ## Login on Zoolander
 

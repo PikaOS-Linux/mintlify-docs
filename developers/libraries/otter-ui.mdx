@@ -13,7 +13,8 @@ The library has no root module. Import leaf modules such as `otter_ui.ui_frame`.
 | Package | Path | Contents |
 | --- | --- | --- |
 | `otter_ui` | `otr/` | Frames, nodes, layout, input dispatch, drawing helpers, popups, scroll views and the settings window shell. It calls no desktop service. |
-| `otter_ui_widgets` | `widgets-otr/` | The bar widgets, one folder per widget, with the service clients they read. |
+| `otter_ui_widgets` | `widgets-otr/` | The panel widgets, one folder per widget, with the service clients they read. |
+| `otter_panel` | `panel-otr/` | The widget host the bar, taskbar, and dock share: widgets by name, their services, popups, and input. |
 | `otter_ui_volume` | `otr/volume/` | Connects the volume widget to PipeWire. Only apps that add it link PipeWire. |
 | `otter_ui_lua` | `otr/lua/` | The `otter.ui`, `otter.ui.style` and `otter.ui.draw` Lua modules, and the sink that replays Lua frames. |
 | `otter_ui_widgets_lua` | `widgets-otr/lua/` | The `otter.ui.widgets` and `otter.ui.art` Lua modules. |

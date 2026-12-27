@@ -17,7 +17,15 @@ Import each module as `otter_config_types.<name>`. It exports `Config`, the supp
 | Media | `music`, `video`, `image_viewer` |
 | Small tools | `calc`, `cal`, `clip`, `emoji`, `note`, `pick`, `rec`, `timer`, `vox`, `weather` |
 
-Three more modules support the schemas. `fields` holds editor metadata and theme fallbacks. `bar_migration` rewrites older `otter-bar.conf` files. `media_chrome` holds the limits the media players share for hiding their controls.
+More modules support the schemas:
+
+| Module | Holds |
+| --- | --- |
+| `fields` | Editor metadata and theme fallbacks |
+| `panel_widgets` | The options of every panel widget and button, shared by the bar, taskbar, and dock |
+| `panel_items` | What a name in a taskbar's or dock's `items` list is |
+| `bar_migration`, `taskbar_migration` | Rewrites of older `otter-bar.conf` and `otter-taskbar.conf` files |
+| `media_chrome` | The limits the media players share for hiding their controls |
 
 Struct nesting and field names define the flat config keys. `bar.Config` has a `general` section with a `height` field, so the key is `general_height`.
 
@@ -30,9 +38,11 @@ import otter_config_types.bar
 pub fn main() !void {
     cfg := try loader.load_from_slice(bar.Config, mem.heap, "general_height = 40\nclock_time_format = \"%H:%M\"\n")
     defer cfg.deinit()
-    std.io.printf("{} {}\n", .{ cfg.general.height, cfg.clock.time_format.as_str() })   // 40 %H:%M
+    std.io.printf("{} {}\n", .{ cfg.general.height, cfg.widgets.clock.time_format.as_str() })   // 40 %H:%M
 }
 ```
+
+The `clock_time_format` key sits in the `widgets` field, a [flat section](/developers/libraries/otter-conf/advanced-features#flat-sections) that adds no prefix.
 
 ## File names
 
@@ -53,16 +63,41 @@ The file format is flat, so a few settings that belong together are separate key
 
 - `rec.Rate.of(cfg.rate_control, cfg.crf, cfg.bitrate)` returns a capped constant quality or a fixed bitrate.
 - `rec.Config.audio_capture()` returns the audio source, or null when `audio` is off.
-- `bar.ButtonConfig.icon()` picks the glyph, then the SVG name, then the image file.
-- `bar.BatteryConfig.validate()` makes the parser reject a critical level above the warning level.
+- `panel_widgets.ButtonConfig.icon()` picks the glyph, then the SVG name, then the image file.
+- `panel_widgets.BatteryConfig.validate()` makes the parser reject a critical level above the warning level.
 - `bar.LayoutConfig.contains(name)` tells you whether a layout shows a widget. The layout lists alone decide what the bar shows.
 
-## Bar helpers
+## Panel configs
 
-`bar.widget_names` lists the built-in widget names, read from the sections of `bar.Config`. `Config.static_button(name)` returns a fixed button's config. `bar.extract_custom_button_name(key)` returns the button name inside a custom-button key, borrowed from `key`.
+`bar.Config`, `taskbar.Config`, and `dock.Config` each hold a `panel_widgets.Sections` as `widgets`. The same keys, such as `network_*` or `volume_*`, therefore work in each file, and each panel keeps its own values.
+
+| Name in `panel_widgets` | Purpose |
+| --- | --- |
+| `Sections` | One section per built-in widget, the fixed buttons, and the custom `button_N_*` entries |
+| `widget_names`, `Widget` | The built-in widget names, and an enum of them, read from the fields of `Sections` |
+| `static_buttons` | The fixed buttons: `menu`, `power`, `settings`, and `clip` |
+| `Sections.static_button(name)` | A fixed button's config |
+| `extract_custom_button_name(key)` | The button name inside a custom-button key, borrowed from `key` |
+
+To add a widget option, add a field to that widget's section. It becomes a key in all three files and a row in Settings.
+
+The bar keeps its widgets in three lists, `layout_left`, `layout_center`, and `layout_right`. The taskbar and dock have one list, `items`. `panel_items.kind_of(name, &taskbar.own_items)` says what a name in it is: one of the panel's `own` parts, a `widget`, a `button`, a `lua` widget, a `spacer`, a `separator`, or `unknown`.
+
+`taskbar.items_for(centered, with_status)` returns the default items for a desktop layout. Pass `with_status = false` when a bar already shows network and volume. `taskbar.is_default_items(items)` tells you whether a list is one of those defaults, so a list the user changed can be left alone.
+
+## Migrations
 
 `bar_migration.migrate(content)` returns the rewritten text of an older bar config, or null when the file needs no change. It moves named buttons to indexed `button_N_*` keys and folds `*_enabled` switches into the layout lists.
 
+`taskbar_migration.migrate(content, with_status)` does the same for a taskbar config without an `items` key. Programs do not call it directly. They open `otter-taskbar.conf` through `otter_layouts_core.taskbar_file`, in `otter-layouts/core-otr/`, because the default items depend on the desktop layout:
+
+| Function | Use |
+| --- | --- |
+| `load(env, header)` | The user's file, else the system one, else the defaults for the desktop layout. It converts an older user file first and keeps the old text as `otter-taskbar.conf.legacy` |
+| `reload(env)` | The user's file after a change, or null to keep the running config |
+| `upgrade(env)` | Only the conversion |
+| `current(env, content)` | `content` in the current form, or null when it already is |
+
 ## Source reference
 
-`otr/otr.toml`, `otr/bar.otr`, `otr/rec.otr` and `otr/bar_migration.otr` in the `otter-config-types` repository.
+`otr/otr.toml`, `otr/bar.otr`, `otr/taskbar.otr`, `otr/panel_widgets.otr`, `otr/panel_items.otr`, `otr/rec.otr` and the two migration modules in the `otter-config-types` repository. `core-otr/taskbar_file.otr` is in `otter-layouts`.

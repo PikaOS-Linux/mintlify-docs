@@ -1,13 +1,14 @@
 ---
 title: "otter-taskbar"
 sidebarTitle: "Taskbar"
-description: "Windows-style taskbar with grouped windows, Start, clock, tray, and hover previews."
+description: "Windows-style taskbar with grouped windows, Start, tray, widgets, and hover previews."
 ---
 
-`otter-taskbar` groups windows by application on a layer-shell strip alongside **Start**, the clock, and the tray. It sits on the bottom edge by default, or on the left or right. It reserves space so tiled windows stop at it. The taskbar is part of the `otter-shell` metapackage.
+`otter-taskbar` groups windows by application on a layer-shell strip alongside **Start**, the tray, network, volume, and the clock. You choose what it shows and in which order, and any [otter-bar](/desktop/otter-bar) widget can join. It sits on the bottom edge by default, or on the left or right. It reserves space so tiled windows stop at it. The taskbar is part of the `otter-shell` metapackage.
 
 ## Features
 
+- One ordered list of [items](#items): app buttons, widgets, command buttons, Lua widgets, spacers, and separators
 - Grouped running windows, plus pinned apps. A pinned app and its running windows share one button, even when the windows report the desktop entry's `StartupWMClass` as their app ID
 - Start control (Otter icon) with keyboard search. Escape or a click outside dismisses it
 - Task view in Start launches [otter-overview](/desktop/otter-overview). In a Zoolander session it opens Zoolander's own overview with `zoolanderctl eval "zl.toggle_overview()"` instead
@@ -18,9 +19,9 @@ description: "Windows-style taskbar with grouped windows, Start, clock, tray, an
 - Drop a `text/uri-list` or GNOME copied-files payload on an app button to launch that app with those URIs
 - Middle-click a pinned button to launch a new instance. Right-click for Launch, New Window, desktop actions, per-window focus, Close, and Pin/Unpin
 - Drag pinned buttons to reorder them. Only the user taskbar config is rewritten
-- Optional workspace buttons (ext-workspace, Otter tags, Niri, and Hyprland). The active button moves as soon as you switch, even to an empty workspace
+- Workspace buttons when you add the `workspaces` item (ext-workspace, Otter tags, Niri, and Hyprland). The active button moves as soon as you switch, even to an empty workspace
 - Optional ordering of running apps by window position on Niri and Hyprland
-- Lua widgets between the app buttons and the tray (see [Lua widgets](#lua-widgets))
+- [Lua widgets](#lua-widgets) anywhere in the list
 
 On compositors that only expose `ext-foreign-toplevel-list-v1`, groups and previews still show, but window actions are missing. Compositors with `otter-tag-v1` version 4 also get focus and Close. Show Desktop and focused-window minimize need wlr foreign-toplevel.
 
@@ -36,21 +37,74 @@ Needs `zwlr_layer_shell_v1`. Auto-hide is off by default. When you turn it on, t
 
 ## Left and right taskbars
 
-Set `position = left` or `right` for a column of icons down the side of the screen, `vertical_width` pixels wide.
+Set `position = left` or `right` for a column of icons down the side of the screen, `vertical_width` pixels wide. `items` then runs from top to bottom.
 
-- **Start** and task view sit at the top
+- With the default items, **Start** and task view sit at the top
 - Each application is one square icon. Titles are not shown, whatever `show_labels` says
-- The tray, the time, and the Show Desktop strip sit at the bottom. The date is in the calendar
-- The Start panel, hover previews, the calendar, menus, and tooltips open beside the column
+- The tray, network, volume, the time, and the Show Desktop strip sit at the bottom. The date is in the calendar
+- Widgets show an icon with the value under it
+- The Start panel, hover previews, the calendar, menus, widget panels, and tooltips open beside the column
 - Drag pinned icons up or down to reorder them
 
 The taskbar only sees clicks on its own surface. Press Escape to close a panel when you click far away from it.
+
+## Items
+
+`items` lists what the taskbar shows, in order. The easiest way to change it is **Panels** > **Taskbar** in [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar), where you drag items along a strip and add more below it. In the config file it is one comma-separated line:
+
+```conf
+items = "start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+```
+
+| Item | What it shows |
+| --- | --- |
+| `start` | The Start button |
+| `task_view` | The overview button |
+| `tasks` | Every app button, pinned and running |
+| `show_desktop` | The Show Desktop strip |
+| `clock`, `system_tray`, `workspaces` | The clock, the tray, and workspace buttons, drawn in the taskbar's style |
+| `network`, `volume`, `battery`, `brightness`, `mpris`, `weather`, `dnd`, `nightlight`, `keyboard_layout`, `window_layout`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `falcond` | The [bar's widgets](/desktop/otter-bar). Their tooltips, menus, and panels open at the taskbar |
+| `button_menu`, `button_power`, `button_settings`, `button_clip` | Buttons for the launcher, power menu, Settings, and clipboard history |
+| `button_<name>` | A button of your own, set up with `button_N_name`, `button_N_command`, and an icon |
+| `plugin:<id>`, `lua:<dir>` | A [Lua widget](#lua-widgets) |
+| `spacer` | The free room |
+| `separator` | A thin line |
+
+One spacer pushes everything after it to the far end. With two, the items between them are centered on the screen and move aside only when an end needs the room. Three or more share the free room.
+
+A widget or part you name twice shows once. The taskbar skips a name it does not know and writes a line to its log. App buttons shrink to fit beside everything else.
+
+The line above is the default when no bar runs. If your [desktop layout](/desktop/otter-layouts) also has a bar, the default leaves out `network` and `volume`, because the bar shows them already.
+
+### Center Start and the app buttons
+
+Put a spacer first and another after `tasks`:
+
+```conf
+items = "spacer,start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+```
+
+The tray and clock stay at the end. The Start panel opens from the Start button, wherever it sits. The **Eleven** layout in [Otter Layouts](/desktop/otter-layouts) sets this up for you.
+
+### Widget options
+
+Each widget's options are keys in `otter-taskbar.conf` under the widget's name. They have the same names as in `otter-bar.conf`, but the taskbar and the bar keep separate values:
+
+```conf
+volume_scroll_step = 2
+workspaces_hide_empty = true
+hardware_temperature_unit = fahrenheit
+```
+
+`hardware_temperature_unit` sets the unit of `cpu_temp` and `gpu_temp`: `celsius` (default) or `fahrenheit`. Set warning and critical temperatures in Celsius, whatever unit the widgets show.
+
+Click a widget to open its menu or panel, and click again or press Escape to close it. The taskbar connects to PipeWire, NetworkManager, and media players only while an item needs it.
 
 ## Configuration
 
 Config: `~/.config/otter-shell/otter-taskbar.conf`
 
-<Tip>The **Taskbar** tab in [otter-settings](/desktop/otter-settings) writes the same file.</Tip>
+<Tip>**Panels** > **Taskbar** in [otter-settings](/desktop/otter-settings) writes the same file.</Tip>
 
 Key settings:
 
@@ -64,22 +118,20 @@ auto_hide_delay = 500
 button_width = 160
 icon_size = 24
 sort_running_by_position = false
-pinned_apps =
+pinned_apps = ""
 show_labels = true
 button_background = true
-show_workspaces = false
-clock_enabled = true
-clock_time_format = %H:%M
+items = "start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+hardware_temperature_unit = celsius
+clock_time_format = "%H:%M"
 clock_date_display = hover   # off, always or hover
 clock_date_format = "%o %B %Y" # default; %o is an English ordinal day, for example "12th December 2026"
-system_tray_enabled = true
+system_tray_always_show = true
 system_tray_icon_size = 18
-lua_widgets =
-lua_widget_capabilities =
+lua_widget_capabilities = ""
 preview_refresh_ms = 1000
 start_menu_width = 420
 start_menu_height = 560
-center_tasks = false
 ```
 
 | Key                                       | Meaning                                                                                                                    |
@@ -96,19 +148,17 @@ center_tasks = false
 | `pinned_apps`                             | Comma-separated desktop ids. Empty by default                                                                              |
 | `show_labels`                             | Show window titles on buttons. Default on                                                                                  |
 | `button_background`                       | Draw a background behind app buttons. Default on                                                                           |
-| `show_workspaces`                         | Add clickable workspace buttons. Default off                                                                               |
-| `clock_enabled`                           | Show the clock. Default on                                                                                                 |
+| `items`                                   | What the taskbar shows, in order. See [Items](#items)                                                                      |
+| `hardware_temperature_unit`               | Unit of the CPU and GPU temperature widgets: `celsius` or `fahrenheit`. Default `celsius`                                  |
 | `clock_date_display`                      | Date mode: `off`, `always`, or `hover`. Default `hover`                                                                      |
 | `clock_time_format` / `clock_date_format` | strftime formats. Default date format is `%o %B %Y`; use `%d/%m/%Y` for a numeric date                                      |
-| `system_tray_enabled`                     | Show the tray. Default on. Needs D-Bus at build time                                                                       |
+| `system_tray_always_show`                 | Show every tray icon. Set `false` to start with the tray folded behind its arrow. Default on                              |
 | `system_tray_icon_size`                   | Tray icon size. Default 18                                                                                                 |
-| `lua_widgets`                             | Comma-separated Lua widgets: `lua:<dir>` or `plugin:<id>`. Empty by default                                                |
 | `lua_widget_capabilities`                 | Capabilities granted to Lua widgets, comma-separated. Default none                                                         |
 | `preview_refresh_ms`                      | Hover preview refresh interval. Default 1000                                                                               |
 | `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 420 and 560                                                                                     |
-| `center_tasks`                            | Put Start and the task buttons in the middle of the bar. The clock and tray stay at the end. The Start panel opens from the Start button. Default off |
 
-Tick displays under **Displays** on the **Taskbar** page of [otter-settings](/desktop/otter-settings) to limit the taskbar to them. If none of the displays you chose is connected, the taskbar is on all of them, and it goes back to your choice when one returns.
+Tick displays under **Displays** in **Panels** > **Taskbar** of [otter-settings](/desktop/otter-settings) to limit the taskbar to them. If none of the displays you chose is connected, the taskbar is on all of them, and it goes back to your choice when one returns.
 
 The taskbar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show time and date as stacked lines. `clock_date_format` accepts free-form `strftime` text plus Otter's `%o` ordinal day. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for `12/12/2026`. Clicking the clock still opens the calendar.
 
@@ -120,19 +170,22 @@ For compact icon-only buttons, set `show_labels = false` and `button_background 
 
 Omit color keys to inherit from [theme.conf](/configuration/themes).
 
+<Note>A file that still uses `center_tasks`, `show_workspaces`, `clock_enabled`, `system_tray_enabled`, or `lua_widgets` is converted once. Your taskbar keeps showing what it did, your comments and other keys stay, and the old text is saved beside the file as `otter-taskbar.conf.legacy`. A taskbar that was still at its defaults gets the default items.</Note>
+
 ### Lua widgets
 
-List widgets in `lua_widgets`:
+Name a Lua widget in `items`, where you want it:
 
 ```conf
-lua_widgets = lua:/path/to/widget,plugin:cmd-watch
-lua_widget_capabilities = spawn
+items = "start,tasks,spacer,lua:/path/to/widget,plugin:cmd-watch,clock"
+lua_widget_capabilities = "spawn"
 ```
 
-`plugin:<id>` uses the shared [plugin](/desktop/plugins) search path. Each widget gets only the declared capabilities that `lua_widget_capabilities` names. A `tooltip` export shows above the widget on hover. A `menu` export opens a native popup menu on left click. A hit tagged `sd.hit(id, "text")` is a text field that takes the keyboard on click.
+`plugin:<id>` uses the shared [plugin](/desktop/plugins) search path. The taskbar shows at most eight Lua widgets. Each widget gets only the declared capabilities that `lua_widget_capabilities` names. A `tooltip` export shows above the widget on hover. A `menu` export opens a native popup menu on left click. A hit tagged `sd.hit(id, "text")` is a text field that takes the keyboard on click.
 
 ## Dependencies
 
 - Wayland compositor with `zwlr_layer_shell_v1`
 - Hover previews use `ext-image-copy-capture-v1` when available
-- System tray needs D-Bus
+- The tray and the network, battery, media, and power widgets need D-Bus
+- The volume widget needs PipeWire

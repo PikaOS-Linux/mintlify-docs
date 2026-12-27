@@ -77,11 +77,11 @@ The packaged compositor configs turn off desktop effects that are not useful on 
 
 ### Use your displays and wallpaper on the login screen
 
-In a Zoolander session, open [otter-settings](/desktop/otter-settings) and choose **Login Screen** → **Sync display settings**. After you enter an administrator password, the login screen uses the display settings of your Zoolander config (resolution, refresh rate, scale, position) and your `otter-wallpaper` settings. It is a one-time copy: sync again after you change something.
+In a Zoolander session, open [otter-settings](/desktop/otter-settings) and choose **Lock and power** > **Login screen** > **Sync display settings**. After you enter an administrator password, the login screen uses the display settings of your Zoolander config (resolution, refresh rate, scale, position) and your `otter-wallpaper` settings. It is a one-time copy: sync again after you change something.
 
 - Display rules go to `/etc/otter-shell/otter-greeter-displays.lua`. Delete that file to go back to automatic display settings.
 - The login screen cannot read your home folder, so pictures outside `/usr` are copied to its own account, up to 300 MB.
-- A `background_path` set on the Login Screen page still takes precedence over the wallpaper.
+- A `background_path` set on the **Login screen** page still takes precedence over the wallpaper.
 
 ## Authentication
 
@@ -92,7 +92,7 @@ In a Zoolander session, open [otter-settings](/desktop/otter-settings) and choos
 
 ### Fingerprint login
 
-Once a user has a finger enrolled, the login screen waits for it as soon as that user is selected. Touch the reader, or type the password and press Enter. To add a finger, open [otter-settings](/desktop/otter-settings#fingerprint) and select **Fingerprint**.
+Once a user has a finger enrolled, the login screen waits for it as soon as that user is selected. Touch the reader, or type the password and press Enter. To add a finger, open [otter-settings](/desktop/otter-settings#fingerprint) and choose **Lock and power** > **Fingerprint**.
 
 - The login screen remembers per user whether you last chose your finger or your password. A scan that fails does not change that. A password you type while the reader waits does.
 - If you last used your password, click the fingerprint below the login button or press **F8** to scan.
@@ -100,7 +100,7 @@ Once a user has a finger enrolled, the login screen waits for it as soon as that
 - If the reader does not open, for example right after the computer starts, the login screen tries again by itself for a few minutes. Your password works in the meantime.
 - A finger also opens your [login keyring](/desktop/otter-keyring#after-a-fingerprint-login).
 
-To turn fingerprint login off, open [otter-settings](/desktop/otter-settings), select **Login Screen**, and turn off **Use fingerprint**. The equivalent config is:
+To turn fingerprint login off, open [otter-settings](/desktop/otter-settings), choose **Lock and power** > **Login screen**, and turn off **Use fingerprint**. The equivalent config is:
 
 ```conf
 fingerprint = false
@@ -128,4 +128,4 @@ Package upgrades preserve greeter theme overrides. The installed `greeter-theme-
 
 ## Settings integration
 
-The **Login Screen** page in [otter-settings](/desktop/otter-settings) edits `/etc/otter-shell/otter-greeter.conf`. Settings can save directly when permitted or ask for administrator authorization. Background changes apply on the next greeter UI start.
+The **Login screen** page under **Lock and power** in [otter-settings](/desktop/otter-settings) edits `/etc/otter-shell/otter-greeter.conf`. Settings can save directly when permitted or ask for administrator authorization. Background changes apply on the next greeter UI start.

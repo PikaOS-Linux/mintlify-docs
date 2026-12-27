@@ -48,7 +48,7 @@ This is a shortened copy of `otr/osd.otr`. The real struct has more fields and e
 
 ## Owned values
 
-Use `text.Text.of("...")` for string defaults and `text.TextList` for string lists. A struct that owns `Text`, `TextList` or `Dynamic` entries declares `deinit(self)` and calls `otter_conf.support.free_config`. The same holds for a nested section that a widget keeps on its own, such as `bar.ClockConfig`.
+Use `text.Text.of("...")` for string defaults and `text.TextList` for string lists. A struct that owns `Text`, `TextList` or `Dynamic` entries declares `deinit(self)` and calls `otter_conf.support.free_config`. The same holds for a nested section that a widget keeps on its own, such as `panel_widgets.ClockConfig`.
 
 Copying such a struct does not make a second owner. Call `clone(alloc)` on a `Text` when two values must live independently.
 
@@ -115,4 +115,4 @@ Add the field to the schema with its default, and add a `theme_fallbacks` or `fi
 
 ## Source reference
 
-`otr/fields.otr`, `otr/osd.otr` and `otr/bar.otr` in the `otter-config-types` repository.
+`otr/fields.otr`, `otr/osd.otr` and `otr/panel_widgets.otr` in the `otter-config-types` repository.

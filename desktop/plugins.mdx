@@ -14,7 +14,7 @@ pikman install otter-shell-plugins
 
 ## Enable a plugin
 
-Open [Settings](/desktop/otter-settings) and select **Plugins**. Select a plugin to inspect its manifest, host status, requested and granted permissions, heap use, reload/failure counts, and recent logs. Enable it, review its capabilities, then click **Apply**. Use **Reload** to request a fresh instance.
+Open [Settings](/desktop/otter-settings) and choose **Extensions** > **Plugins**. Select a plugin to inspect its manifest, host status, requested and granted permissions, heap use, reload/failure counts, and recent logs. Enable it, review its capabilities, then click **Apply**. Use **Reload** to request a fresh instance.
 
 Settings writes `$XDG_CONFIG_HOME/otter-shell/plugins.conf`, defaulting to `~/.config/otter-shell/plugins.conf`:
 
@@ -31,14 +31,26 @@ A missing capabilities line allows all permissions declared by that plugin. An e
 
 ## Put a widget on the bar
 
-Layout names use `plugin:<id>`, where `<id>` is the plugin directory name. In Settings, add the plugin chip to the bar layout, or edit `otter-bar.conf`:
+Panels name a widget `plugin:<id>`, where `<id>` is the plugin directory name. In Settings, open **Panels** > **Bar**, choose **Plugins** under **Add an item**, and pick the widget. Or edit `otter-bar.conf`:
 
 ```conf
 layout_right = plugin:disk-free, system_tray, clock
 layout_center = plugin:bar-search
 ```
 
-See [otter-bar](/desktop/otter-bar). Launcher providers contribute search results, not bar layout chips.
+See [otter-bar](/desktop/otter-bar). Launcher providers contribute search results, not panel widgets.
+
+## Put a widget on the taskbar or dock
+
+Add it the same way in **Panels** > **Taskbar** or **Panels** > **Dock**, or name it in that panel's `items`:
+
+```conf otter-taskbar.conf
+items = "start,task_view,tasks,spacer,plugin:disk-free,system_tray,network,volume,clock,show_desktop"
+```
+
+The taskbar also needs the widget's permissions in `lua_widget_capabilities`. See [Taskbar Lua widgets](/desktop/otter-taskbar#lua-widgets).
+
+The dock shows only plugins whose manifest lists `provides = ["dock"]`. It draws them in a box the size of an app icon. A dock plugin that `items` does not name appears after the last item. See [Dock items](/desktop/otter-dock#items).
 
 ## Example plugins
 
@@ -54,7 +66,7 @@ See [otter-bar](/desktop/otter-bar). Launcher providers contribute search result
 
 `otter-shell-plugins` depends on `otter-bluetooth-plugin`. Use Blueman for additional device management.
 
-Enable `bluetooth-applet` and add `plugin:bluetooth-applet` to a bar layout. Its icon shows whether Bluetooth is off, on, or connected. The menu toggles the adapter, scans for nearby devices, pairs an available device, and connects or disconnects paired devices. **Bluetooth Console** opens `bluetoothctl` in [otter-term](/apps/otter-term).
+Enable `bluetooth-applet` and add `plugin:bluetooth-applet` to the bar. Its icon shows whether Bluetooth is off, on, or connected. The menu toggles the adapter, scans for nearby devices, pairs an available device, and connects or disconnects paired devices. **Bluetooth Console** opens `bluetoothctl` in [otter-term](/apps/otter-term).
 
 ## Install locations
 
@@ -73,9 +85,9 @@ For a factory-built plugin, copy `dist/plugins/<id>/` into your user plugin dire
 
 Saving a plugin's Lua source or manifest triggers reload in a watching host. A valid candidate replaces the old instance. A broken edit keeps the previous working instance and reports its error.
 
-If a running plugin fails or exceeds its limits, the host unloads that plugin without unloading others. Check **Plugins** in Settings for the failure and logs. Fix the files, then reload.
+If a running plugin fails or exceeds its limits, the host unloads that plugin without unloading others. Check **Extensions** > **Plugins** in Settings for the failure and logs. Fix the files, then reload.
 
-Supported applications also expose **UI Scripts** in Settings. This is separate from plugin policy: `ui.conf` selects an app's native/Lua UI mode and hot reload. UI scripts live in `$XDG_DATA_HOME/otter-shell/ui`, defaulting to `~/.local/share/otter-shell/ui`.
+Supported applications also appear under **Extensions** > **UI Scripts** in Settings. This is separate from plugin policy: `ui.conf` selects an app's native/Lua UI mode and hot reload. UI scripts live in `$XDG_DATA_HOME/otter-shell/ui`, defaulting to `~/.local/share/otter-shell/ui`.
 
 ## Write your own
 

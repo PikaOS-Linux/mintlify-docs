@@ -1,12 +1,45 @@
 ---
 title: "Advanced features"
 sidebarTitle: "Advanced features"
-description: "Nested structs, custom values, indexed fields, and imports in otr configuration."
+description: "Nested structs, flat sections, custom values, indexed fields, and imports in otr configuration."
 ---
 
 ## Nested fields
 
 The parser flattens `pub` nested struct fields. A field `clock` whose struct has `time_format` is the key `clock_time_format`. Give every level its defaults.
+
+## Flat sections
+
+A nested struct that declares `pub const flat = true` adds no prefix. Its fields read and write as if the outer struct declared them, so several configs can share one group of keys:
+
+```otr
+import std
+import std.mem
+import otter_conf.loader
+
+const Clock = struct {
+    pub show_seconds: bool = false
+    pub size: u16 = 14
+}
+
+const Widgets = struct {
+    pub const flat = true
+
+    pub clock: Clock = .{}
+}
+
+const Panel = struct {
+    pub height: u16 = 48
+    pub widgets: Widgets = .{}
+}
+
+pub fn main() !void {
+    cfg := try loader.load_from_slice(Panel, mem.heap, "height = 40\nclock_size = 16\n")
+    std.io.printf("{} {}\n", .{ cfg.height, cfg.widgets.clock.size })   // 40 16
+}
+```
+
+The key is `clock_size`, not `widgets_clock_size`. When the outer struct has a key of the same name, the outer one wins. Otter Shell's bar, taskbar, and dock share their widget options this way. See [Panel configs](/developers/libraries/otter-config-types/app-config-modules#panel-configs).
 
 ## Custom values
 

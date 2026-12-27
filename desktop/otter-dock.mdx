@@ -1,7 +1,7 @@
 ---
 title: "otter-dock"
 sidebarTitle: "Dock"
-description: "Magnification dock with pinned apps, auto-hide, window previews, and file drops."
+description: "Magnification dock with pinned apps, widgets, auto-hide, window previews, and file drops."
 ---
 
 `otter-dock` is the Otter Shell application dock. Pinned and running icons sit on a layer-shell strip. Hover magnifies them. Part of the `otter-shell` metapackage.
@@ -9,6 +9,7 @@ description: "Magnification dock with pinned apps, auto-hide, window previews, a
 ## Features
 
 - Pinned and running app icons (XDG icon lookup)
+- [Widgets](#items) such as network, volume, and the clock beside your apps, plus command buttons
 - Drag pinned icons to reorder them. The order is saved in your config
 - Drop files (`text/uri-list` or GNOME copied-files) onto an icon to open them with that app
 - Hover magnification with configurable scale and radius. The layer grows so enlarged icons are not clipped
@@ -19,7 +20,7 @@ description: "Magnification dock with pinned apps, auto-hide, window previews, a
 - On Zoolander and Hyprland, the right-click menu also lists **Move to &lt;output&gt;** for each other output, which moves the app's windows there. No Wayland protocol moves a window between outputs, so the dock uses the compositor's IPC
 - Click an active app to minimize it. Badges show minimized window counts
 - Optional ordering of running apps by window position on Niri and Hyprland
-- Lua widget tiles from [plugins](/desktop/plugins) that list `provides = ["dock"]`, shown after the apps behind a separator
+- Lua widget tiles from [plugins](/desktop/plugins) that list `provides = ["dock"]`, shown after the last item behind a separator, or where `items` names them
 - Hot reload of `otter-dock.conf` and the theme
 
 Pinned icons stay in the pinned region. Running-only icons sit after the separator.
@@ -34,11 +35,43 @@ Run it as a session daemon. Autostart it the same way you start [otter-bar](/des
 
 The dock requires `zwlr_layer_shell_v1`. Hover previews also need `ext_image_copy_capture`; icons work without the capture protocol.
 
+## Items
+
+`items` lists what the dock shows, in order. The default is `apps`: your pinned and running apps. Add widgets in **Panels** > **Dock** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar), or name them in the config file:
+
+```conf
+items = "apps,separator,network,volume,clock"
+```
+
+| Item | What it shows |
+| --- | --- |
+| `apps` | The pinned apps, then the running ones |
+| `separator` | A line, drawn only between two things that are shown |
+| `spacer` | A gap as wide as one icon |
+| `clock`, `workspaces`, `battery`, `dnd`, `nightlight`, `keyboard_layout`, `window_layout`, `brightness`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `network`, `weather`, `falcond`, `mpris`, `volume`, `system_tray` | The [bar's widgets](/desktop/otter-bar) |
+| `button_menu`, `button_power`, `button_settings`, `button_clip` | Buttons for the launcher, power menu, Settings, and clipboard history |
+| `button_<name>` | A button of your own, set up with `button_N_name`, `button_N_command`, and an icon |
+| `plugin:<id>` | A Lua tile, by its plugin's directory name |
+
+An item you name twice shows once, apart from separators and spacers. The dock skips a name it does not know and writes a line to its log. Changes to the list apply while the dock runs.
+
+### Widgets on the dock
+
+A widget is a tile as wide as an app icon, with its icon above its value. Widgets keep their size while the icons beside them grow under the pointer.
+
+- `workspaces` and `system_tray` are strips that run along the dock, so you can pick a single workspace or tray icon
+- `active_window` shows the focused app's icon, and `mpris` shows the cover or the play state. The track is in the player's popup
+- Click a widget to open its popup beside the dock. Escape or a click elsewhere closes it. An auto-hiding dock stays shown while a popup is open
+- Scroll over `volume` or `brightness` to change the level. A right click does the same as on the bar
+- With keyboard focus on the dock, the arrow keys reach widgets too. Enter clicks one, and Menu or Shift+F10 right-clicks it
+
+A widget's options are keys in `otter-dock.conf` under its name, such as `clock_time_format` or `volume_scroll_step`. They have the same names as in `otter-bar.conf`, but the dock keeps its own values.
+
 ## Configuration
 
 Config: `~/.config/otter-shell/otter-dock.conf`
 
-<Tip>The **Dock** tab in [otter-settings](/desktop/otter-settings) writes the same file.</Tip>
+<Tip>**Panels** > **Dock** in [otter-settings](/desktop/otter-settings) writes the same file.</Tip>
 
 Key settings:
 
@@ -48,7 +81,7 @@ displays = []
 auto_hide = false
 auto_hide_delay = 500
 show_on = all
-show_on_tags =
+show_on_tags = ""
 icon_size = 48
 icon_padding = 4
 dock_padding = 6
@@ -56,9 +89,11 @@ magnification_enabled = true
 magnification_scale = 200
 magnification_radius = 3
 sort_running_by_position = false
-pinned_apps = firefox,kitty,nautilus
+pinned_apps = "otter-term,org.otter_shell.OtterFiles,otter-settings"
+items = "apps"
 launch_animation = pulse
 middle_click_action = close
+hardware_temperature_unit = celsius
 ```
 
 | Key                        | Meaning                                                                                                                  |
@@ -77,10 +112,12 @@ middle_click_action = close
 | `magnification_radius`     | How many neighbouring icons grow with the hovered one. Default 3                                                         |
 | `sort_running_by_position` | Order unpinned running apps by their first tiled window on Niri and Hyprland. Pinned icons keep their order. Default off |
 | `pinned_apps`              | Comma-separated desktop ids                                                                                              |
+| `items`                    | What the dock shows, in order. Default `apps`. See [Items](#items)                                                    |
 | `launch_animation`         | `pulse` or `none`                                                                                                        |
 | `middle_click_action`      | `close` or `none`                                                                                                        |
+| `hardware_temperature_unit` | Unit of the CPU and GPU temperature widgets: `celsius` or `fahrenheit`. Default `celsius` |
 
-Tick displays under **Displays** on the **Dock** page of [otter-settings](/desktop/otter-settings) to limit the dock to them. If none of the displays you chose is connected, the dock is on all of them, and it goes back to your choice when one returns. `show_on` then applies on each of those displays.
+Tick displays under **Displays** in **Panels** > **Dock** of [otter-settings](/desktop/otter-settings) to limit the dock to them. If none of the displays you chose is connected, the dock is on all of them, and it goes back to your choice when one returns. `show_on` then applies on each of those displays.
 
 Omit color keys to inherit from [theme.conf](/configuration/themes). Saving the theme updates dock colours without editing `otter-dock.conf`.
 
@@ -88,3 +125,4 @@ Omit color keys to inherit from [theme.conf](/configuration/themes). Saving the 
 
 - Wayland compositor with `zwlr_layer_shell_v1`
 - Window previews need `ext_image_copy_capture` when you want thumbnails
+- The volume widget needs PipeWire. The tray and the network, battery, media, and power widgets need D-Bus

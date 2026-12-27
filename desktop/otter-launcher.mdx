@@ -27,7 +27,7 @@ Recent apps are on by default. The last 32 distinct apps you launched through Ot
 
 Launching a 33rd distinct app drops the least recently launched one and its count. History lives in `$XDG_CACHE_HOME/otter-shell/launcher-recent` (normally `~/.cache/otter-shell/launcher-recent`).
 
-To sort alphabetically and stop reading or recording history, set `recent_apps = false` in `otter-launcher.conf` or turn it off in the **Launcher** tab of otter-settings.
+To sort alphabetically and stop reading or recording history, set `recent_apps = false` in `otter-launcher.conf` or turn it off under **Panels** > **Launcher** in otter-settings.
 
 When you search, literal name matches come before keyword, desktop ID, and ordered-letter matches such as `ff` for Firefox. Within each group, recent-app ranking applies first, then names sort alphabetically. Descriptions are not searched.
 
@@ -47,7 +47,7 @@ File and grep modes talk to the `otter-search` daemon over its runtime socket. S
 
 ### Lua providers
 
-Launcher plugins are Lua directories containing `plugin.toml` and `init.lua`. Compiled `.so` plugins are not supported. The manifest must declare `provides = ["launcher"]`. Enable providers and review their capability grants in otter-settings **Plugins**. See [Plugins](/desktop/plugins).
+Launcher plugins are Lua directories containing `plugin.toml` and `init.lua`. Compiled `.so` plugins are not supported. The manifest must declare `provides = ["launcher"]`. Enable providers and review their capability grants in otter-settings under **Extensions** > **Plugins**. See [Plugins](/desktop/plugins).
 
 Providers can return app-mode results or extend calculator, emoji, clipboard, file, and grep modes. Changes reload while the launcher is open. User plugins under `$XDG_DATA_HOME/otter-shell/plugins` (default `~/.local/share/otter-shell/plugins`) override system plugins with the same directory name.
 
@@ -73,7 +73,7 @@ During IME composition, Escape and Enter go to the IME.
 
 Config: `~/.config/otter-shell/otter-launcher.conf`. Created on first run.
 
-<Tip>Size, colors, and placeholder text: [otter-settings](/desktop/otter-settings), **Launcher** tab.</Tip>
+<Tip>Size, colors, and placeholder text: **Panels** > **Launcher** in [otter-settings](/desktop/otter-settings).</Tip>
 
 With no color overrides, the launcher uses the theme's window, inset search, and selection colors. Panel and row padding use the theme's `spacing.large` value. The panel border defaults to 1 pixel; set `border_width` to change it.
 

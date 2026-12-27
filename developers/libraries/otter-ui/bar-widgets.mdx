@@ -1,10 +1,10 @@
 ---
 title: "Bar widgets"
 sidebarTitle: "Bar widgets"
-description: "The otter_ui_widgets package: native bar widgets, their service clients, and the otter.ui.widgets Lua module."
+description: "The otter_ui_widgets package, the otter_panel host that puts its widgets on the bar, taskbar, and dock, and the otter.ui.widgets Lua module."
 ---
 
-The bar widgets are in the `otter_ui_widgets` package, in the `widgets-otr/` directory of the otter-ui repository. They are a separate package because they depend on otter-desktop and other service libraries, which `otter_ui` itself does not.
+The widgets that the bar, taskbar, and dock show are in the `otter_ui_widgets` package, in the `widgets-otr/` directory of the otter-ui repository. They are a separate package because they depend on otter-desktop and other service libraries, which `otter_ui` itself does not.
 
 ```toml
 [dependencies]
@@ -81,6 +81,33 @@ Widgets with their own service client, such as battery, also expose its `poll_fd
 
 Every widget embeds an `otter_ui.widget.Widget`, which holds the area, the last pointer position and a full-redraw flag.
 
+## Hosting widgets in a panel
+
+`otter_panel`, in `panel-otr/`, does the driving for a whole panel. It creates widgets by name, connects the services they need, and runs their popups and input. otter-bar, otter-taskbar, and otter-dock all use it.
+
+```toml
+otter_panel = { path = "../../otter-ui/panel-otr" }
+```
+
+| Module | Purpose |
+| --- | --- |
+| `embed` | The host for a panel that lays itself out, such as the taskbar and dock |
+| `widgets`, `service_sync`, `popup_surface` | What otter-bar uses, whose whole surface is widgets |
+| `names` | Parses comma-separated widget lists |
+| `layout` | Places the bar's three sections |
+| `view` | What the host reads of a panel's config: theme, widget options, edge, and temperature unit |
+
+A panel owns one `embed.Host` and one set of widgets per surface. On each pass of its event loop it:
+
+1. Waits on `poll_fd()` together with its own descriptors, no longer than `next_deadline_ms` allows.
+2. Gives pointer and key events to `pointer` and `key` first. They return true when a popup took the event.
+3. Calls `sync`, then lays out and draws the sets it marked. `length` measures a widget, `place` positions it, and `Set.draw` records it.
+4. Calls `draw_popups`.
+
+After it rebuilds its sets for a new config or theme, it calls `stop_unused`, which closes services no widget needs. The header of `panel-otr/embed.otr` is the full contract, and `otter-taskbar/otr/shared_widgets.otr` is a complete use of it.
+
+The widget options come from `panel_widgets.Sections`. See [Panel configs](/developers/libraries/otter-config-types/app-config-modules#panel-configs).
+
 ## Volume and PipeWire
 
 `otter_ui_widgets.volume.state.VolumeWidget` holds no PipeWire type. Its input methods return what the user asked for. The `otter_ui_volume` package applies that to a PipeWire client:
@@ -93,7 +120,7 @@ otter_ui_volume = { path = "../../otter-ui/otr/volume" }
 
 ## Lua
 
-By default otter-bar draws its built-in widgets through Lua plugins. Each plugin reads data from an `otter.desktop` or `otter.wayland` module and passes it to `otter.ui.widgets.draw`, which runs the native widget's drawing code. The memory widget is the shortest:
+By default otter-bar draws its built-in widgets through Lua plugins. The taskbar and dock draw the native widgets. Each plugin reads data from an `otter.desktop` or `otter.wayland` module and passes it to `otter.ui.widgets.draw`, which runs the native widget's drawing code. The memory widget is the shortest:
 
 ```lua
 local w = require("otter.ui.widgets")
@@ -144,4 +171,4 @@ To write a new widget from scratch, start from the `examples-counter` plugin sho
 
 ## Source reference
 
-`widgets-otr/<widget>/state.otr` and `draw.otr`, `widgets-otr/lua/widgets.otr`, `otr/widget.otr` and `otr/volume/volume.otr` in the component repository. The Lua widgets are in `otr/plugins/` in otter-bar, with their contract in `otr/plugins/README.md`.
+`widgets-otr/<widget>/state.otr` and `draw.otr`, `widgets-otr/lua/widgets.otr`, `panel-otr/embed.otr`, `otr/widget.otr` and `otr/volume/volume.otr` in the component repository. The Lua widgets are in `otr/plugins/` in otter-bar, with their contract in `otr/plugins/README.md`.

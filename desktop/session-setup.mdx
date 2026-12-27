@@ -23,7 +23,7 @@ Autostart these for a working desktop:
 | `otter-polkit`                            | Recommended | Authentication for privileged actions                         |
 | `otter-nightlight`                        | Optional    | Night light / color temperature (bar widget needs the daemon) |
 | `otter-dock`                              | Optional    | Magnifying application dock                                   |
-| `otter-taskbar`                           | Optional    | Windows-style taskbar (Start, tray, calendar)                 |
+| `otter-taskbar`                           | Optional    | Windows-style taskbar (Start, tray, network, volume, clock)   |
 | `otter-clip daemon`                       | Optional    | Clipboard history                                             |
 | `otter-search`                            | Optional    | File and content search (launcher `file` / `grep` modes)      |
 | `otter-weather --watch 900 --write-cache` | Optional    | Bar weather widget data                                       |
@@ -36,6 +36,8 @@ Do not autostart [otter-keyring](/desktop/otter-keyring). systemd and D-Bus star
 Do not autostart one-shot apps: `otter-launcher`, `otter-overview`, `otter-switcher`, `otter-keybindhelp`, `otter-logout`, `otter-screenshot`, `otter-pkg`, `otter-files`. Bind hotkeys or launch from the menu instead.
 
 If you want one bottom launcher, run **either** `otter-dock` **or** `otter-taskbar`. Both packages install. You choose which to start.
+
+The taskbar works without a bar: by default it has a tray, network, volume, and a clock. If you start a bar and a taskbar yourself, without [Otter Layouts](/desktop/otter-layouts), both show network and volume. Remove them from one in **Panels** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar).
 
 ## Compositor autostart examples
 
@@ -174,7 +176,7 @@ If something fails, check compositor protocol support first.
 
 ## Next steps
 
-<Tip>After autostart, open **`otter-settings`** for bar layout, theme, and terminal fonts.</Tip>
+<Tip>After autostart, open **`otter-settings`** for panels, theme, and terminal fonts.</Tip>
 
 - [otter-settings](/desktop/otter-settings): graphical config editor
 - [Keybinds](/configuration/keybinds): compositor hotkey reference

@@ -37,7 +37,7 @@ pub fn main() !void {
 }
 ```
 
-Parsing starts from the defaults. The parser skips unknown keys, and a repeated key keeps its last value. Nested struct fields flatten into underscore-separated keys.
+Parsing starts from the defaults. The parser skips unknown keys, and a repeated key keeps its last value. Nested struct fields flatten into underscore-separated keys. A [flat section](/developers/libraries/otter-conf/advanced-features#flat-sections) leaves the prefix out.
 
 | Module | Purpose |
 | --- | --- |

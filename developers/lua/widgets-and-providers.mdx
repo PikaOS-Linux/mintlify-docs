@@ -77,6 +77,8 @@ layout_center = "plugin:examples-counter"
 
 `plugin:<id>` loads the plugin directory `<id>` from the plugin search roots. `lua:<dir>` loads the directory you name, given as an absolute path or a path starting with `~/`. The bar loads at most 16 Lua widgets.
 
+The taskbar takes the same two names in `items` in `otter-taskbar.conf`, at most eight, and grants them only what `lua_widget_capabilities` lists. The dock takes `plugin:<id>` in `items` in `otter-dock.conf`, for plugins that list `provides = ["dock"]`.
+
 The bar's own widgets are Lua plugins too. A layout name such as `clock` loads `plugin:clock`. Write `native:clock` to keep the native widget. The bar also falls back to the native widget when the plugin is missing, disabled, or fails to load.
 
 Disable a plugin or narrow its capabilities in `~/.config/otter-shell/plugins.conf`. Keys use the plugin's directory name:

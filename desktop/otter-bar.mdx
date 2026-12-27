@@ -27,6 +27,8 @@ description: "Status bar for workspaces, tray, volume, MPRIS, battery, and other
 - Auto-hide with a hide delay and a two-pixel edge target
 - HiDPI scaling per output
 
+The [taskbar](/desktop/otter-taskbar#items) and [dock](/desktop/otter-dock#items) can show the same widgets, with options of their own.
+
 ## Usage
 
 ```bash
@@ -50,15 +52,15 @@ To keep the native widget instead, do one of these:
 
 The bar also falls back to the native widget when a plugin is missing or fails to load. To override a bundled widget, copy its directory to `~/.local/share/otter-shell/plugins/<name>` and edit it.
 
-Third-party widgets load as `plugin:<id>` slots. Enable them in otter-settings **Plugins**, then drag the chip into the layout. See [Plugins](/desktop/plugins). To write your own widget, see [Plugin development](/developers/plugins).
+Third-party widgets load as `plugin:<id>` slots. Enable them in Settings under **Extensions** > **Plugins**, then add them in **Panels** > **Bar**. See [Plugins](/desktop/plugins). To write your own widget, see [Plugin development](/developers/plugins).
 
-`otter-bluetooth-plugin` installs `plugin:bluetooth-applet` and depends on `bluez` and `otter-term`. Enable it under **Plugins**, then add `plugin:bluetooth-applet` to a layout. Click the chip for status and device controls. Advanced device management opens `bluetoothctl` in Otter Terminal.
+`otter-bluetooth-plugin` installs `plugin:bluetooth-applet` and depends on `bluez` and `otter-term`. Enable it under **Plugins**, then add it to the bar. Click its icon for status and device controls. Advanced device management opens `bluetoothctl` in Otter Terminal.
 
 ## Configuration
 
 Config: `~/.config/otter-shell/otter-bar.conf` (fallback: `/etc/otter-shell/otter-bar.conf`). Created on first run.
 
-<Tip>Drag widgets in [otter-settings](/desktop/otter-settings) instead of editing layout strings.</Tip>
+<Tip>Drag widgets in **Panels** > **Bar** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar) instead of editing layout strings.</Tip>
 
 Key settings:
 
@@ -92,7 +94,7 @@ Widget color fields are optional. Omit them to inherit from [theme.conf](/config
 
 The bar shows its date in the clock tooltip by default. Set `clock_date_display = off` to hide it, or `always` to show the formatted date beside the time. `clock_date_format` accepts supported `strftime` formats plus Otter's `%o` ordinal day. The default `%o %B %Y` shows `12th December 2026`; use `%d/%m/%Y` for a numeric date such as `12/12/2026`. Clicking the clock still opens the calendar.
 
-To resize bar text, open **Appearance** in Settings and change **Globals** > **Font Size**.
+To resize bar text, open **Appearance** > **Theme** in Settings and change **Font Size** under **Globals**.
 
 ### Section sizes
 
@@ -102,7 +104,7 @@ A section only drops widgets when all the widgets need more than the whole bar. 
 
 ### Choosing displays
 
-The bar is on every display by default. To limit it, open **Bar** in [otter-settings](/desktop/otter-settings) and tick the ones you want under **Displays**. The same choice in the config is a list of connector names:
+The bar is on every display by default. To limit it, open **Panels** > **Bar** in [otter-settings](/desktop/otter-settings) and tick the ones you want under **Displays**. The same choice in the config is a list of connector names:
 
 ```conf
 general_displays = ["DP-1", "eDP-1"]
@@ -192,7 +194,7 @@ A tray menu opens at once from the last layout the app sent, even when the app i
 
 `cpu_temp` shows the CPU temperature. `gpu_temp` shows the first GPU sensor it finds (amdgpu, nouveau, xe or i915), so both temperatures can sit on the bar. The two widgets look the same and take the same keys, with the `cpu_temp_` or `gpu_temp_` prefix. The value changes color at `warning_temp` and `critical_temp`: `70` and `85` for the CPU, `80` and `95` for the GPU. Click either one to list every hwmon sensor.
 
-Both widgets show degrees Celsius. To show Fahrenheit, set **CPU and GPU Temperature Unit** on the **Bar** page of [otter-settings](/desktop/otter-settings), or edit `~/.config/otter-shell/otter-bar.conf`:
+Both widgets show degrees Celsius. To show Fahrenheit, set **CPU and GPU Temperature Unit** in **Panels** > **Bar** of [otter-settings](/desktop/otter-settings), or edit `~/.config/otter-shell/otter-bar.conf`:
 
 ```conf
 general_hardware_temperature_unit = fahrenheit
@@ -214,7 +216,7 @@ Click the weather chip to open its forecast. Use **Refresh**, or press Enter or 
 
 ### Media widget
 
-When a track title is wider than `mpris_max_title_width` (default `300` pixels), it scrolls back and forth while the track plays. `mpris_marquee_fps` sets how many times a second the bar redraws that scroll. The default is `30`, and values from `1` to `255` work. A higher value looks smoother but costs more CPU while the title moves. In [otter-settings](/desktop/otter-settings), set it with the **Title Scroll FPS** slider on the **Media** tab of the **Bar** page.
+When a track title is wider than `mpris_max_title_width` (default `300` pixels), it scrolls back and forth while the track plays. `mpris_marquee_fps` sets how many times a second the bar redraws that scroll. The default is `30`, and values from `1` to `255` work. A higher value looks smoother but costs more CPU while the title moves. In [otter-settings](/desktop/otter-settings), open **Panels** > **Bar**, select **Now playing**, and move the **Title Scroll FPS** slider.
 
 ### Calendar popover
 

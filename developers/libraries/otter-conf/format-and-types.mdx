@@ -32,6 +32,7 @@ Comments start with `#`. Strings are quoted. Booleans, numbers and enum tags are
 | `list.List(i64)`, `list.List(f64)` | Variable-length numeric lists |
 | `?T` | An optional scalar or custom value that stays null until a file sets it |
 | Nested struct | Flattened sections |
+| Nested struct with `pub const flat = true` | Keys without a prefix. See [Flat sections](/developers/libraries/otter-conf/advanced-features#flat-sections) |
 | A type with `parse` and `to_str` | Colors and other values written as strings |
 | `dynamic.Dynamic(Elem, prefix)` | Indexed entries |
 

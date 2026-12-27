@@ -69,7 +69,7 @@ local f = config.field("bar", "general_position")
 log.info("field", tostring(f.quoted), table.concat(f.enums, ","))
 ```
 
-The tables mirror the structs. Sections are subtables, `Dynamic` lists are arrays of entry tables, enum values are tag names and colors are `#RRGGBBAA` strings. An unset optional is nil. An unknown app name raises an error.
+The tables mirror the structs. Sections are subtables, a flat section's fields sit directly in the table that holds it, `Dynamic` lists are arrays of entry tables, enum values are tag names and colors are `#RRGGBBAA` strings. An unset optional is nil. An unknown app name raises an error.
 
 File reads, watches and typed writes belong to `otter.config` from [otter-conf](/developers/libraries/otter-conf/loading-api#lua).
 

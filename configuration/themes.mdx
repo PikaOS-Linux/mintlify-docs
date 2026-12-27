@@ -4,7 +4,7 @@ sidebarTitle: "Themes"
 description: "Choose independent color, layout, and spacing layers in Otter Shell, with shared fonts and appearance settings."
 ---
 
-Use **Appearance** in [otter-settings](/desktop/otter-settings) to choose colors, layout, and spacing independently. Running applications share the resolved `otter-theme` graph.
+Use **Appearance** > **Theme** in [otter-settings](/desktop/otter-settings#appearance-page) to choose colors, layout, and spacing independently. Running applications share the resolved `otter-theme` graph.
 
 ```bash
 otter-settings
@@ -67,7 +67,7 @@ Settings has 12 built-in color presets: Otter Shell, Catppuccin Mocha/Latte/Frap
 
 `capture_dim` sets how dark the capture tools shade the screen while you select, from 0 to 100 percent. The default is `40`, and `0` turns the shade off. It applies to [otter-screenshot](/apps/otter-screenshot), [otter-shot](/apps/otter-shot), [otter-rec](/apps/otter-rec), and [otter-pick](/apps/otter-pick).
 
-Change it with the **Capture Dim** slider under **Appearance** > **Globals** in Settings. To give one app its own value, set `dim` in `otter-screenshot.conf`, `otter-rec.conf`, or `otter-pick.conf`. `otter-shot` always follows the theme.
+Change it with the **Capture Dim** slider under **Globals** in **Appearance** > **Theme** of Settings. To give one app its own value, set `dim` in `otter-screenshot.conf`, `otter-rec.conf`, or `otter-pick.conf`. `otter-shot` always follows the theme.
 
 ## Layout and density
 
@@ -87,7 +87,7 @@ window_buttons = ":sbc"
 
 ## Fonts and icons
 
-`font_family` and `font_size` in `theme.conf` control shared UI typography. Terminal fonts and ANSI palette remain application settings in `otter-term.conf`; use **Terminal** in Settings for those.
+`font_family` and `font_size` in `theme.conf` control shared UI typography. Terminal fonts and ANSI palette remain application settings in `otter-term.conf`; use **Apps** > **Terminal** in Settings for those.
 
 Set `icon_theme` to an XDG icon theme name or absolute theme directory. For example:
 
@@ -95,7 +95,7 @@ Set `icon_theme` to an XDG icon theme name or absolute theme directory. For exam
 icon_theme = "Papirus"
 ```
 
-An empty value leaves icon selection to the application's default resolver. Files follows desktop GTK/KDE icon preferences, including generated Papirus folder themes from Theme Gen; an explicit `icon_theme` overrides that detection. `otter-shell-fonts` installs fallback fonts under `/usr/share/fonts/otter-shell/` and depends on Inter and Noto Color Emoji font packages.
+An empty value leaves icon selection to the application's default resolver. Files follows desktop GTK/KDE icon preferences, including generated Papirus folder themes from `otter-theme-gen`; an explicit `icon_theme` overrides that detection. `otter-shell-fonts` installs fallback fonts under `/usr/share/fonts/otter-shell/` and depends on Inter and Noto Color Emoji font packages.
 
 ## Opacity and blur
 
@@ -122,13 +122,13 @@ Do not assume that an empty string has the same meaning for every field. Use Set
 
 ## Custom layers
 
-When you edit a color, layout, or spacing token in Settings, it writes the edited section to `custom-colors.conf`, `custom-layout.conf`, or `custom-spacing.conf`. `theme.conf` selects those files instead of copying resolved values into the root. A custom palette saved from the Appearance page lives under `~/.config/otter-shell/themes/<name>.conf`.
+When you edit a color, layout, or spacing token in Settings, it writes the edited section to `custom-colors.conf`, `custom-layout.conf`, or `custom-spacing.conf`. `theme.conf` selects those files instead of copying resolved values into the root. A custom palette saved from the **Theme** page lives under `~/.config/otter-shell/themes/<name>.conf`.
 
 ## Wallpaper-reactive colors
 
 [otter-theme-gen](/desktop/otter-theme-gen) watches the wallpaper state from [otter-wallpaper](/desktop/otter-wallpaper) and writes `generated-colors.conf`. Select **Wallpaper** as the color source through Settings. Generated colors do not replace layout, density, typography, or decoration choices.
 
-The **Theme Gen** tab controls the generator and optional templates for other apps. Hyprland template output uses `~/.config/hypr/otter-theme.lua` and Zoolander template output uses `~/.config/zoolander/otter-theme.lua`; enabling a template does not configure your compositor's imports for you.
+**Appearance** > **Colours from wallpaper** in Settings controls the generator and optional templates for other apps. Hyprland template output uses `~/.config/hypr/otter-theme.lua` and Zoolander template output uses `~/.config/zoolander/otter-theme.lua`; enabling a template does not configure your compositor's imports for you.
 
 ## Legacy migration
 
@@ -140,4 +140,4 @@ Migration leaves malformed or linked legacy roots unchanged. It never overwrites
 
 Long-running applications watch `theme.conf` and the selected color, layout, and spacing files. Saving a valid edit refreshes the theme. A failed reload retains the previous valid theme rather than publishing partial state.
 
-Normal reads of layered themes do not rewrite files. Settings and Theme Gen own intentional normalization and later theme changes. Invalid selected layers keep the last valid theme instead of publishing partial colors. See [Configuration overview](/configuration/overview) for app-specific reload behavior.
+Normal reads of layered themes do not rewrite files. Settings and `otter-theme-gen` own intentional normalization and later theme changes. Invalid selected layers keep the last valid theme instead of publishing partial colors. See [Configuration overview](/configuration/overview) for app-specific reload behavior.
