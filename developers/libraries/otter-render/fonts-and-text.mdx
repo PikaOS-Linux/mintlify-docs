@@ -21,12 +21,13 @@ cell := f.terminal_metrics_at_scale(13, scale.Scale.one)
 | Field | Meaning |
 | --- | --- |
 | `font_path` | Path of the primary face. It wins over `font_family`. |
-| `font_family` | A family name, resolved through the bundled fonts and then Fontconfig. |
+| `font_family` | A family name, resolved through the bundled fonts and then Fontconfig. If it is not installed, the font Fontconfig has for it takes its place, normally a sans-serif one. |
+| `fixed_width` | Set it for text in columns, as in an editor. A fixed-width font then takes a missing family's place. |
 | `font_data` | An in-memory primary face. `init` copies it. |
 | `fallback_data` | In-memory fallback faces, tried in order. `init` copies them. |
 | `static_font_data`, `static_fallback_data` | Bytes that live as long as the program, such as `@embed_file`. FreeType reads them in place. |
 
-With no path, family or data, `init` opens the bundled Ioskeley monospace face.
+With no path, family or data, `init` opens the bundled Ioskeley monospace face. If the system has no font at all, `init` returns `NoFontAvailable` and logs which package to install.
 
 `measure_text_at_scale(text, size, factor)` returns a logical width at an explicit `Scale`. `terminal_metrics_at_scale` returns the `cell_width`, `cell_height` and `baseline` a terminal grid uses.
 

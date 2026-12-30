@@ -1,0 +1,122 @@
+---
+title: "Translations"
+sidebarTitle: "Translations"
+description: "Translate a program with JSON files, gaps in texts, and a table made at build time."
+---
+
+The texts of a program live in one JSON file for each language. The build turns them into a module, `otr/strings.otr`, so the finished program reads no files. A text that has no translation yet is shown in English.
+
+This page builds a small program in English and German.
+
+## The texts
+
+`locales/en_US.json` has every text under a key. The other files use the same keys.
+
+```json locales/en_US.json
+{
+    "greeting": "Good morning, {NAME}!",
+    "fish_one": "One fish is waiting.",
+    "fish_many": "{COUNT} fish are waiting.",
+    "goodbye": "See you tomorrow."
+}
+```
+
+```json locales/de_DE.json
+{
+    "greeting": "Guten Morgen, {NAME}!",
+    "fish_one": "Ein Fisch wartet.",
+    "fish_many": "Es warten {COUNT} Fische."
+}
+```
+
+A gap has a name in braces. Write whole sentences with gaps, and never join a sentence from pieces: other languages put the words in another order. For a real brace, write `{{` or `}}`.
+
+## The build
+
+The package needs `otter_utils`:
+
+```toml otr/otr.toml
+[package]
+name = "morning"
+
+[dependencies]
+otter_utils = { path = "../../otter-utils/otr" }
+```
+
+`build_steps.strings()` checks the files and writes `otr/strings.otr`. Do not commit that file.
+
+```otr otr/build.otr
+import otter_utils.build_steps
+
+pub fn main() void {
+    build_steps.strings()
+}
+```
+
+Run it after every change to a text, and before the first build:
+
+```sh
+otr run otr/build.otr
+```
+
+It stops when a file is not valid, when a key is there twice, or when a translation has other gaps than the English text.
+
+## The program
+
+Choose the language once, before the first text. `locale.requested` reads what the user has set in `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG`.
+
+```otr otr/main.otr
+import std
+import std.bounded
+import std.fmt
+import std.io
+import otter_utils.i18n.locale
+import strings
+
+pub fn main(env: std.Env) void {
+    wanted := locale.requested(locale.Vars.from_env(env))
+    strings.select(wanted.items())
+
+    var line = bounded.InlineString(128).init()
+    io.println(strings.fill(.greeting, .{ "NAME" }, .{ "Otter" }, &mut line))
+
+    fish: u32 = 3
+    var digits: [10]u8
+    count := fmt.buf_print(&out digits, "{}", .{ fish }) orelse ""
+    io.println(if fish == 1 { strings.text(.fish_one) } else { strings.fill(.fish_many, .{ "COUNT" }, .{ count }, &mut line) })
+
+    io.println(strings.text(.goodbye))
+}
+```
+
+`strings.text` gives the text of a key, and `strings.fill` puts values into its gaps. The compiler checks both: a key or a gap that does not exist is an error.
+
+With `LANG=de_DE.UTF-8` it prints this. The last line has no translation, so it stays English.
+
+```text
+Guten Morgen, Otter!
+Es warten 3 Fische.
+See you tomorrow.
+```
+
+## In a window
+
+The libraries draw some texts themselves, such as Copy and Paste in the menu of a text field. They ask your program for them:
+
+```
+import otter_ui.words
+
+words.use(strings.from_english)
+```
+
+`strings.from_english` looks a text up by its English wording. Your `en_US.json` needs the texts of the parts you use. `words.texts` in otter-ui lists them.
+
+A window's title is one of your texts too, so choose the language before you open the window.
+
+## Finding what is missing
+
+This lists texts in your source that no key covers yet, and keys that nothing uses:
+
+```sh
+otr run ../otter-utils/otr/i18n_tool.otr -- extract
+```

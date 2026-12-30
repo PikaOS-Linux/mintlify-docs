@@ -45,6 +45,15 @@ otter_wayland_render = { path = "../../otter-wayland/otr/render" }
 otter_ui = { path = "../../otter-ui/otr" }
 ```
 
+Outside of the Otter workspace, fetch versions that belong together. [`libraries.txt`](https://git.pika-os.com/otter-shell/otter-zenith/src/branch/main/libraries.txt) lists them, and this puts them side by side in a folder, about 240 MB:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://git.pika-os.com/otter-shell/otter-zenith.git
+sh otter-zenith/get-libraries.sh libraries
+```
+
+Libraries that draw text also need `sh libraries/otter-render/otr/c-deps/fetch.sh` once.
+
 Then import the modules you need. The libraries have no package-wide root module, so you import each module by its path:
 
 ```otr

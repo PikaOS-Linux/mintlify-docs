@@ -1,0 +1,152 @@
+---
+title: "Small windows"
+sidebarTitle: "Small windows"
+description: "Build a small Otter Shell window with tool_window, and test it without a screen."
+---
+
+`tool_window.run` opens a window and keeps it going until it is closed. It looks after the theme, the title bar, resizing, the clipboard and text fields. The calculator, the calendar and Minesweeper use it. You write a struct that draws itself and reacts.
+
+For a window with many parts that lays itself out, use [Surface Description](/developers/libraries/otter-ui/surface-description) instead.
+
+## A whole program
+
+This one keeps a list of fish. You type a name, press Enter or **Add**, and click a fish to let it go.
+
+```otr
+import std
+import std.bounded
+import std.testing
+import otter_geo.rect as geo
+import otter_ui.input_buffer
+import otter_ui.tool_stage
+import otter_ui.tool_window as tools
+import otter_wayland.keyboard
+
+/// What a button can do.
+const Action = union { add, free: usize }
+const Name = input_buffer.InputBuffer(40)
+
+const Pond = struct {
+    name: Name = Name.init()
+    fish: bounded.BoundedList(Name, 20) = bounded.BoundedList(Name, 20).init()
+
+    pub fn paint(self: &mut Pond, view: &mut tools.Canvas(Action), area: geo.Rect) void {
+        look := view.draw.look
+        inner := area.inset(16)
+        view.field(.{ x: inner.x, y: inner.y, width: inner.width -| 80, height: 36 }, &self.name, "Name a fish", look.text, null)
+        view.button(.{ x: inner.end_x() - 72, y: inner.y, width: 72, height: 36 }, "Add", look.text, .primary, .add)
+        var y = inner.y + 48
+        for i in 0..self.fish.len {
+            row := geo.Rect{ x: inner.x, y: y, width: inner.width, height: 32 }
+            if row.end_y() > inner.end_y() { break }
+            view.button_aligned(row, self.fish.items()[i].text(), look.text, .key, .free{ i }, .start)
+            y += 36
+        }
+    }
+
+    pub fn activate(self: &mut Pond, action: Action) void {
+        switch action {
+            .add => {
+                if self.name.text().len == 0 { return }
+                self.fish.push(self.name) catch return
+                _ = self.name.clear()
+            }
+            .free |i| => _ = self.fish.ordered_remove(i)
+        }
+    }
+
+    /// False closes the window.
+    pub fn key(self: &mut Pond, event: &keyboard.KeyEvent, edit: &mut tools.Edit) bool {
+        switch event.keysym {
+            keyboard.keysyms.Escape => return false
+            keyboard.keysyms.Return => self.activate(.add)
+            else => self.text_field(edit)
+        }
+        return true
+    }
+
+    /// Gives the field its keys, clicks and pastes.
+    pub fn text_field(self: &mut Pond, edit: &mut tools.Edit) void { _ = edit.apply(&mut self.name) }
+
+    pub fn wheel(self: &mut Pond, steps: i32) void {
+        _ = self
+        _ = steps
+    }
+}
+
+pub fn main(env: std.Env) !void {
+    var pond = Pond{}
+    try tools.run(Action, env, .{ title: "Pond", app_id: "pond", width: 320, height: 260, min_width: 220, min_height: 120, server_decorations: true }, &mut pond)
+}
+
+test "a fish is added and let go" {
+    var pond = Pond{}
+    var window = try tool_stage.Stage(Action).init(.{ width: 320, height: 260 })
+    defer window.deinit()
+    window.paint(&mut pond)
+    try window.expect("Name a fish")
+    window.type_text(&mut pond, "Salmon")
+    try window.press(&mut pond, "Add")
+    try testing.expect(pond.name.text() == "")
+    try window.press(&mut pond, "Salmon")
+    try window.expect_gone("Salmon")
+    try window.expect_inside()
+}
+```
+
+Its `otr.toml` needs `otter_geo`, `otter_ui` and `otter_wayland`.
+
+## What your struct has
+
+| Method | When it is called |
+| --- | --- |
+| `paint(view, area)` | The window has to be drawn. `area` is the room below the title bar. |
+| `activate(action)` | A button was clicked. |
+| `key(event, edit) bool` | A key was pressed. Return false to close the window. |
+| `wheel(steps)` | The mouse wheel was turned, down for more than 0. |
+
+These are optional:
+
+| Method | What it is for |
+| --- | --- |
+| `text_field(edit)` | The mouse, the right-click menu and the middle button in text fields |
+| `secondary(action)` | A right click on a button |
+| `selected_text() ?str` | What Ctrl+C copies when no field took the key |
+| `take_copy() ?str` | A text your program wants to copy |
+| `paste(text)` | The clipboard, for a button with the action `Canvas(Action).paste` |
+| `wait_for() Wait` and `ready()` | A time or a file descriptor to wait for |
+| `take_raise() bool` | True after `ready` brings the window to the front |
+| `should_close() bool` | True after a click closes the window |
+
+The window is drawn again after each of these calls that can change something. While nothing happens, it draws nothing.
+
+## Drawing
+
+`view.text` and `view.text_strong` write one line and cut it with `…` when it does not fit. `view.button` puts its label in the middle.
+
+In a list, use `view.button_aligned` with `.start`. The label then begins on the side its language is read from: on the left for "Salmon", on the right for "سلمون".
+
+The tone of a button says what it is for: `.primary` for the main one, `.danger` to delete, `.selected` for the current choice, `.key` or `.plain` for the rest. The theme picks the colors.
+
+`view.draw.look` has the theme's colors and sizes, and `view.draw.cmds` draws rectangles, circles and pictures.
+
+`view.field` draws a text field. Its last argument is null for the field you are typing in. Give the others an action that makes them the current one.
+
+## Testing without a screen
+
+`tool_stage.Stage` runs your struct in memory. It calls `paint`, `key` and the rest as the window does, so a test needs no compositor.
+
+These are its main methods:
+
+| Method | What it does |
+| --- | --- |
+| `paint(app)` | Draws. The methods below do this on their own. |
+| `press(app, "Add")` | Clicks the button or field with this text |
+| `click`, `click_with`, `double_click`, `drag`, `move` | The mouse at a point |
+| `key(app, keysym)`, `key_with`, `type_text` | The keyboard. `key` returns false when the window closes. |
+| `wheel(app, steps)` | The mouse wheel |
+| `expect("text")`, `expect_gone`, `expect_inside` | Fails when a text is missing, still there, or reaches out of the window |
+| `find("text")`, `drawn()`, `place("text")` | A text's place, width, size and color |
+| `picture()`, `save_picture("window.png")` | The pixels, and a file to look at |
+
+When a text is missing, the message lists what is in the window. `window.clipboard` has what was copied. `window.open` is false once the window was closed. `Options` sets the size, the scale, the theme and a font file.

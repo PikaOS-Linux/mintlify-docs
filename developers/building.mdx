@@ -155,7 +155,7 @@ otr compiles the C sources a manifest lists. The `deps` step fetches or builds t
 
 A package never calls another package's script directly. Its runner calls `build_steps.dep(.render)`, `build_steps.dep(.pipewire)`, or `build_steps.dep(.zapt)`, which runs the owner's script under a lock. Packaging sets `OTTER_VENDOR` to a directory of pre-fetched sources so the build stays offline.
 
-`otter-bench` and `otter-browser` are Zig 0.17 projects with their own `build.zig`. Follow the instructions in their repositories.
+`otter-browser` is a Zig 0.17 project with its own `build.zig`. Follow the instructions in its repository.
 
 ## Verify a change
 

@@ -226,7 +226,8 @@
                   "developers/libraries/otter-utils/arrays-and-paths",
                   "developers/libraries/otter-utils/logging",
                   "developers/libraries/otter-utils/inotify",
-                  "developers/libraries/otter-utils/config-and-runtime-paths"
+                  "developers/libraries/otter-utils/config-and-runtime-paths",
+                  "developers/libraries/otter-utils/translations"
                 ]
               },
               {
@@ -318,7 +319,8 @@
                   "developers/libraries/otter-ui/nodes",
                   "developers/libraries/otter-ui/input-and-overlays",
                   "developers/libraries/otter-ui/drawing-primitives",
-                  "developers/libraries/otter-ui/bar-widgets"
+                  "developers/libraries/otter-ui/bar-widgets",
+                  "developers/libraries/otter-ui/tool-window"
                 ]
               }
             ]
