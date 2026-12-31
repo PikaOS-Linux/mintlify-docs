@@ -26,7 +26,7 @@ The sidebar lists seven topics. A topic opens a list of its pages, and a page ha
 | --- | --- |
 | **Appearance** | Theme, Colours from wallpaper, Wallpaper |
 | **Panels** | [Desktop layouts](#desktop-layouts), Bar, Dock, Taskbar, Launcher |
-| **Desktop** | Night Light, Overview, Search, Desktop otter |
+| **Desktop** | Desktop icons, Night Light, Overview, Search, Desktop otter |
 | **Notifications** | Notifications, Volume and brightness popup |
 | **Lock and power** | Lock screen, Fingerprint, When idle, Power menu, Password prompts, Login screen |
 | **Apps** | One page per app. Type in **Filter apps** to narrow the list, and press Enter to open the first match |
@@ -58,6 +58,7 @@ The search field above the topics (Ctrl+F) finds pages and single settings, also
 | Night Light | `otter-nightlight.conf` |
 | Overview | `otter-overview.conf` |
 | Search | `otter-search.conf` |
+| Desktop icons | `otter-desk.conf` |
 | Desktop otter | `otter-jade.conf` |
 | Notifications | `notifications.conf` |
 | Volume and brightness popup | `otter-osd.conf` |
@@ -160,6 +161,16 @@ The **Colours from wallpaper** page edits `otter-theme-gen.conf` and shows a liv
 - Enable individual templates for terminals, GTK, compositors, KDE, Papirus, and other supported apps.
 
 Start [otter-wallpaper](/desktop/otter-wallpaper) and `otter-theme-gen` together. See [otter-theme-gen](/desktop/otter-theme-gen) for template backup and output details.
+
+## Open on a page
+
+Pass `--page` to open one page directly, for example from a keybinding. The name is the page's config file without `otter-` and `.conf`:
+
+```bash
+otter-settings --page desk
+```
+
+This opens a new window, even if otter-settings is already open.
 
 ## Wallpaper page
 

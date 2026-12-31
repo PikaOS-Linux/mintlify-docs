@@ -36,6 +36,8 @@ Click a card to switch to it. You can also move between cards with the arrow key
 | **Unity** | A bar across the top and a dock down the left side |
 | **Vertical** | A bar down the left side |
 
+Every layout also runs [otter-desk](/desktop/otter-desk), which gives the desktop its right-click menu. **Classic** and **Eleven** turn on desktop icons for a new account. Switching layouts later does not change your icons.
+
 ## What a switch changes
 
 A switch saves your choice and sets each panel's edge in that panel's own config file. It only touches the keys in this table. Every other line, including your comments, stays as it was.
@@ -59,7 +61,7 @@ The panels pick up your other settings as usual. To change a panel's height, pin
 
 The PikaOS Otter profile for [Zoolander](/zoolander/overview) starts `otter-layouts --session` instead of starting the panels itself. That command starts the panels of your saved layout. If none is saved, you get the top bar.
 
-An administrator can set the layout new accounts start with in `/etc/otter-shell/otter-layouts.conf`. The [PikaOS installer](/apps/otter-installer) writes this file when you pick a layout on its **Layout** step. On an account's first login, while it has no `otter-layouts.conf` of its own, `otter-layouts --session` saves that layout for the account and sets each panel's edge to match. After that, the account keeps its own choice.
+An administrator can set the layout new accounts start with in `/etc/otter-shell/otter-layouts.conf`. The [PikaOS installer](/apps/otter-installer) writes this file when you pick a layout on its **Layout** step. On an account's first login, while it has no `otter-layouts.conf` of its own, `otter-layouts --session` saves that layout for the account and sets each panel's edge to match. **Classic** and **Eleven** also turn on tidy desktop icons, unless the account already has an `otter-desk.conf`. After that, the account keeps its own choice.
 
 When you switch layouts and your account has a Zoolander config (`~/.config/zoolander/init.lua`), Otter Layouts also tidies its startup commands. It removes any line that starts `otter-bar`, `otter-dock` or `otter-taskbar` and makes sure `otter-layouts --session` runs exactly once. This works wherever the command is written: a `zl.exec_command` call, a `run("…")` helper, or an entry in a startup list like the one in the profile's `shell/exec.lua`. It does not touch your other startup commands.
 
@@ -73,6 +75,6 @@ On another compositor, start `otter-layouts --session` from its autostart in pla
 | --- | --- |
 | `otter-layouts` | Opens the window |
 | `otter-layouts --apply <name>` | Switches to a layout now, for example `otter-layouts --apply pineapple` |
-| `otter-layouts --session` | Starts the saved layout's panels that are not running yet. Use it from your compositor's startup. |
+| `otter-layouts --session` | Starts the saved layout's panels and `otter-desk`, if they are not running yet. Use it from your compositor's startup. |
 | `otter-layouts --list` | Prints the layout names |
 

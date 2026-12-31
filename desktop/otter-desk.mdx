@@ -1,0 +1,120 @@
+---
+title: "otter-desk"
+sidebarTitle: "Desktop icons and menu"
+description: "Icons over your wallpaper, folder panels, and a right-click menu for the desktop."
+---
+
+`otter-desk` adds a right-click menu to the desktop on every display. It can also show your desktop folder as icons over the wallpaper. It ships in the `otter-files` package.
+
+The menu is on by default and icons are off. New accounts that start with the **Classic** or **Eleven** [layout](/desktop/otter-layouts) get tidy icons.
+
+## Usage
+
+```bash
+otter-desk
+```
+
+`otter-layouts --session` starts it with your panels. If you do not use that command, autostart `otter-desk` yourself from [Session setup](/desktop/session-setup). If it is already running, a second start leaves the first one in place.
+
+It needs a compositor with the wlr layer shell protocol, such as Zoolander, Hyprland, Sway or Niri.
+
+## Choose how icons look
+
+Open **Desktop** > **Desktop icons** in [otter-settings](/desktop/otter-settings), or right-click the desktop and choose **Desktop Settings…**.
+
+| Setting | What you see |
+| --- | --- |
+| **Off** | No icons. The right-click menu still works. |
+| **Tidy grid** | Icons in sorted columns |
+| **Free placement** | Icons stay where you drop them, on a grid |
+| **Folder panels** | One or more boxes, each showing a folder |
+
+Icons show the files in your desktop folder, normally `~/Desktop`. Images and videos show a thumbnail.
+
+Icons appear on one display. By default that is the display at the top left of your display layout. Set `display` to a connector name such as `DP-1` to choose another. Folder panels can each have their own display.
+
+## Right-click menu
+
+Right-click empty space for these actions:
+
+- **New**: a folder, a file, an empty archive, or a copy of a file from your templates folder
+- **Paste**, **Undo**, **Redo** and **Select All**
+- **Arrange Icons**, with free placement, which puts every icon back in order
+- **Open Desktop Folder** and **Open in Terminal**
+- **Add Folder Panel** and **Remove This Panel**, with folder panels
+- **Next Wallpaper**, **Change Wallpaper…** and **Desktop Settings…**
+
+With icons off, the menu leaves out the file actions, because you would not see the result.
+
+Right-click an icon to open it, open it with another app, cut, copy, rename, duplicate, compress, extract, trash or delete it, or see its properties.
+
+Set `menu = false` to turn the menu off.
+
+## Work with icons
+
+Double-click an icon to open it. Drag over empty space to select several icons. Hold **Ctrl** to add or remove one icon, or **Shift** to select a range.
+
+Drag icons onto a folder to move them into it, or to another app. Hold **Ctrl** when you start the drag to copy. Files you drop on the desktop go into the folder it shows.
+
+If a file with the same name exists, you can skip it, keep both or replace it.
+
+Click the desktop first to use these keys:
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move between icons |
+| **Enter** | Open |
+| **F2** | Rename |
+| **Delete** | Move to the trash |
+| **Shift+Delete** | Delete permanently |
+| **Ctrl+C**, **Ctrl+X**, **Ctrl+V** | Copy, cut, paste |
+| **Ctrl+A** | Select all |
+| **Ctrl+Z**, **Ctrl+Shift+Z** | Undo, redo |
+| **Ctrl+Shift+N** | New folder |
+| **F5** | Read the folder again |
+| **Menu** or **Shift+F10** | Open the menu |
+
+### App launchers
+
+A `.desktop` file starts its app when the file is executable or belongs to root. For any other launcher, `otter-desk` asks first. If you agree, it makes the file executable and starts the app.
+
+## Folder panels
+
+Set `icons = panels`, then right-click the desktop and choose **Add Folder Panel**. Drag a panel by its title to move it. Drag its bottom right corner to resize it. Scroll over a panel to see more files.
+
+To show a folder that is not in the menu, set the panel's path in the config file.
+
+## Configuration
+
+Config file: `~/.config/otter-shell/otter-desk.conf`. Changes apply when you save.
+
+```conf
+menu = true
+icons = tidy
+display = ""
+icon_size = 48
+click_policy = double
+sort_order = name
+folders_first = true
+```
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `menu` | `true` | Show the right-click menu. |
+| `icons` | `off` | `off`, `tidy`, `free` or `panels`. |
+| `display` | empty | Connector name of the display with icons. |
+| `icon_size` | `48` | Icon size in pixels, from 24 to 128. |
+| `click_policy` | `double` | Open with a `single` or `double` click. |
+| `sort_order` | `name` | `name`, `size`, `type`, `modified` or `accessed`. |
+| `folders_first` | `true` | List folders before files. |
+
+Each folder panel has its own numbered keys, starting at `panel_0_`:
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `panel_0_path` | desktop folder | Folder to show. |
+| `panel_0_display` | the `display` setting | Connector name of the display it is on. |
+| `panel_0_x`, `panel_0_y` | `48`, `64` | Distance from the top left of the free area. |
+| `panel_0_width`, `panel_0_height` | `360`, `280` | Panel size. |
+
+`otter-desk` keeps the places of freely placed icons in `~/.local/state/otter-shell/desk-positions`, separately for each display.
