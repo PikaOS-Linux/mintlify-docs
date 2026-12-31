@@ -164,7 +164,7 @@ See [Workspaces](/zoolander/configuring/workspaces).
 | --- | --- |
 | `zl.workspace_info(name) -> table or nil` | `{ name, special, empty }` for a workspace. |
 | `zl.set_workspace_persistent(name, persistent [, monitor]) -> boolean` | Keep a workspace when it is empty, optionally on a named monitor. |
-| `zl.set_workspace_gesture(enabled [, fingers])` | Turn workspace swipe gestures on or off and set the finger count (`2..10`). |
+| `zl.set_workspace_gesture(enabled [, fingers [, options]])` | Turn workspace swipe gestures on or off, and set the finger count (`2..10`), wrapping (`wrap`) and direction (`invert`). |
 
 ## Monitors
 

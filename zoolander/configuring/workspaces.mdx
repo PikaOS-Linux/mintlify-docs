@@ -30,7 +30,7 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "2", function() zl.move_window_workspace("2"
 | [`zl.workspace_on_monitor`](#workspace_on_monitor) | `monitor, workspace` | Shows a workspace on a named monitor. |
 | [`zl.set_workspace_persistent`](#set_workspace_persistent) | `name, persistent [, monitor]` | Marks a workspace persistent. |
 | [`zl.set_workspace_layout`](#set_workspace_layout) | `name, layout [, ratio [, master_count [, axis]]]` | Gives one workspace its own layout. |
-| [`zl.set_workspace_gesture`](#set_workspace_gesture) | `enabled [, fingers]` | Turns touchpad workspace swipes on or off. |
+| [`zl.set_workspace_gesture`](#set_workspace_gesture) | `enabled [, fingers [, options]]` | Turns touchpad workspace swipes on or off, and sets their direction and wrapping. |
 
 The action functions (`workspace`, `move_window_workspace`, `toggle_special_workspace`, `workspace_on_monitor` and `set_workspace_persistent`) need the running compositor. At the top level of your first config run they return `false` and print a warning. Call them from a bind or an event handler. `set_workspace_layout` and `set_workspace_gesture` are settings and work anywhere.
 
@@ -168,24 +168,33 @@ zl.set_workspace_layout("3", "scrolling", 0.6, 1)
 ### set_workspace_gesture
 
 ```lua
-zl.set_workspace_gesture(enabled [, fingers])
+zl.set_workspace_gesture(enabled [, fingers [, options]])
 ```
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `enabled` | Turn workspace swipes on or off. | boolean | `false` |
 | `fingers` | Number of fingers, 2 to 10. If you leave it out, the current count stays. | integer | `3` |
+| `options.wrap` | Go from the last workspace to the first, and back. With `false`, a swipe past either end does nothing. | boolean | `true` |
+| `options.invert` | Swap the direction: swiping left goes to the previous workspace, swiping right to the next. | boolean | `false` |
+
+A field you leave out of `options` keeps its current value.
 
 With swipes on, a touchpad swipe with that many fingers does one of two things, depending on its direction:
 
-- Horizontal: when you lift your fingers, Zoolander switches to the next workspace on the active monitor if you swiped left, or the previous one if you swiped right. It wraps around at either end. Short swipes do nothing.
+- Horizontal: when you lift your fingers, Zoolander switches to the next workspace on the active monitor if you swiped left, or the previous one if you swiped right. `invert` swaps the two. It wraps around at either end unless `wrap` is `false`. Short swipes do nothing.
 - Vertical: the overview follows your fingers, and opens or closes depending on how far you swiped.
 
 If the spatial layouts use the same finger count for panning (`pan_fingers` in `zl.set_spatial`), workspace swipes need one finger more. Swipes do nothing while the session is locked. A `fingers` value outside 2 to 10 raises an error.
 
+`natural_scroll` in `zl.set_pointer` does not change the swipe direction. Use `invert` for that. `invert` does not affect the vertical swipe.
+
 ```lua
-zl.set_workspace_gesture(true, 3)
+-- Three fingers, stop at the first and last workspace, swipe right for the next one.
+zl.set_workspace_gesture(true, 3, { wrap = false, invert = true })
 ```
+
+These options need Zoolander 0.1.114 or later.
 
 ## Special workspaces
 
@@ -266,7 +275,7 @@ zl.bind_axis(zl.MOD_LOGO, zl.AXIS_UP, split.cycle_workspaces("prev"))
 | --- | --- | --- | --- |
 | `workspace_count` | Workspaces per monitor. | positive integer | required |
 | `monitor_priority` | Monitor names in slot order. The first name owns 1 to N, the second N+1 to 2N. Other monitors take the slots after these, in monitor order. | list of strings | `{}` |
-| `enable_wrapping` | Wrap from the last workspace to the first, and back, when cycling. | boolean | `false` |
+| `enable_wrapping` | Wrap from the last workspace to the first, and back, when cycling with this module's functions. Touchpad swipes have their own `wrap` option in [`zl.set_workspace_gesture`](#set_workspace_gesture). | boolean | `false` |
 | `keep_focused` | After a remap, keep the workspace each monitor showed, if it is still in that monitor's set. | boolean | `true` |
 | `enable_persistent_workspaces` | Mark every mapped workspace persistent. | boolean | `true` |
 

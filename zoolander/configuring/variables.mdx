@@ -108,7 +108,7 @@ Two setters on other pages control touchpad gestures:
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
-| `zl.set_workspace_gesture(enabled, fingers)` | Turns the touchpad swipe that switches workspaces on or off. `fingers` is `2..10`. Leave it out to keep the current count. | bool, int | `false`, `3` |
+| `zl.set_workspace_gesture(enabled, fingers, options)` | Turns the touchpad swipe that switches workspaces on or off. `fingers` is `2..10`. Leave it out to keep the current count. `options` takes `wrap` and `invert`. See [Workspaces](/zoolander/configuring/workspaces#set_workspace_gesture). | bool, int, table | `false`, `3`, `{ wrap = true, invert = false }` |
 | `pan_fingers` in `zl.set_spatial` | Finger count of the swipe that pans the Canvas and Lanes layouts. `0` turns it off. | int | `3` |
 
 ## Touchscreen
