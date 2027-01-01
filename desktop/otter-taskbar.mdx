@@ -52,6 +52,45 @@ Your name and picture are along the bottom, next to the buttons for Settings and
 
 Set `start_categories = false` to leave the categories out. `start_menu_width` and `start_menu_height` set the size of the panel. A very small panel shows the categories as icons, or not at all.
 
+### Open Start with a key
+
+`otter-taskbar --start` opens **Start** with the search ready, and closes it if it is open. No key is bound to it by default. Add one to your compositor's config:
+
+<CodeGroup>
+
+```lua Zoolander
+-- ~/.config/zoolander/keybinds.lua: Super+S
+zl.bind(zl.MOD_LOGO, "s", function() zl.exec_command("otter-taskbar --start") end, { description = "Start" })
+```
+
+```lua Hyprland (Lua)
+-- ~/.config/hypr/hyprland.lua: tap Super
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("otter-taskbar --start"), { release = true })
+```
+
+```ini Hyprland (conf)
+# ~/.config/hypr/hyprland.conf: tap Super
+bindr = SUPER, SUPER_L, exec, otter-taskbar --start
+```
+
+```kdl Niri
+// ~/.config/niri/config.kdl, inside binds { }: Super+S
+Mod+S { spawn "otter-taskbar" "--start"; }
+```
+
+```text Sway
+# ~/.config/sway/config: tap Super
+bindsym --release Super_L exec otter-taskbar --start
+```
+
+</CodeGroup>
+
+If another command is already bound to Super alone, such as [otter-overview](/desktop/otter-overview), change one of the two.
+
+**Start** opens on the display that has the focus. If that display has no taskbar, it opens on the one under the pointer, or else on the first one that has a taskbar. It also works when you removed the Start button from `items`.
+
+The command does nothing while [otter-lock](/desktop/otter-lock) has the session locked. If no taskbar is running, it prints a message and exits with status 1.
+
 ## Floating taskbar
 
 Set `margin` to keep the taskbar away from the edges of the screen, up to 64 pixels. Windows leave the same gap free. A click at the very edge of the screen still reaches the item beside it.
