@@ -12,7 +12,7 @@ description: "Otter Shell's music player for your local library and Spotify: gap
 pikman install otter-music
 ```
 
-To use this computer as a Spotify Connect device, also install [librespot](https://github.com/librespot-org/librespot) so that `librespot` is on your `PATH`.
+[Spotify](#spotify) support is included.
 
 ## Launching
 
@@ -46,7 +46,7 @@ Set `OTTER_MUSIC_LOG=debug` for more logging.
     The bar's media widget and the media keys control `otter-music` through `org.mpris.MediaPlayer2.otter_music`. **Raise** brings the window to the front.
   </Card>
   <Card title="Spotify" icon="spotify">
-    Sign in with your own Spotify app. Your playlists, saved albums, and liked songs join the library views, and Spotify results join search, each with a small Spotify mark.
+    [Log in with a code](#spotify). Your playlists, saved albums, and liked songs join the library views, and Spotify results join search, each with a small Spotify mark. This computer shows up as a Spotify Connect device.
   </Card>
 </CardGroup>
 
@@ -64,6 +64,9 @@ Press **?** in the app to see this list.
 | **1** to **6** | Albums, Artists, Songs, Playlists, Folders, Now Playing |
 | **g** | Genres |
 | **o**, **Shift+O** | Choose what the list is sorted by, or reverse it |
+| **h** | Home, when you are logged in to Spotify |
+| **i** | Like the selected or playing song on Spotify |
+| **Ctrl+Z** | Undo the last change on Spotify |
 | **f** | Show everything, the library only, or Spotify only |
 | **/**, **Ctrl+F** | Search |
 | **Enter** | Play the selected track, or open the selected album, artist, genre, folder, or playlist |
@@ -127,11 +130,13 @@ otter-music --scan --forget-missing
 | `show_lyrics` | `true` | Show lyrics |
 | `online_lyrics` | `true` | Fetch lyrics from LRCLIB for tracks with none of their own |
 | `reduce_motion` | `false` | Instant changes instead of fades, slides, and crossfades |
-| `spotify_client_id` | `""` | Your Spotify app's client ID |
-| `spotify_redirect_port` | `8898` | Port of the loopback redirect |
-| `spotify_receiver` | `true` | Run the librespot Connect receiver |
-| `spotify_receiver_name` | `""` | Device name. Empty uses the machine's name. |
+| `spotify_client_id` | `""` | Client ID of [your own Spotify app](#use-your-own-spotify-app). Empty uses the login with a code. |
+| `spotify_redirect_port` | `8898` | Port of the loopback redirect, for your own Spotify app |
+| `spotify_receiver` | `true` | Play Spotify on this computer, as a Connect device |
+| `spotify_player` | `librespot` | `librespot`, or `soloist` for [Spotify's own player](#soloist) |
+| `spotify_receiver_name` | `""` | Device name. Empty is "Otter Music on" and the computer's name. |
 | `spotify_bitrate` | `kbps_320` | `kbps_96`, `kbps_160`, or `kbps_320` |
+| `spotify_autoplay` | `true` | Go on with similar songs when an album or playlist ends. Applies from the next start. |
 
 The library database is `$XDG_DATA_HOME/otter-music/library.db`. An update of `otter-music` converts it by itself. An older version cannot open the converted file, so run `otter-music --migrate 2` before you go back to one.
 
@@ -145,25 +150,69 @@ Answers are cached in `$XDG_CACHE_HOME/otter-music/lyrics/`, so a track found on
 
 ## Spotify
 
-`otter-music` uses a Spotify app key of your own, because Spotify gives no shared key for desktop players. Starting and controlling playback needs Spotify Premium.
+Playing Spotify needs Spotify Premium.
 
 <Steps>
-  <Step title="Create a Spotify app">
-    Sign in at the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and choose **Create app**. Any name and description work. Tick **Web API**.
+  <Step title="Start the login">
+    Open the Spotify control at the foot of the sidebar (**Ctrl+D**) and choose **Log in**. `otter-music` shows a short code and opens Spotify's page in your browser.
   </Step>
-  <Step title="Add the redirect URI">
-    Under **Redirect URIs**, add exactly `http://127.0.0.1:8898/callback` and save. If you change `spotify_redirect_port`, use that port instead.
-  </Step>
-  <Step title="Add the client ID">
-    Copy the app's **Client ID** (not the secret) into `~/.config/otter-shell/otter-music.conf`:
-
-    ```conf
-    spotify_client_id = "0123456789abcdef0123456789abcdef"
-    ```
-  </Step>
-  <Step title="Log in">
-    Open the Spotify control at the foot of the sidebar (**Ctrl+D**) and choose **Log in**. Your browser opens Spotify's consent page, then returns to `otter-music`. Tokens are stored in `$XDG_STATE_HOME/otter-music/spotify-token.json`, readable only by you. **Log out** deletes them.
+  <Step title="Confirm the code">
+    Check that the page shows the same code and confirm it. You type your password only on Spotify's page.
   </Step>
 </Steps>
 
-To make this computer a Spotify Connect device, install librespot, restart `otter-music`, open the Spotify control, and choose **Link this computer**. librespot asks for its own one-time Spotify sign-in and keeps its credentials in `$XDG_CACHE_HOME/otter-music/librespot`. Audio then plays through `otter-music`, so its volume, transport, and MPRIS follow it. Without librespot, plays go to your active Spotify device, or the device list opens so you can pick one.
+Your playlists, saved albums and liked songs then appear beside your own music. Search shows Spotify's matches under their own heading. Press **f** to switch between everything, your library and Spotify.
+
+**Log out** in the same place deletes the login, which is kept in `$XDG_CACHE_HOME/otter-music/librespot/credentials.json` and readable only by you.
+
+<Note>Spotify has no official way for players like this one to connect, and it can change its services at any time. Songs you play here are not added to your Spotify listening history.</Note>
+
+### Home and artists
+
+**Home** (**h**) shows the shelves Spotify makes for you, followed by genres and moods. **Show all** opens a whole shelf.
+
+An artist's page lists popular songs, albums, singles, compilations and similar artists. Open it from search, from an album or from a song's menu. Podcasts and audiobooks are not shown.
+
+### Change your Spotify library
+
+- Click the heart beside the playing song, or press **i**, to add a song to your Liked Songs.
+- Click **Save** on the page of an album or playlist to keep it.
+- Choose **New Spotify playlist** to make a playlist. You can rename your own playlists, add and remove songs, change their order, and delete them.
+
+**Undo** shows for a moment after a change you can take back. **Ctrl+Z** works until you make the next change.
+
+### Playback and Spotify Connect
+
+Songs play on this computer. It is also a Spotify Connect device named "Otter Music on" and the computer's name, so you can choose it in Spotify on your phone. To play on another device, pick it in the Spotify control (**Ctrl+D**).
+
+The volume, the media keys and the bar's media widget work as they do for your own music. The queue (**q**) shows what Spotify plays next, and you can add, move and remove songs there.
+
+Set `spotify_receiver = false` if you do not want to play Spotify on this computer.
+
+### Accounts that need Spotify's own player {#soloist}
+
+Spotify does not let every account play songs in other programs. If it refuses yours, `otter-music` offers to set up [Soloist](https://developer.spotify.com/documentation/soloist), Spotify's own player without a window. A guide takes you through it once:
+
+1. Download Soloist from Spotify. It is about 14 MB.
+2. Create a free key on Spotify's page and paste it. It is kept in your keyring.
+3. Open Spotify on a phone or computer in the same network, play a song and choose this computer in its list of devices.
+4. Click **Play a song** to check the sound.
+
+Soloist then plays in the background, and you keep using `otter-music` as before. Updates for it are downloaded automatically. Soloist chooses the sound quality itself, so `spotify_bitrate` has no effect.
+
+To switch between the two players yourself, set `spotify_player`.
+
+### Use your own Spotify app
+
+You can connect through a Spotify app of your own instead of the login with a code. This way has no **Home**, no artist pages and no changes to your Spotify library. Spotify lists only the songs of your own and collaborative playlists.
+
+1. Sign in at the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and create an app. Tick **Web API** and add the redirect URI `http://127.0.0.1:8898/callback`. If you change `spotify_redirect_port`, use that port.
+2. Put the app's **Client ID** into `~/.config/otter-shell/otter-music.conf`, then log in:
+
+   ```conf
+   spotify_client_id = "0123456789abcdef0123456789abcdef"
+   ```
+
+3. To play on this computer, install [librespot](https://github.com/librespot-org/librespot) so that `librespot` is on your `PATH`, and choose **Link this computer** in the Spotify control. Without it, songs play on another Spotify device.
+
+The login is kept in `$XDG_STATE_HOME/otter-music/spotify-token.json`. To change to the login with a code, choose **Log in without the app key**.

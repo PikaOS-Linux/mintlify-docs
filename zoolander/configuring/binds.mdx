@@ -108,7 +108,7 @@ zl.bind(0, zl.KEY_SUPER, function() zl.toggle_command("otter-launcher") end, { d
 
 Use `zl.KEY_SUPER`, `zl.KEY_CTRL`, `zl.KEY_ALT` or `zl.KEY_SHIFT`. The left and right keys count as the same key.
 
-A tap means that you press the key and let go within a second. Another key, a click, a scroll, a touch or a gesture in between cancels it. Moving the pointer does not. So Super can open **Start** on a tap and still work in your other Super binds.
+A tap means that you press the key and let go within a second. Another key, a click, a scroll, a touch or a gesture in between cancels it. Moving the pointer does not. Ordinary keys that you already hold do not matter, so you can tap Ctrl or Shift while you keep another key down. A held modifier or mouse button does prevent the tap. So Super can open **Start** on a tap and still work in your other Super binds.
 
 The bind runs when you let go, and the focused app still sees the key. `repeating` has no effect. A tap does nothing:
 
