@@ -30,10 +30,10 @@ City names resolve through Open-Meteo geocoding before the forecast fetch. A qua
 
 ## Bar widget integration
 
-The otter-bar weather widget reads from a bounded local cache file. Use `--write-cache` to refresh that cache after a fetch. Add `--watch SECONDS` to keep it updated in the background. A typical autostart line:
+The otter-bar weather widget reads from a bounded local cache file. Use `--write-cache` to refresh that cache after a fetch. Add `--watch SECONDS` to keep it updated in the background. `otter-layouts --session` runs this for you, as the **Weather** [background app](/desktop/background-apps):
 
 ```bash
-otter-weather --watch 900 --write-cache &
+otter-weather --watch 900 --write-cache
 ```
 
 The `--layer` flag opens the cached forecast in a small layer-shell popup that closes when clicked. It shows current conditions and up to six upcoming days, with lows, highs, rain chance, and wind in the cached units. The popup shrinks when the cache has fewer days or no data. Bind it to the bar widget button. It follows your theme, including Current and Bank profiles and generated colours, and reloads font, colour, radius, and border changes without restarting.

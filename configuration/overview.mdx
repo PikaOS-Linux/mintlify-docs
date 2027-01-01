@@ -12,6 +12,8 @@ otter-settings
 
 Launch from [otter-launcher](/desktop/otter-launcher), bind a compositor hotkey, or run the command above. See [otter-settings](/desktop/otter-settings) for its pages, features, and theme presets.
 
+In a Zoolander session, [System Settings](/desktop/otter-system-settings) has the everyday settings of the shell and the compositor in one window.
+
 <Note>Click **Apply** to reload most running apps via inotify without restarting them.</Note>
 
 ## What you can configure in otter-settings
@@ -20,10 +22,10 @@ Launch from [otter-launcher](/desktop/otter-launcher), bind a compositor hotkey,
 | -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Appearance     | Theme                                                   | Color schemes (11 built-in presets), layout, spacing, fonts, opacity, and blur             |
 | Appearance     | Colours from wallpaper                                  | Wallpaper-reactive themes, OLED options, template outputs                                  |
-| Appearance     | Wallpaper                                               | Path, rotation, scale mode                                                                 |
+| Appearance     | Wallpaper                                               | Path, rotation, scale mode, parallax, moving wallpapers on battery                         |
 | Panels         | Desktop layouts                                         | Which of bar, dock, and taskbar run, and where                                             |
 | Panels         | Bar / Dock / Taskbar                                    | Items and their order, widget options, custom buttons, size, position, displays            |
-| Panels         | Launcher                                                | Size, colors, placeholder text                                                             |
+| Panels         | Launcher                                                | Size, colors, placeholder text, categories, recent apps                                    |
 | Desktop        | Desktop icons                                           | Icons over the wallpaper, folder panels, and the right-click menu                          |
 | Desktop        | Night Light                                             | Schedule and color temperature                                                             |
 | Desktop        | Overview                                                | Workspace overview card size, axis, captures                                               |
@@ -62,6 +64,7 @@ App settings live under `$XDG_CONFIG_HOME/otter-shell/`, defaulting to `~/.confi
 | otter-lock          | `~/.config/otter-shell/otter-lock.conf`                                   |
 | otter-idle          | `~/.config/otter-shell/otter-idle.conf`                                   |
 | otter-nightlight    | `~/.config/otter-shell/otter-nightlight.conf`                             |
+| [Background apps](/desktop/background-apps) | `~/.config/otter-shell/otter-session.conf`        |
 | otter-desk          | `~/.config/otter-shell/otter-desk.conf`                                   |
 | otter-jade          | `~/.config/otter-shell/otter-jade.conf`                                   |
 | otter-term          | `~/.config/otter-shell/otter-term.conf`                                   |
@@ -148,6 +151,8 @@ Most daemons watch their config (and often `theme.conf`) with inotify:
 - **otter-groove**: restart the app after changing `otter-groove.conf`
 - **otter-monitor**: hot-reloads `theme.conf` only; restart to pick up `otter-monitor.conf` changes
 - **otter-transcribe**: reloads settings and watches `theme.conf`; restarts automatically after a model unload when idle
+
+- **otter-session**: starts or stops [background apps](/desktop/background-apps) when `otter-session.conf` or an app's own switch changes
 
 otter-settings and manual saves hit the same reload path.
 

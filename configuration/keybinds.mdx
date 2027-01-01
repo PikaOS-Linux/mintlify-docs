@@ -19,6 +19,7 @@ In-app shortcuts live in each app's config file. Edit them in [otter-settings](/
 | otter-launcher    | Close                      | `Escape`                                     |
 | otter-launcher    | Launch selected            | `Enter`                                      |
 | otter-launcher    | Move through results       | `Up` / `Down`, `Tab`, `Page Up/Down`         |
+| otter-launcher    | Next / previous category   | `Ctrl+Tab` / `Ctrl+Shift+Tab`                |
 | otter-launcher    | Clear search               | `Ctrl+U`                                     |
 | otter-overview    | Close / clear search       | `Escape`                                     |
 | otter-overview    | Launch selected app        | `Enter`                                      |
@@ -102,39 +103,19 @@ bindsym $mod+Shift+n exec otter-notifications dnd-toggle
 bindsym $mod+l exec loginctl lock-session
 ```
 
-## Recommended autostart
+Replay buffer of [otter-rec](/apps/otter-rec#replay), here for Hyprland:
 
-Add these to compositor autostart so the shell is ready at login. See [Session setup](/desktop/session-setup) for compositor-specific syntax.
-
-```bash
-# Core shell daemons
-otter-bar &
-otter-wallpaper &
-otter-notifications &
-otter-osd &
-otter-idle &
-otter-polkit &
-
-# Clipboard and weather cache
-otter-clip daemon &
-otter-weather --watch 900 --write-cache &
-
-# Optional: desktop pet
-otter-jade &
-
-# Optional: transcription (otter-shell-extras)
-otter-transcribe &
+```ini
+bind = $mainMod ALT, R, exec, otter-rec --replay
+bind = $mainMod ALT, S, exec, otter-rec --save-clip
 ```
 
-| Service                               | Purpose                                                |
-| ------------------------------------- | ------------------------------------------------------ |
-| `otter-bar`                           | Status bar; tray, clock, weather                       |
-| `otter-wallpaper`                     | Desktop background                                     |
-| `otter-notifications`                 | `notify-send` and app alerts                           |
-| `otter-osd`                           | Volume/brightness overlays (bar scroll, `otter-timer`) |
-| `otter-idle`                          | Idle timeouts, DPMS, lock-on-idle                      |
-| `otter-polkit`                        | Privilege dialogs (`pkexec`, package installs)         |
-| `otter-clip daemon`                   | Clipboard history for `otter-clip popup`               |
-| `otter-weather --watch --write-cache` | Bar weather widget cache                               |
+## Recommended autostart
 
-The `&` suffix runs each process in the background.
+Start one command from your compositor's autostart:
+
+```bash
+otter-layouts --session
+```
+
+It runs your panels and the [background apps](/desktop/background-apps) you turned on. See [Session setup](/desktop/session-setup) for compositor-specific syntax.

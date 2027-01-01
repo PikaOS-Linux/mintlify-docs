@@ -1,0 +1,86 @@
+---
+title: "otter-session-api"
+sidebarTitle: "otter-session-api"
+description: "Follow and change the background apps of an Otter Shell session from your own program."
+---
+
+`otter-session` decides which [background apps](/desktop/background-apps) run in a Wayland session. `otter_session_api` lets another program see what each app is doing and switch it. The settings apps and `otter-layouts --services` use it.
+
+```toml
+[dependencies]
+otter_session_api = { path = "../../otter-layouts/api-otr" }
+```
+
+Import modules by name:
+
+| Module | Holds |
+| --- | --- |
+| `services` | `Service` and its table `of(s)`: program, arguments, switch, English name and description |
+| `state` | `State`, `Reason`, `Status` and `Snapshot` |
+| `switches` | Each app's switch in its config file |
+| `client` | `Client`, which follows the controller and asks it for changes |
+| `own_startup` | The other programs the user's Zoolander config starts, read-only |
+| `protocol` | The socket and its messages |
+
+## Follow and change
+
+`Client.open(env)` returns null when no controller runs. No call waits. Poll `poll_fd()` and read events with `next()`.
+
+```otr
+import std
+import otter_session_api.client
+
+pub fn main(env: std.Env) !void {
+    var c = client.Client.open(env) orelse {
+        std.io.println("no session controller runs here")
+        return
+    }
+    defer c.deinit()
+    _ = c.set(.weather, false)
+    for {
+        switch c.next() {
+            .nothing => _ = try env.io.select(.{ c.poll_fd() }, null)
+            .changed => std.io.printf("weather is on: {}\n", .{ c.of(.weather).on })
+            .done => return
+            .refused |why| => {
+                std.io.printf("refused: {}\n", .{ @tag_name(why) })
+                return
+            }
+            .gone => return
+        }
+    }
+}
+```
+
+| Call | Effect |
+| --- | --- |
+| `set(service, on)` | Starts or stops the app and saves its switch. For an app that the user replaced with another program, `set(service, true)` gives the job back to Otter Shell. |
+| `restart(service)` | Starts the app again |
+| `of(service)` | Its `Status`: `on` is the switch and `state` is what the app does now |
+
+The first `.changed` comes right after `open`, and another follows every change. Each request gets one `.done` or `.refused`, in order.
+
+Without a controller, read the switches with `switches.Switches.load(env)` and write one with `switches.set(env, service, on)`. The next session follows it.
+
+## States
+
+| State | Meaning |
+| --- | --- |
+| `off` | Not wanted and not running |
+| `starting`, `running` | Started a moment ago, or up |
+| `restarting` | It crashed and comes back after a pause |
+| `failed` | It crashed too often in a row. The `Reason` is an exit status, a signal, or that it cannot be started. |
+| `stopped` | Wanted, but somebody ended it |
+| `autorun` | The user's own startup runs it with other arguments, so the controller leaves it alone |
+| `replaced` | Another program does this job |
+| `not_installed` | Its program is not on this computer |
+
+Show a switch only where `services.of(s).switched_by.is_choice()` is true. The others are needed by the desktop or follow the desktop layout.
+
+## Apps the desktop needs
+
+A notification daemon, password prompt, idle daemon or volume display that finds its job already taken exits with `services.replaced_status`. The controller then leaves the job to the other program. It starts the app again after any other exit.
+
+## Source reference
+
+`api-otr/` in the `otter-layouts` repository, with the full contract in `api-otr/API.md`.

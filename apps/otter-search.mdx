@@ -17,13 +17,13 @@ The daemon watches the filesystem and reindexes on changes. Writes are debounced
 
 ## Starting the daemon
 
-Run once per session (or add to autostart).
+`otter-layouts --session` starts it at login. Turn it off under [Background apps](/desktop/background-apps). Without that command, run it once per session:
 
 ```bash
 otter-search
 ```
 
-<Tip>Add `otter-search` to your compositor autostart so indexes are ready early. The daemon binds `$XDG_RUNTIME_DIR/otter-shell/otter-search.sock`.</Tip>
+<Tip>Start it at login so indexes are ready early. The daemon binds `$XDG_RUNTIME_DIR/otter-shell/otter-search.sock`.</Tip>
 
 ## CLI: otter-searchctl
 

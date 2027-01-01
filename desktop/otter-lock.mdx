@@ -16,7 +16,11 @@ loginctl lock-session
 
 Bind that command to a compositor hotkey, for example `Super+L`.
 
-logind starts `otter-lock` when a lock is requested. Do not run it as a persistent daemon.
+[otter-idle](/desktop/otter-idle) starts `otter-lock` when a lock is requested. Do not run it as a persistent daemon.
+
+Starting `otter-lock` again while the screen is locked changes nothing.
+
+If the lock screen crashes on Hyprland, see [how to get back in](/desktop/otter-idle#if-the-lock-screen-crashes-on-hyprland).
 
 ## Configuration
 
@@ -39,7 +43,7 @@ Colors inherit from [theme.conf](/configuration/themes) when not set.
 
 ### Wallpaper background
 
-When [otter-wallpaper](/desktop/otter-wallpaper) is running, the lockscreen reads `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state` for the same wallpaper behind the lock UI.
+When [otter-wallpaper](/desktop/otter-wallpaper) is running, the lockscreen reads `$XDG_RUNTIME_DIR/otter-shell/wallpaper-state` for the same wallpaper behind the lock UI. An animated or video wallpaper shows its first frame.
 
 ## Authentication
 

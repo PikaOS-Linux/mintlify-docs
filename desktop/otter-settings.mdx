@@ -6,6 +6,8 @@ description: "Graphical editor for Otter Shell: themes, wallpaper, desktop layou
 
 `otter-settings` edits Otter Shell configuration: the theme, the wallpaper, your desktop layout, the items on each panel, plugins, and the options of every app. You can also edit the same files in `$EDITOR`.
 
+In a Zoolander session with both settings apps, [System Settings](/desktop/otter-system-settings) puts the everyday choices of both in one window. **Everyday settings** in the sidebar opens it.
+
 ## Usage
 
 ```bash
@@ -42,6 +44,8 @@ The search field above the topics (Ctrl+F) finds pages and single settings, also
 - A **Default** badge means the file uses the compiled value. A **Reset** control restores it.
 - Optional theme-mapped fields show **Follows the theme** when the app file omits them. A present value shows **Overrides the theme**. Resetting that row removes only the app key.
 - Settings preserves comments, field order, and keys unknown to the schema when it saves a config document. On the **Bar**, **Dock**, and **Taskbar** pages it rewrites only the lines of the settings you changed.
+- A list of texts, such as music folders or the apps the recorder leaves out, shows its entries as chips. Click a chip to change it, click its cross to remove it, and type in the field below to add one.
+- A setting that does nothing with your other choices is grayed out and says what it waits for.
 - Tab and Shift+Tab move focus. Ctrl+Tab and Ctrl+Page Up/Down change page. Escape closes a popup, then goes back to the topic, then closes Settings when there are no unsaved edits. Alt+Left also goes back.
 
 ## Files managed
@@ -76,6 +80,14 @@ The search field above the topics (Ctrl+F) finds pages and single settings, also
 | Voice | `otter-vox.conf` |
 | Monitor | `otter-monitor.conf` |
 | Files | `otter-files.conf` |
+
+### Repair a config file
+
+If a file has a line that its program cannot read, Settings keeps your edits, shows the line and offers **Repair file**. The repair makes the fewest changes it can: it puts back a missing quote, comma or bracket, and removes only what stays unreadable. When more than one line is affected, you see every change before it is made. The old file stays beside the new one as `NAME.before-repair`.
+
+Other pages with edits are saved as usual.
+
+### System files
 
 The Login screen page edits the system file. If direct writing fails, Settings asks for administrator authorization through `pkexec`.
 
@@ -168,13 +180,14 @@ Pass `--page` to open one page directly, for example from a keybinding. The name
 
 ```bash
 otter-settings --page desk
+otter-settings --page idle --setting lock_cmd
 ```
 
-This opens a new window, even if otter-settings is already open.
+`--setting` takes a key of that page's file and scrolls to it. If otter-settings is already open, its window comes to the front and shows the page.
 
 ## Wallpaper page
 
-The **Wallpaper** page has **Settings** and **Wallpapers** tabs. Use the XDG portal folder chooser for the global folder and each per-display folder. The browser can apply an image, block it from rotation, or open the containing folder.
+The **Wallpaper** page has **Settings** and **Wallpapers** tabs. Use the XDG portal folder chooser for the global folder and each per-display folder. The browser can apply a picture, an animation or a video, block it from rotation, or open the containing folder.
 
 Open the browser alone from a keybinding:
 
@@ -183,6 +196,20 @@ otter-settings --wallpaper-picker
 ```
 
 Use arrow keys, Home, or End to browse. Press Enter to apply or Escape to close. The right half of a thumbnail toggles its rotation blocklist state. See [otter-wallpaper](/desktop/otter-wallpaper).
+
+**Slide With Workspaces** and **Pause Moving Wallpapers On Battery** are on the **Settings** tab. See [Parallax](/desktop/otter-wallpaper#parallax) and [Moving wallpapers](/desktop/otter-wallpaper#moving-wallpapers).
+
+## When idle
+
+**When idle** under **Lock and power** starts with one switch, **Lock and turn off the screen when I'm away**. Below it you set three times: **Lock the screen**, **Turn off the screen** and **Sleep**. Pick a time from the menu, or choose **Another time…** and type a number of minutes.
+
+**Lock before sleeping** also covers closing the lid. **Stay awake while a video or game asks for it** holds the three times back until the video or game is over.
+
+**Advanced** has every step and command of [otter-idle](/desktop/otter-idle). If you set up a step with a command of your own, its row at the top says **Set under Advanced** and takes you there.
+
+## Recorder
+
+The **Recorder** page under **Apps** lists the apps and devices that [otter-rec](/apps/otter-rec#choose-what-is-recorded) can record, so you can pick them instead of typing names. **Look again** reads the list again. You can still type a name that is not in the list.
 
 ## Fingerprint
 
@@ -251,6 +278,8 @@ The page shows runtime status when the app reports it. Native layout and hit tes
 The wallpaper browser and folder chooser save immediately, and choosing a desktop layout switches at once. Theme layer actions, custom palette actions, and plugin or script administration can also write immediately; they are not part of the form working copy.
 
 ## What Settings does not configure
+
+Which background apps run is set in [Background apps](/desktop/background-apps).
 
 Compositor hotkeys for launcher, overview, screenshot, and lock belong in your Wayland compositor config. See [Keybinds](/configuration/keybinds).
 

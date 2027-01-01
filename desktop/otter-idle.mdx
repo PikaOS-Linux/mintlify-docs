@@ -12,13 +12,32 @@ description: "Idle timeouts, DPMS control, and systemd-logind sleep hooks."
 otter-idle
 ```
 
-Autostart at login: see [Session setup](/desktop/session-setup).
+`otter-layouts --session` starts it at login. See [Session setup](/desktop/session-setup).
+
+Most people only need **Lock and power** in [System Settings](/desktop/otter-system-settings) or **When idle** in [otter-settings](/desktop/otter-settings#when-idle). Both have one switch for all timers and three times: when to lock, when to turn off the screen and when to sleep.
+
+## Keep awake
+
+**Keep awake** stops the timers for a while, for example during a presentation. Add the `keep_awake` item to your [bar](/desktop/otter-bar), [taskbar](/desktop/otter-taskbar) or [dock](/desktop/otter-dock), click its cup and choose **For 1 hour**, **For 2 hours** or **Until turned off or asleep**. A full cup means it is on, and its tooltip says until when. Every panel shows the same state.
+
+It ends when the time is up or the session ends. **Until turned off or asleep** also ends when the computer goes to sleep. Closing the lid still locks and sleeps.
+
+The timers start counting again when it ends. Keep awake needs `otter-idle` to be running.
+
+A script or hotkey can do the same through a file. Write `on`, or the end time in seconds since 1970, at most two hours ahead:
+
+```bash
+echo on > "$XDG_RUNTIME_DIR/otter-shell/keep-awake-$WAYLAND_DISPLAY"
+rm "$XDG_RUNTIME_DIR/otter-shell/keep-awake-$WAYLAND_DISPLAY"   # end it
+```
 
 ## Configuration
 
 Config file: `~/.config/otter-shell/otter-idle.conf`
 
 ```conf
+timers_enabled = true
+
 lock_cmd = pidof otter-lock || otter-lock
 unlock_cmd =
 
@@ -38,6 +57,8 @@ listener_2_timeout = 360
 listener_2_on_timeout = dpms:off
 listener_2_on_resume = dpms:on
 ```
+
+Set `timers_enabled = false` to turn off every listener at once. `otter-idle` still locks before sleep and when logind asks for a lock.
 
 Up to 8 listeners (`listener_1` through `listener_8`). Each has:
 
@@ -71,8 +92,34 @@ Three layers can block idle actions:
 2. **D-Bus** (`org.freedesktop.ScreenSaver`): otter-idle tracks this (video players, etc.)
 3. **systemd** (`loginctl inhibit`): checked via logind ListInhibitors
 
+A timer that runs out while a program asks to stay awake does nothing. When the last program is done, those timers count from the start again, even if you have not come back.
+
 Set `ignore_dbus_inhibit = true` or `ignore_systemd_inhibit = true` to skip those checks.
 
 ## Logind integration
 
 `otter-idle` responds to logind `Lock`, `Unlock`, and `PrepareForSleep` signals. Default `lock_cmd` keeps [otter-lock](/desktop/otter-lock) available when a lock is requested.
+
+Sleep waits until the session is locked, for 4 seconds at most.
+
+## If the lock screen crashes on Hyprland
+
+`otter-idle` starts a crashed lock screen again. Hyprland does not accept a new one by default and keeps the session locked. To get out, log in on another console with **Ctrl+Alt+F3** and run:
+
+<CodeGroup>
+
+```bash hyprland.lua
+hyprctl --instance 0 eval 'hl.config({ misc = { allow_session_lock_restore = true } })'
+hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("otter-lock")'
+```
+
+```bash hyprland.conf
+hyprctl --instance 0 keyword misc:allow_session_lock_restore true
+hyprctl --instance 0 dispatch exec otter-lock
+```
+
+</CodeGroup>
+
+Use the first pair if your Hyprland reads `hyprland.lua`, and the second if it reads `hyprland.conf`.
+
+To let `otter-idle` replace a crashed lock screen by itself, set `allow_session_lock_restore` to `true` in the `misc` section of your Hyprland config.

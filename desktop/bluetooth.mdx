@@ -1,0 +1,60 @@
+---
+title: "Bluetooth"
+sidebarTitle: "Bluetooth"
+description: "Pair and connect Bluetooth devices from the panel, and decide what each one may do."
+---
+
+The Bluetooth applet is an icon on the bar or taskbar. It shows whether Bluetooth is off, on or connected, and it gets a dot when a device is waiting for your answer. Click it to find, pair, connect, disconnect, forget and block devices.
+
+It comes with the `otter-bluetooth-plugin` package, which the bar and taskbar recommend:
+
+```bash
+pikman install otter-bluetooth-plugin
+```
+
+`plugin:bluetooth-applet` is in the default items of the [bar](/desktop/otter-bar), and of the [taskbar](/desktop/otter-taskbar) when your layout has no bar. If you arranged your panel yourself, open the panel's page under **Panels** in [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar), choose **Plugins** under **Add an item** and pick **bluetooth-applet**. The applet takes no room on a computer without a Bluetooth adapter.
+
+## Pair a device
+
+1. Put the device in pairing mode.
+2. Click the Bluetooth icon and open **Available devices**.
+3. Click **Scan for devices**, then click the device in the list.
+4. If the menu shows a code, check that the device shows the same one and click **Yes, pair**. Some devices ask you to type a code instead. The menu tells you where.
+
+The pairing is saved and the device connects by itself from then on.
+
+Keyboards, mice and controllers have **types and clicks** beside their name in the list. Devices without a name are folded into one row at the end.
+
+To remove a device, open **Forget a device** and click it twice.
+
+## Answer a question
+
+When a device wants something you have not agreed to, you are asked. The icon gets a dot, and the menu shows which device it is and what it wants:
+
+| Answer | What happens |
+| --- | --- |
+| **Allow** | The device connects this time, or for good if it is pairing. The row says which. |
+| **Always allow** | It connects by itself from now on |
+| **Refuse** | It is turned away. After two refusals it stays quiet for 10 minutes. |
+| **Block** | It cannot ask again. Undo this under **Blocked devices**. |
+
+A PlayStation controller on a USB cable asks whether you want to use it without the cable too.
+
+## What a device may do
+
+A device gets what you agreed to. Sound and data come with pairing. Typing is always named before you agree, because a device that can type can control your computer.
+
+- Headphones and speakers that also offer keyboard input are used for sound only. Play, pause and volume still work.
+- If a device starts to offer a keyboard later, its input is cut off and you are asked.
+- **Not allowed to type** lists the devices whose input is kept out. Click one to allow it.
+
+Your answers are stored in `~/.local/state/otter-shell/bluetooth-agreed`. A device you trusted before this file existed keeps what it offered at that time.
+
+## Limits
+
+- The applet has to be running on a panel. Before you log in, and without it, BlueZ's own rules apply.
+- Bluetooth LE keyboards are let in by BlueZ once they are paired. The applet cuts them off as they appear, so their input can be active for a moment.
+- A device that may play sound can also send the remote control keys, which include Enter, digits and arrows.
+- With two users logged in, the question appears on the screen of whoever logged in last.
+
+**Open console** at the end of the menu starts `bluetoothctl` in [otter-term](/apps/otter-term).

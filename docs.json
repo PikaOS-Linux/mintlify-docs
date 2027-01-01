@@ -24,7 +24,8 @@
               "introduction",
               "installation",
               "quickstart",
-              "desktop/session-setup"
+              "desktop/session-setup",
+              "desktop/background-apps"
             ]
           },
           {
@@ -43,6 +44,8 @@
               "desktop/otter-notifications",
               "desktop/otter-osd",
               "desktop/otter-nightlight",
+              "desktop/bluetooth",
+              "desktop/otter-system-settings",
               "desktop/otter-settings",
               "desktop/otter-layouts",
               "desktop/otter-greeter",
@@ -125,6 +128,7 @@
           {
             "group": "Configuration",
             "pages": [
+              "desktop/otter-system-settings",
               "desktop/otter-settings",
               "configuration/overview",
               "configuration/themes",
@@ -220,6 +224,7 @@
               "developers/libraries/otter-http",
               "developers/libraries/otter-crypto",
               "developers/libraries/otter-cue",
+              "developers/libraries/otter-session-api",
               {
                 "group": "otter-utils",
                 "pages": [

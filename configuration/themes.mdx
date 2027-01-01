@@ -85,6 +85,26 @@ window_buttons = ":sbc"
 
 `decoration` accepts `server`, `client`, `client_floating`, or `none`. `window_buttons` uses `:` to separate left and right groups, with `s` for minimize, `b` for maximize, and `c` for close. Actual server decorations depend on compositor support.
 
+### Limits
+
+Numbers outside these limits are not refused. The app uses the nearest limit and writes a line to its log, and your file stays as it is.
+
+| Key | Range |
+| --- | --- |
+| `font_size` | 9 to 40 |
+| `opacity`, `capture_dim` | 0 to 100 |
+| `control_radius`, `joined_radius` | 0 to 999, where 999 is fully round |
+| `panel_radius` | 0 to 48 |
+| `indicator_width` | 0 to 8 |
+| `marker_size` | 0 to 24 |
+| `navigation_width` | 120 to 480 |
+| `control_height` | 20 to 96 |
+| `row_height` | 24 to 128 |
+| `bar_height` | 18 to 128 |
+| `titlebar_height` | 16 to 96 |
+| `icon_size` | 12 to 64 |
+| `tiny`, `small`, `medium`, `large`, `page` | 0 to 8, 16, 24, 40 and 48 |
+
 ## Fonts and icons
 
 `font_family` and `font_size` in `theme.conf` control shared UI typography. Terminal fonts and ANSI palette remain application settings in `otter-term.conf`; use **Apps** > **Terminal** in Settings for those.

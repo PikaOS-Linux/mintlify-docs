@@ -49,7 +49,7 @@ A switch saves your choice and sets each panel's edge in that panel's own config
 | `otter-dock.conf` | `position` |
 | `otter-taskbar.conf` | `position`, `items` |
 
-A taskbar that shows the default items gets the ones that suit the layout: Start and the app buttons at the start or in the middle, and network and volume only when no bar runs. If you changed the items yourself, your list stays. The switch then only adds or removes the first spacer, which centers Start and the app buttons.
+A taskbar that shows the default items gets the ones that suit the layout: Start and the app buttons at the start or in the middle, and Bluetooth, network, volume and battery only when no bar runs. If you changed the items yourself, your list stays. The switch then only adds or removes the first spacer, which centers Start and the app buttons.
 
 All four files live in `~/.config/otter-shell/`. A file that does not exist yet starts from the system copy in `/etc/otter-shell/`, or from the defaults.
 
@@ -59,7 +59,7 @@ The panels pick up your other settings as usual. To change a panel's height, pin
 
 ## Login on Zoolander
 
-The PikaOS Otter profile for [Zoolander](/zoolander/overview) starts `otter-layouts --session` instead of starting the panels itself. That command starts the panels of your saved layout. If none is saved, you get the top bar.
+The PikaOS Otter profile for [Zoolander](/zoolander/overview) starts `otter-layouts --session` instead of starting the panels itself. That command runs the panels of your saved layout and your [background apps](/desktop/background-apps). If no layout is saved, you get the top bar.
 
 An administrator can set the layout new accounts start with in `/etc/otter-shell/otter-layouts.conf`. The [PikaOS installer](/apps/otter-installer) writes this file when you pick a layout on its **Layout** step. On an account's first login, while it has no `otter-layouts.conf` of its own, `otter-layouts --session` saves that layout for the account and sets each panel's edge to match. **Classic** and **Eleven** also turn on tidy desktop icons, unless the account already has an `otter-desk.conf`. After that, the account keeps its own choice.
 
@@ -69,12 +69,26 @@ The edit works the same way as [zoolander-settings](/zoolander/configuring/setti
 
 On another compositor, start `otter-layouts --session` from its autostart in place of the panels. See [Session setup](/desktop/session-setup).
 
+## Changes to default panels
+
+A few additions reach a panel that you never rearranged. Each is made once, the next time the panel, Settings or Otter Layouts opens the file, and a copy of the old file is kept beside it:
+
+| Addition | Applies to | Copy |
+| --- | --- | --- |
+| Bluetooth and battery | A bar, or a taskbar without a bar, with the default items | `<file>.before-bluetooth` |
+| **Start** at 560 by 640 | A taskbar with **Start** at 420 by 560 | `otter-taskbar.conf.before-start_size` |
+| [System Settings](/desktop/otter-system-settings) as a pinned app | A dock or taskbar with the default pinned apps, in a Zoolander session with both settings apps | `<file>.before-system_settings` |
+
+If you then remove the addition, it stays removed. Your own lists, read-only files and the files in `/etc/otter-shell` are not changed.
+
 ## Command line
 
 | Command | What it does |
 | --- | --- |
 | `otter-layouts` | Opens the window |
 | `otter-layouts --apply <name>` | Switches to a layout now, for example `otter-layouts --apply pineapple` |
-| `otter-layouts --session` | Starts the saved layout's panels and `otter-desk`, if they are not running yet. Use it from your compositor's startup. |
+| `otter-layouts --session` | Runs the saved layout's panels and your background apps for the whole session. Use it from your compositor's startup. |
+| `otter-layouts --services` | Lists the [background apps](/desktop/background-apps), their switches and what each does now |
+| `otter-layouts --services on <service>` | Turns a background app on. `off` and `restart` work the same way. |
 | `otter-layouts --list` | Prints the layout names |
 

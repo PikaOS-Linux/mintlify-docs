@@ -10,13 +10,13 @@ Only one client can own gamma per output. Stop `wlsunset` or `hyprsunset` while 
 
 ## Usage
 
-Start the daemon (autostart at login):
+Night Light is off until you turn it on. Use the switch in [System Settings](/desktop/otter-system-settings), **Desktop** > **Night Light** in [otter-settings](/desktop/otter-settings), the bar widget, or a command:
 
 ```bash
-otter-nightlight
+otter-nightlight enable
 ```
 
-Add it to compositor autostart. On Niri: `spawn-at-startup "otter-nightlight"`. On Hyprland, use `exec-once`. See [Session setup](/desktop/session-setup) for the same pattern.
+In a session started with `otter-layouts --session`, the daemon runs exactly while Night Light is on. You do not need to autostart it. In other sessions, turning Night Light on starts the daemon. To have it there at every login, add `otter-nightlight` to your compositor's autostart.
 
 Client commands:
 
@@ -32,7 +32,7 @@ otter-nightlight resume
 
 | Command                           | Meaning                              |
 | --------------------------------- | ------------------------------------ |
-| `toggle`                          | Enable or disable night light        |
+| `toggle`                          | Enable or disable night light. Without a running daemon, it enables. |
 | `enable` / `disable`              | Set the state directly               |
 | `temp KELVIN`                     | Night temperature (1000 to 10000)    |
 | `schedule-on` / `schedule-off`    | Follow or ignore the schedule window |
@@ -46,7 +46,7 @@ A start later than end wraps midnight.
 
 Add `nightlight` to an [otter-bar](/desktop/otter-bar) layout. Left-click enables or disables. Right-click opens temperature presets, the schedule window, and a one-hour suspend.
 
-The widget is a client. It does nothing if the daemon is not running.
+The widget works without a running daemon and can turn Night Light on.
 
 ## Configuration
 
@@ -55,7 +55,7 @@ Config: `~/.config/otter-shell/otter-nightlight.conf`
 <Tip>**Desktop** > **Night Light** in [otter-settings](/desktop/otter-settings) writes the same file.</Tip>
 
 ```conf
-enabled = true
+enabled = false
 schedule = true
 temperature = 4000
 day_temperature = 6500
@@ -66,7 +66,7 @@ end_minute = 0
 transition_ms = 1000
 ```
 
-Times are local 24-hour clock.
+Times are local 24-hour clock. A command sent while no daemon runs is saved in this file.
 
 Every temperature change fades in over `transition_ms` milliseconds (default `1000`): turning Night Light on or off, a schedule start or end, and a new temperature. `0` switches at once. A change during a fade starts from the temperature on screen. The daemon only wakes up more often while a fade runs.
 

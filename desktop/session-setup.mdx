@@ -4,15 +4,21 @@ sidebarTitle: "Session setup"
 description: "What to autostart at login, how to bind hotkeys, and where otter-greeter fits in."
 ---
 
-Otter Shell runs on your Wayland compositor. The metapackage installs the apps but leaves compositor configuration to you. Add session daemons to autostart and bind hotkeys for apps you open on demand.
+Otter Shell runs on your Wayland compositor. The metapackage installs the apps but leaves compositor configuration to you. Add one startup command, then bind hotkeys for the apps you open on demand.
 
-Zoolander is one of the compositors Otter Shell supports, next to the Hyprland, Sway, and Niri examples below. It is a separate, optional compositor package, not part of Otter Shell. See the [Zoolander overview](/zoolander/overview).
+```bash
+otter-layouts --session
+```
+
+This starts the panels of your [desktop layout](/desktop/otter-layouts) and your [background apps](/desktop/background-apps), and brings them back if they crash. It works on every compositor Otter Shell supports. It also passes the session's environment to D-Bus and systemd, so you do not need `dbus-update-activation-environment`.
+
+Zoolander is one of those compositors, next to the Hyprland, Sway, and Niri examples below. It is a separate, optional compositor package, not part of Otter Shell. See the [Zoolander overview](/zoolander/overview).
 
 ## What runs at login
 
-Autostart these for a working desktop:
+`otter-layouts --session` runs these for you, depending on your layout and switches. To change which ones run, see [Background apps](/desktop/background-apps#turn-apps-on-or-off).
 
-| Daemon                                    | Required    | Purpose                                                       |
+| Daemon                                    | Needed      | Purpose                                                       |
 | ----------------------------------------- | ----------- | ------------------------------------------------------------- |
 | `otter-bar`                               | Recommended | Status bar, system tray, workspace indicator                  |
 | `otter-wallpaper`                         | Recommended | Desktop background                                            |
@@ -21,52 +27,34 @@ Autostart these for a working desktop:
 | `otter-osd`                               | Recommended | Volume/brightness/lock-key overlays                           |
 | `otter-idle`                              | Recommended | Screen lock and DPMS on idle                                  |
 | `otter-polkit`                            | Recommended | Authentication for privileged actions                         |
-| `otter-nightlight`                        | Optional    | Night light / color temperature (bar widget needs the daemon) |
+| `otter-nightlight`                        | Optional    | Night light / color temperature. Off until you turn it on     |
 | `otter-dock`                              | Optional    | Magnifying application dock                                   |
 | `otter-taskbar`                           | Optional    | Windows-style taskbar (Start, tray, network, volume, clock)   |
 | `otter-clip daemon`                       | Optional    | Clipboard history                                             |
 | `otter-search`                            | Optional    | File and content search (launcher `file` / `grep` modes)      |
 | `otter-weather --watch 900 --write-cache` | Optional    | Bar weather widget data                                       |
-| `otter-desk`                              | Optional    | Desktop right-click menu and icons (`otter-layouts --session` starts it) |
+| `otter-desk`                              | Optional    | Desktop right-click menu and icons                            |
 | `otter-jade`                              | Optional    | Desktop pet                                                   |
 | `otter-transcribe`                        | Optional    | Speech transcription (needs `otter-shell-extras`)             |
 | `otter-assist`                            | Optional    | Local AI backend for Otter Assistant (`otter-shell-extras`)   |
 
-Do not autostart [otter-keyring](/desktop/otter-keyring). systemd and D-Bus start it, and its PAM module unlocks your login keyring when you log in. Its password prompt needs `WAYLAND_DISPLAY` in the systemd user manager's environment. Zoolander exports it for you. If your compositor does not, run `dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP` from its autostart.
+Do not autostart [otter-keyring](/desktop/otter-keyring). systemd and D-Bus start it, and its PAM module unlocks your login keyring when you log in. Its password prompt needs `WAYLAND_DISPLAY` in the systemd user manager's environment. Zoolander and `otter-layouts --session` both export it. If you use neither, run `dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP` from your compositor's autostart.
 
 Do not autostart one-shot apps: `otter-launcher`, `otter-overview`, `otter-switcher`, `otter-keybindhelp`, `otter-logout`, `otter-screenshot`, `otter-pkg`, `otter-files`. Bind hotkeys or launch from the menu instead.
-
-If you want one bottom launcher, run **either** `otter-dock` **or** `otter-taskbar`. Both packages install. You choose which to start.
-
-The taskbar works without a bar: by default it has a tray, network, volume, and a clock. If you start a bar and a taskbar yourself, without [Otter Layouts](/desktop/otter-layouts), both show network and volume. Remove them from one in **Panels** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar).
 
 ## Compositor autostart examples
 
 ### Zoolander
 
-Zoolander reads Lua from `~/.config/zoolander/init.lua`. Start the daemons from a `startup` handler. They then run once the compositor is live and get its socket environment. On the DRM backend Zoolander also hands its display variables to systemd and D-Bus itself (see [Session environment](/zoolander/configuring/environment-variables#session-environment)), so the `dbus-update-activation-environment` line is only needed when you turn that off:
+Zoolander reads Lua from `~/.config/zoolander/init.lua`. Start the session from a `startup` handler, which runs once the compositor is live:
 
 ```lua
 zl.on("startup", function()
-    zl.exec_command("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    zl.exec_command("otter-bar &")
-    zl.exec_command("otter-wallpaper &")
-    zl.exec_command("otter-theme-gen &")
-    zl.exec_command("otter-notifications &")
-    zl.exec_command("otter-osd &")
-    zl.exec_command("otter-idle &")
-    zl.exec_command("otter-polkit &")
-    zl.exec_command("otter-nightlight &")
-    zl.exec_command("otter-clip daemon &")
-    zl.exec_command("otter-search &")
-    zl.exec_command("otter-weather --watch 900 --write-cache &")
-    -- Pick one bottom launcher if you want it:
-    -- zl.exec_command("otter-dock &")
-    -- zl.exec_command("otter-taskbar &")
+    zl.exec_command("otter-layouts --session &")
 end)
 ```
 
-To start the panels from the layout picked in [otter-layouts](/desktop/otter-layouts), replace the `otter-bar`, `otter-dock` and `otter-taskbar` lines with `zl.exec_command("otter-layouts --session &")`. The PikaOS Otter profile does this already.
+The PikaOS Otter profile does this already.
 
 Otter Shell apps detect a Zoolander session from `XDG_CURRENT_DESKTOP`. The Zoolander session file names the desktop `Zoolander`. If your session launcher does not export that value, set it in `init.lua` before the `startup` handler:
 
@@ -81,23 +69,7 @@ See [Configuring Zoolander](/zoolander/configuring/overview) for the rest of the
 Add to `~/.config/hypr/hyprland.conf`:
 
 ```ini
-exec-once = otter-bar
-exec-once = otter-wallpaper
-exec-once = otter-theme-gen
-exec-once = otter-notifications
-exec-once = otter-osd
-exec-once = otter-idle
-exec-once = otter-polkit
-exec-once = otter-nightlight
-exec-once = otter-clip daemon
-exec-once = otter-search
-exec-once = otter-weather --watch 900 --write-cache
-# Pick one bottom launcher if you want it:
-# exec-once = otter-dock
-# exec-once = otter-taskbar
-# Optional: otter-shell-extras
-# exec-once = otter-assist
-# exec-once = otter-transcribe
+exec-once = otter-layouts --session
 ```
 
 ### Sway
@@ -105,18 +77,7 @@ exec-once = otter-weather --watch 900 --write-cache
 Add to `~/.config/sway/config`:
 
 ```
-exec otter-bar
-exec otter-wallpaper
-exec otter-theme-gen
-exec otter-notifications
-exec otter-osd
-exec otter-idle
-exec otter-polkit
-exec otter-nightlight
-exec otter-clip daemon
-exec otter-weather --watch 900 --write-cache
-# exec otter-dock
-# exec otter-taskbar
+exec otter-layouts --session
 ```
 
 ### Niri
@@ -124,17 +85,29 @@ exec otter-weather --watch 900 --write-cache
 Add to `~/.config/niri/config.kdl`:
 
 ```kdl
-spawn-at-startup "otter-bar"
-spawn-at-startup "otter-wallpaper"
-spawn-at-startup "otter-theme-gen"
-spawn-at-startup "otter-notifications"
-spawn-at-startup "otter-osd"
-spawn-at-startup "otter-idle"
-spawn-at-startup "otter-polkit"
-spawn-at-startup "otter-nightlight"
-spawn-at-startup "otter-clip" "daemon"
-spawn-at-startup "otter-weather" "--watch" "900" "--write-cache"
+spawn-at-startup "otter-layouts" "--session"
 ```
+
+### Start each app yourself
+
+You can also list the apps one by one, for example if you want only a few of them. This is Hyprland's form:
+
+```ini
+exec-once = otter-bar
+exec-once = otter-wallpaper
+exec-once = otter-theme-gen
+exec-once = otter-notifications
+exec-once = otter-osd
+exec-once = otter-idle
+exec-once = otter-polkit
+exec-once = otter-clip daemon
+exec-once = otter-search
+exec-once = otter-weather --watch 900 --write-cache
+# exec-once = otter-dock
+# exec-once = otter-taskbar
+```
+
+Nothing starts these again if they crash. If you run a bar and a taskbar this way, both may show network, volume, Bluetooth and battery. Remove them from one in **Panels** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar).
 
 ## Display manager
 
@@ -163,6 +136,14 @@ Config: `/etc/otter-shell/otter-greeter.conf`. The shipped config selects `zoola
 | Lock session | `loginctl lock-session` |
 | Power menu   | `otter-logout`          |
 
+## Input methods
+
+Text fields in Otter Shell apps work with input methods such as Fcitx 5 and IBus, so you can type Chinese, Japanese, Korean and other languages that need one. That includes the search in the launcher and in **Start**, and text fields in panel widgets. Your compositor has to support the text-input-v3 protocol.
+
+An input method gets nothing from a password field. User names, paths and sizes do not use it either, because they are typed in Latin letters.
+
+While you compose a word, Enter and Escape belong to the input method.
+
 ## Protocol requirements
 
 | Component                                                                                        | Protocol / dependency                                           |
@@ -177,8 +158,7 @@ If something fails, check compositor protocol support first.
 
 ## Next steps
 
-<Tip>After autostart, open **`otter-settings`** for panels, theme, and terminal fonts.</Tip>
-
+- [Background apps](/desktop/background-apps): choose what runs
 - [otter-settings](/desktop/otter-settings): graphical config editor
 - [Keybinds](/configuration/keybinds): compositor hotkey reference
 - [otter-bar](/desktop/otter-bar): status bar setup

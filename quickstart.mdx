@@ -16,24 +16,14 @@ After [installing Otter Shell](/installation), start your own Wayland compositor
 
   </Step>
 
-  <Step title="Start background daemons">
-    Start these for now:
-
+  <Step title="Start the desktop">
     ```bash
-    otter-bar &
-    otter-wallpaper &
-    otter-notifications &
-    otter-osd &
-    otter-nightlight &
-    otter-clip daemon &
-    otter-search &
-    otter-idle &
-    otter-polkit &
+    otter-layouts --session &
     ```
 
-    Optional: `otter-dock &` or `otter-taskbar &` for a bottom app strip.
+    This starts the panels, wallpaper, notifications and other [background apps](/desktop/background-apps).
 
-    For a permanent setup, add them to compositor autostart. See [Session setup](/desktop/session-setup).
+    For a permanent setup, add the command to compositor autostart. See [Session setup](/desktop/session-setup).
 
   </Step>
 
@@ -122,11 +112,7 @@ After [installing Otter Shell](/installation), start your own Wayland compositor
     otter-weather
     ```
 
-    For the status bar, add a weather widget in `otter-bar` and run:
-
-    ```bash
-    otter-weather --watch 900 --write-cache &
-    ```
+    The `weather` widget of the status bar shows the same forecast. Its data comes from the **Weather** background app, which is on by default.
 
     See [otter-weather](/apps/otter-weather) and [otter-bar](/desktop/otter-bar).
 
@@ -167,7 +153,7 @@ See [Keybinds](/configuration/keybinds) for the full reference.
 
 <CardGroup cols={2}>
   <Card title="Session setup" icon="desktop" href="/desktop/session-setup">
-    Autostart the shell daemons your desktop needs.
+    Start the shell at login and choose what runs.
   </Card>
   <Card title="Status bar" icon="bars" href="/desktop/otter-bar">
     Set up widgets, tray, and the launcher button.

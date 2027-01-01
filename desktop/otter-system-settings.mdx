@@ -1,0 +1,58 @@
+---
+title: "System Settings"
+sidebarTitle: "System Settings"
+description: "The everyday settings of Otter Shell and Zoolander in one window: displays, appearance, desktop, mouse and keyboard, notifications, lock and power, and background apps."
+---
+
+**System Settings** (`otter-system-settings`) holds the settings most people change. It takes them from two bigger apps, [otter-settings](/desktop/otter-settings) and [Zoolander Settings](/zoolander/configuring/settings-app), and links to both for everything else.
+
+It works in a [Zoolander](/zoolander/overview) session with both of those apps installed. It comes with the `otter-settings` package, so you may only need the second one:
+
+```bash
+pikman install zoolander-settings
+```
+
+In any other session, `otter-system-settings` opens `otter-settings` instead and its menu entry is hidden.
+
+## Usage
+
+```bash
+otter-system-settings
+otter-system-settings --page displays
+```
+
+You can also open **System Settings** from the app menu. In a session that has it, the Settings buttons on the panels, in **Start** and in the desktop's right-click menu open it too. If it is already open, its window comes to the front.
+
+## Pages
+
+| Page | `--page` name | What you can change |
+| --- | --- | --- |
+| **Displays** | `displays` | Resolution, refresh rate, size of text and windows, and HDR for each display. Night Light and how warm it gets. |
+| **Appearance** | `appearance` | Light or dark style, colors, colors from the wallpaper, the wallpaper, text size and spacing |
+| **Desktop** | `desktop` | [Desktop layout](/desktop/otter-layouts), how new windows are arranged, desktop icons, animations and the direction of the overview |
+| **Mouse & keyboard** | `input` | Pointer speed, natural scrolling, tap to click, left-handed buttons and keyboard layout |
+| **Notifications** | `notifications` | Do Not Disturb, where notifications appear and how long they stay, and where the volume and brightness popup shows |
+| **Lock and power** | `lock_power` | When the screen locks and turns off, when the computer sleeps, and whether a video or game keeps it awake |
+| **Background apps** | `background` | Which [background apps](/desktop/background-apps) run |
+
+The last card on a page opens the matching page of the full app, for example **Arrange displays and all display settings**. **Otter Shell** and **Zoolander** in the sidebar open the full apps themselves.
+
+Every choice is saved as soon as you make it. There is no **Apply** button.
+
+A setting that your Zoolander config works out in Lua code says **Set by code in your Zoolander config** and cannot be changed here. An idle time that you set up with a command of your own says **Set under Advanced**.
+
+## Change a display
+
+After you change a display, System Settings asks **Keep these display settings?** Click **Keep** if the picture is fine. Otherwise wait 15 seconds, click **Go back** or press Enter, and the old settings return.
+
+They also return if you close the window, if the app is killed, or if the session ends before you answer. So a resolution your display cannot show does not leave you with a black screen.
+
+## Search
+
+Type in **Search everything** to search System Settings, `otter-settings` and Zoolander Settings together. A result from one of the full apps opens that app on the setting you picked.
+
+## Files
+
+System Settings writes the same files as the full apps: `~/.config/otter-shell/*.conf` and your Lua config in `~/.config/zoolander/`. It changes only the setting you touched. If one of those files changes while the window is open, the window reads it again.
+
+If your theme file cannot be read, the **Appearance** page is locked and tells you why. `otter-settings` can [repair the file](/desktop/otter-settings#repair-a-config-file).

@@ -1,0 +1,111 @@
+---
+title: "Background apps"
+sidebarTitle: "Background apps"
+description: "Choose which Otter Shell apps run in the background. One session controller starts them at login and brings back what crashes."
+---
+
+`otter-session` starts the panels and background apps of your session. It runs once per Wayland display, on any compositor, and ships in the `otter-layouts` package. Your compositor starts it with one command:
+
+```bash
+otter-layouts --session
+```
+
+See [Session setup](/desktop/session-setup#compositor-autostart-examples) for where to put that line.
+
+## Turn apps on or off
+
+You can do this in three places:
+
+- **Background apps** in [System Settings](/desktop/otter-system-settings)
+- **Startup & Environment** in [Zoolander Settings](/zoolander/configuring/settings-app#startup-and-environment)
+- `otter-layouts --services` in a terminal, in any session
+
+A switch starts or stops the app right away and counts for every later login.
+
+```bash
+otter-layouts --services               # list every app, its switch and what it does now
+otter-layouts --services off weather   # turn one off
+otter-layouts --services on jade       # turn one on
+otter-layouts --services restart bar   # start one again
+```
+
+| Name | App | Default | Where the switch is stored |
+| --- | --- | --- | --- |
+| `wallpaper` | [otter-wallpaper](/desktop/otter-wallpaper) | on | `otter-session.conf` |
+| `clipboard` | [otter-clip](/apps/otter-clip) | on | `otter-session.conf` |
+| `weather` | [otter-weather](/apps/otter-weather) | on | `otter-session.conf` |
+| `search` | [otter-search](/apps/otter-search) | on | `otter-session.conf` |
+| `jade` | [otter-jade](/desktop/otter-jade) | off | `otter-session.conf` |
+| `transcribe` | [otter-transcribe](/apps/otter-transcribe) | off | `otter-session.conf` |
+| `assist` | [otter-assist](/apps/otter-assist) | off | `otter-session.conf` |
+| `theme_gen` | [otter-theme-gen](/desktop/otter-theme-gen) | on | `enabled` in `otter-theme-gen.conf` |
+| `nightlight` | [otter-nightlight](/desktop/otter-nightlight) | off | `enabled` in `otter-nightlight.conf` |
+| `updates` | [Otter Packages' update icon](/apps/otter-pkg#update-tray) | on | Otter Packages' own setting |
+
+The files are in `~/.config/otter-shell/`. The controller watches them, so an edit there works like a switch. It ignores a file it cannot read.
+
+These have no switch:
+
+- `notifications`, `polkit`, `idle` and `osd` always run, because the desktop needs notifications, password prompts, the lock and the volume display.
+- `bar`, `dock`, `taskbar` and `desk` follow your [desktop layout](/desktop/otter-layouts).
+- `file_manager` and `replay` run once at login. The second starts the recorder's [replay](/apps/otter-rec#replay) if you turned that on.
+
+## When an app stops
+
+An app that crashes is started again after 1, 2, 4 and 8 seconds. An app with a switch is given up after its fifth crash in a row and shows **Keeps stopping by itself**. Click **Restart** to try again. The apps the desktop needs are never given up. The controller keeps trying them once a minute.
+
+If you quit an app that has a switch, it stays away until your next login, or until you switch it on or restart it.
+
+The controller takes over an app that is already running instead of starting it twice. An app that your own startup runs with different arguments is left alone and shows **Started by your own startup**.
+
+## Use your own programs
+
+You may prefer another program for a job the desktop needs, such as `mako` for notifications or `swayidle` for the lock. The controller knows these:
+
+| Job | Programs |
+| --- | --- |
+| Notifications | `mako`, `dunst`, `swaync`, `fnott`, `deadd-notification-center`, `wired` |
+| Password prompts | `mate-polkit`, `hyprpolkitagent`, `lxpolkit`, `lxqt-policykit-agent`, `xfce-polkit`, `soteria`, and the GNOME, KDE and MATE polkit agents |
+| Lock and sleep | `swayidle`, `hypridle`, `stasis` |
+| Volume and brightness display | `swayosd-server`, `avizo-service`, `syshud` |
+
+If one of them runs at your first login with the controller, or your Zoolander config starts it, it keeps the job. Otter Shell's own app then stays away and shows **Your own program does this**.
+
+If your program has not started five seconds after login, or does not come back within 30 seconds after it ended, Otter Shell's app takes over the job.
+
+To hand the job back to Otter Shell, click **Use Otter's** or run, for example:
+
+```bash
+otter-layouts --services on idle
+```
+
+This also ends the other program.
+
+## Existing startup lists
+
+Your first login with the controller writes `otter-session.conf` once.
+
+On Zoolander, it looks at the programs your config starts. If the config starts the Otter Shell apps one by one, those stay on and the others are off. Night Light keeps its own setting. Colors from the wallpaper and update checks are turned off only if your config does not mention them at all.
+
+Once everything runs, the controller removes the startup commands it has taken over from your Zoolander config. It removes only commands that are written exactly as PikaOS shipped them. Commands inside an `if`, on a line with a comment, or in a read-only file stay. Zoolander checks the change first, and the old files are backed up under `~/.local/state/otter-layouts/backups/`.
+
+This happens once. A command you add later is yours and stays.
+
+On other compositors, your startup file is not changed. An account whose startup runs the apps one by one keeps working that way. If you add `otter-layouts --session` to it, the controller takes over the apps that already run.
+
+### Put the old startup commands back
+
+The backup folders are named after the time of the change, and each holds only the files that change touched. Compare before you copy, because edits you made since are lost:
+
+```bash
+ls ~/.local/state/otter-layouts/backups/
+cp -r ~/.local/state/otter-layouts/backups/<time>/. ~/.config/zoolander/
+```
+
+Then log in again.
+
+## If the controller fails
+
+Panels, notifications, password prompts and the lock still start when the controller is missing or keeps crashing. In that case nothing restarts an app that ends, and `otter-layouts --services` can only save a switch for the next login.
+
+Set `OTTER_SESSION_LOG=debug` in the session's environment for a detailed log.
