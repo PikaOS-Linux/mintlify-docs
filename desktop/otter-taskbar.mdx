@@ -4,18 +4,18 @@ sidebarTitle: "Taskbar"
 description: "Windows-style taskbar with grouped windows, Start, tray, widgets, and hover previews."
 ---
 
-`otter-taskbar` groups windows by application on a layer-shell strip alongside **Start**, the tray, network, volume, and the clock. You choose what it shows and in which order, and any [otter-bar](/desktop/otter-bar) widget can join. It sits on the bottom edge by default, or on the left or right. It reserves space so tiled windows stop at it. The taskbar is part of the `otter-shell` metapackage.
+`otter-taskbar` groups windows by application on a layer-shell strip alongside **Start**, the tray, Bluetooth, network, volume, battery, and the clock. You choose what it shows and in which order, and any [otter-bar](/desktop/otter-bar) widget can join. It sits on the bottom edge by default, or on the left or right. It reserves space so tiled windows stop at it. The taskbar is part of the `otter-shell` metapackage.
 
 ## Features
 
 - One ordered list of [items](#items): app buttons, widgets, command buttons, Lua widgets, spacers, and separators
 - Grouped running windows, plus pinned apps. A pinned app and its running windows share one button, even when the windows report the desktop entry's `StartupWMClass` as their app ID
-- Start control (Otter icon) with keyboard search. Escape or a click outside dismisses it
+- [Start](#start) with search and app categories
 - Task view in Start launches [otter-overview](/desktop/otter-overview). In a Zoolander session it opens Zoolander's own overview with `zoolanderctl eval "zl.toggle_overview()"` instead
 - Clock and date. On the bottom edge the clock is as wide as its longer line, sized so it does not change width as the time and date change. Left-click the clock for a calendar above the bar, or beside a left or right one. Select a date to see its agenda, including timed events. Use Left/Right or Page Up/Page Down to change month, Home to return to today, and Escape to close.
 - System tray (StatusNotifierItem). Tray menus support Escape, arrows, Tab, Home/End, and Enter or Space
 - Twelve-pixel Show Desktop strip. First click minimizes live windows; the next click restores those same handles
-- Hover previews, content-sized and centered on the app button. They use `ext-image-copy-capture-v1` when the compositor has it. Otherwise you get a placeholder.
+- Hover previews, content-sized and centered on the app button. They use `ext-image-copy-capture-v1` when the compositor has it. Otherwise you get a placeholder. Click a card to focus its window. The close button, or a middle-click on the card, closes only that window.
 - Drop a `text/uri-list` or GNOME copied-files payload on an app button to launch that app with those URIs
 - Middle-click a pinned button to launch a new instance. Right-click for Launch, New Window, desktop actions, per-window focus, Close, and Pin/Unpin
 - Drag pinned buttons to reorder them. Only the user taskbar config is rewritten
@@ -31,9 +31,39 @@ On compositors that only expose `ext-foreign-toplevel-list-v1`, groups and previ
 otter-taskbar
 ```
 
-Run it as a session daemon. Autostart it the same way you start [otter-bar](/desktop/otter-bar). See [Session setup](/desktop/session-setup) for spawn examples.
+Run it as a session daemon. `otter-layouts --session` starts it when your [desktop layout](/desktop/otter-layouts) has a taskbar. See [Session setup](/desktop/session-setup).
 
 Needs `zwlr_layer_shell_v1`. Auto-hide is off by default. When you turn it on, the bar leaves a two-pixel edge target while hidden.
+
+## Start
+
+Click the Otter icon to open **Start**. Type to search, or pick a category on the left to list only its apps. An app appears in the one category that fits it best. A search looks through all of them.
+
+Your name and picture are along the bottom, next to the buttons for Settings and Power. The picture is `~/.face`, or else the one set for your account.
+
+| Key | Action |
+| --- | --- |
+| Up, Down, Home, End | Select an app |
+| Enter | Start it |
+| Left, with an empty search | Go to the categories. Right or Enter goes back. |
+| Tab, Shift+Tab | Move between search, categories, Settings and Power |
+| Menu, Shift+F10 | Open the selected app's menu. A right-click does the same. |
+| Escape | Close **Start** |
+
+Set `start_categories = false` to leave the categories out. `start_menu_width` and `start_menu_height` set the size of the panel. A very small panel shows the categories as icons, or not at all.
+
+## Floating taskbar
+
+Set `margin` to keep the taskbar away from the edges of the screen, up to 64 pixels. Windows leave the same gap free. A click at the very edge of the screen still reaches the item beside it.
+
+```conf
+margin = 8
+border_radius = 12
+```
+
+A floating taskbar takes its corner radius from the theme unless you set `border_radius`. A taskbar at the edge of the screen has square corners by default. If you set a radius there, only the two corners away from the edge are rounded.
+
+In **Panels** > **Taskbar** of [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar), these are **Screen Margin** and **Border Radius**.
 
 ## Left and right taskbars
 
@@ -41,7 +71,7 @@ Set `position = left` or `right` for a column of icons down the side of the scre
 
 - With the default items, **Start** and task view sit at the top
 - Each application is one square icon. Titles are not shown, whatever `show_labels` says
-- The tray, network, volume, the time, and the Show Desktop strip sit at the bottom. The date is in the calendar
+- The tray, Bluetooth, network, volume, battery, the time, and the Show Desktop strip sit at the bottom. The date is in the calendar
 - Widgets show an icon with the value under it
 - The Start panel, hover previews, the calendar, menus, widget panels, and tooltips open beside the column
 - Drag pinned icons up or down to reorder them
@@ -53,35 +83,38 @@ The taskbar only sees clicks on its own surface. Press Escape to close a panel w
 `items` lists what the taskbar shows, in order. The easiest way to change it is **Panels** > **Taskbar** in [otter-settings](/desktop/otter-settings#bar-dock-and-taskbar), where you drag items along a strip and add more below it. In the config file it is one comma-separated line:
 
 ```conf
-items = "start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+items = "start,task_view,pinned,separator,running,spacer,system_tray,plugin:bluetooth-applet,network,volume,battery,clock,show_desktop"
 ```
 
 | Item | What it shows |
 | --- | --- |
 | `start` | The Start button |
 | `task_view` | The overview button |
-| `tasks` | Every app button, pinned and running |
+| `pinned` | The pinned apps, open or not |
+| `running` | The other open apps |
+| `tasks` | Both of those together. Beside `pinned` or `running`, it shows only the other one. |
 | `show_desktop` | The Show Desktop strip |
 | `clock`, `system_tray`, `workspaces` | The clock, the tray, and workspace buttons, drawn in the taskbar's style |
-| `network`, `volume`, `battery`, `brightness`, `mpris`, `weather`, `dnd`, `nightlight`, `keyboard_layout`, `window_layout`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `falcond` | The [bar's widgets](/desktop/otter-bar). Their tooltips, menus, and panels open at the taskbar |
+| `network`, `volume`, `battery`, `brightness`, `mpris`, `weather`, `dnd`, `nightlight`, `keep_awake`, `keyboard_layout`, `window_layout`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `falcond` | The [bar's widgets](/desktop/otter-bar). Their tooltips, menus, and panels open at the taskbar |
 | `button_menu`, `button_power`, `button_settings`, `button_clip` | Buttons for the launcher, power menu, Settings, and clipboard history |
 | `button_<name>` | A button of your own, set up with `button_N_name`, `button_N_command`, and an icon |
+| `plugin:bluetooth-applet` | The [Bluetooth applet](/desktop/bluetooth), if `otter-bluetooth-plugin` is installed |
 | `plugin:<id>`, `lua:<dir>` | A [Lua widget](#lua-widgets) |
 | `spacer` | The free room |
-| `separator` | A thin line |
+| `separator` | A thin line. The one between `pinned` and `running` goes away while either is empty. |
 
 One spacer pushes everything after it to the far end. With two, the items between them are centered on the screen and move aside only when an end needs the room. Three or more share the free room.
 
 A widget or part you name twice shows once. The taskbar skips a name it does not know and writes a line to its log. App buttons shrink to fit beside everything else.
 
-The line above is the default when no bar runs. If your [desktop layout](/desktop/otter-layouts) also has a bar, the default leaves out `network` and `volume`, because the bar shows them already.
+The line above is the default when no bar runs. If your [desktop layout](/desktop/otter-layouts) also has a bar, the default leaves out Bluetooth, `network`, `volume`, and `battery`, because the bar shows them already.
 
 ### Center Start and the app buttons
 
-Put a spacer first and another after `tasks`:
+Put a spacer first and another after the app buttons:
 
 ```conf
-items = "spacer,start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+items = "spacer,start,task_view,pinned,separator,running,spacer,system_tray,plugin:bluetooth-applet,network,volume,battery,clock,show_desktop"
 ```
 
 The tray and clock stay at the end. The Start panel opens from the Start button, wherever it sits. The **Eleven** layout in [Otter Layouts](/desktop/otter-layouts) sets this up for you.
@@ -113,6 +146,7 @@ position = bottom       # bottom, left or right
 displays = []           # displays the taskbar is on; empty is all
 height = 48
 vertical_width = 48     # width on the left or right edge
+margin = 0              # gap to the screen edges; above 0 the taskbar floats
 auto_hide = false
 auto_hide_delay = 500
 button_width = 160
@@ -121,7 +155,7 @@ sort_running_by_position = false
 pinned_apps = ""
 show_labels = true
 button_background = true
-items = "start,task_view,tasks,spacer,system_tray,network,volume,clock,show_desktop"
+items = "start,task_view,pinned,separator,running,spacer,system_tray,plugin:bluetooth-applet,network,volume,battery,clock,show_desktop"
 hardware_temperature_unit = celsius
 clock_time_format = "%H:%M"
 clock_date_display = hover   # off, always or hover
@@ -130,8 +164,9 @@ system_tray_always_show = true
 system_tray_icon_size = 18
 lua_widget_capabilities = ""
 preview_refresh_ms = 1000
-start_menu_width = 420
-start_menu_height = 560
+start_menu_width = 560
+start_menu_height = 640
+start_categories = true
 ```
 
 | Key                                       | Meaning                                                                                                                    |
@@ -140,10 +175,12 @@ start_menu_height = 560
 | `displays`                                | Displays the taskbar is on, by connector name, for example `["DP-1"]`. Default `[]`, every display                         |
 | `height`                                  | Bar height in pixels on the bottom edge. Default 48                                                                        |
 | `vertical_width`                          | Column width in pixels on the left or right edge. Default 48                                                               |
+| `margin`                                  | Gap between the taskbar and the edges of the screen in pixels, up to 64. Default 0                                         |
+| `border_radius`                           | Corner radius. Unset, a floating taskbar follows the theme and one at the edge is square                                   |
 | `auto_hide`                               | Opt-in. Default `false`                                                                                                    |
 | `auto_hide_delay`                         | Hide delay in milliseconds. Default 500                                                                                    |
 | `button_width`                            | Widest a labelled task button gets. Default 160                                                                            |
-| `icon_size`                               | Icon size of app buttons and Start rows, kept within the bar. Default 24                                                   |
+| `icon_size`                               | Icon size of app buttons, kept within the bar. Default 24                                                                  |
 | `sort_running_by_position`                | Order unpinned running apps by their first tiled window on Niri and Hyprland. Pinned buttons keep their order. Default off |
 | `pinned_apps`                             | Comma-separated desktop ids. Empty by default                                                                              |
 | `show_labels`                             | Show window titles on buttons. Default on                                                                                  |
@@ -156,7 +193,8 @@ start_menu_height = 560
 | `system_tray_icon_size`                   | Tray icon size. Default 18                                                                                                 |
 | `lua_widget_capabilities`                 | Capabilities granted to Lua widgets, comma-separated. Default none                                                         |
 | `preview_refresh_ms`                      | Hover preview refresh interval. Default 1000                                                                               |
-| `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 420 and 560                                                                                     |
+| `start_menu_width` / `start_menu_height`  | Start panel size. Defaults 560 and 640                                                                                     |
+| `start_categories`                        | Show app categories in Start. Default on                                                                                   |
 
 Tick displays under **Displays** in **Panels** > **Taskbar** of [otter-settings](/desktop/otter-settings) to limit the taskbar to them. If none of the displays you chose is connected, the taskbar is on all of them, and it goes back to your choice when one returns.
 

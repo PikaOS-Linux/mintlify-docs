@@ -31,6 +31,14 @@ To sort alphabetically and stop reading or recording history, set `recent_apps =
 
 When you search, literal name matches come before keyword, desktop ID, and ordered-letter matches such as `ff` for Firefox. Within each group, recent-app ranking applies first, then names sort alphabetically. Descriptions are not searched.
 
+## Categories
+
+A row under the search box lists **All** and every category that has an app, such as **Internet** or **Games**. Click one to list only its apps, or step through them with **Ctrl+Tab**. The launcher always opens with **All**.
+
+A search looks through every app, whichever category you chose. Clear the text to go back to the category. An app appears in the one category that fits it best.
+
+Set `show_categories = false` to hide the row.
+
 ## Launcher extensions
 
 Extensions appear above app matches:
@@ -61,6 +69,8 @@ The bundled `calc`, `emoji`, `clip`, and `search` Lua providers are off by defau
 | Enter               | Launch selected item or copy extension result |
 | Up / Down           | Move selection                                |
 | Tab / Shift+Tab     | Next / previous                               |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous category                |
+| Up from the first result | Go to the categories. Left and Right choose, Down goes back |
 | Page Up / Page Down | Scroll by page                                |
 | Home / End          | First / last item                             |
 | Ctrl+U              | Clear search                                  |
@@ -79,6 +89,7 @@ With no color overrides, the launcher uses the theme's window, inset search, and
 
 ```conf
 recent_apps = true
+show_categories = true
 width_percent = 30
 height_percent = 35
 border_width = 1

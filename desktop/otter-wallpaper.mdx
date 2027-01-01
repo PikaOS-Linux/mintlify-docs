@@ -1,10 +1,10 @@
 ---
 title: "otter-wallpaper"
 sidebarTitle: "Wallpaper"
-description: "Wallpaper daemon with per-output paths, rotation, and lock screen sync."
+description: "Wallpaper daemon for pictures, animations and videos, with a wallpaper per display, rotation, parallax, and lock screen sync."
 ---
 
-`otter-wallpaper` draws backgrounds on the Wayland background layer through `zwlr_layer_shell_v1`. It decodes images into SHM buffers and releases decoded image data after drawing.
+`otter-wallpaper` draws backgrounds on the Wayland background layer through `zwlr_layer_shell_v1`. It shows still pictures, animated GIF, APNG and WebP files, and videos.
 
 ## Usage
 
@@ -12,7 +12,7 @@ description: "Wallpaper daemon with per-output paths, rotation, and lock screen 
 otter-wallpaper
 ```
 
-Autostart it at login from [Session setup](/desktop/session-setup).
+`otter-layouts --session` starts it at login. Turn it off under [Background apps](/desktop/background-apps).
 
 ## Pick or randomize a wallpaper
 
@@ -24,7 +24,34 @@ otter-wallpaper --random
 otter-wallpaper --set /absolute/path/to/image.png
 ```
 
-The picker shows images from the configured folder. Click one to apply it, or press Escape to close. `--random` chooses another allowed image from the configured folder. `--set` points the daemon at one absolute image path and is also the control path used by `xdg-desktop-portal-otter`.
+The picker shows the pictures, animations and videos in the configured folder. Click one to apply it, or press Escape to close. `--random` chooses another allowed file from the configured folder. `--set` points the daemon at one file by its absolute path, refuses a video that cannot be played, and is also the control path used by `xdg-desktop-portal-otter`.
+
+## Moving wallpapers
+
+Use an animation or a video anywhere a picture works: as `path`, in a folder, for one display, or with `--set`.
+
+Videos loop without sound. Every format that [otter-video](/apps/otter-video) plays works, including MP4, MKV, WebM and MOV. The GPU decodes the video when it can. Until the video starts, or if it cannot be played, you see its first frame.
+
+A very large animation, about 4096 by 4096 pixels and up, shows only its first frame.
+
+Moving wallpapers stop while you cannot see them: when a fullscreen or maximized window covers the display, when the display is off, and when the session is locked. They go on from the same frame.
+
+They also stop on battery power. Set `pause_on_battery = false` to keep them moving.
+
+On Hyprland and Zoolander, a display that is covered by several windows together still counts as visible. On Hyprland, so does a session locked by a program that does not tell logind about it. [otter-lock](/desktop/otter-lock) does.
+
+## Parallax
+
+With `parallax = true`, a picture that is wider or taller than your display slides as you switch workspaces. The first workspace shows one end of the picture, the last shows the other, and the ones between are spread evenly.
+
+```conf
+parallax = true
+scale_mode = cover
+```
+
+A wide picture slides sideways and a tall one slides up and down. It works with pictures and animations, but not with videos. It needs `scale_mode = cover`, which is the default. A picture two displays wide takes twice the memory.
+
+In [otter-settings](/desktop/otter-settings#wallpaper-page), this is **Slide With Workspaces**.
 
 ## Configuration
 
@@ -37,19 +64,23 @@ blocklist = []
 rotation_interval = 3600
 rotation_order = random
 scale_mode = cover
+parallax = false
 same_on_all_displays = true
+pause_on_battery = true
 overview_enabled = false
 overview_blur_radius = 9
 ```
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `path` | `/usr/share/wallpapers/pika/` | Image file or folder. |
+| `path` | `/usr/share/wallpapers/pika/` | Picture, animation or video file, or a folder of them. |
 | `filename` | empty | Current image name when `path` is a folder. |
 | `blocklist` | empty | Image names excluded from random rotation. |
 | `rotation_interval` | `3600` | Seconds between rotations. `0` disables rotation. |
 | `rotation_order` | `random` | `sequential` or `random`. |
 | `scale_mode` | `cover` | `cover` fills and crops; `fit` letterboxes. |
+| `parallax` | `false` | Slide a picture larger than its display with the workspaces. |
+| `pause_on_battery` | `true` | Hold animations and videos still on battery power. |
 | `same_on_all_displays` | `true` | Use one wallpaper on outputs without a path override. |
 | `overview_enabled` | `false` | Create a blurred overview surface for Niri. |
 | `overview_blur_radius` | `9` | Blur strength for the overview surface. |
@@ -73,6 +104,13 @@ The file starts with a policy comment followed by one `output_name=path` line pe
 # otter-theme-gen-palette: shared-primary
 DP-1=/usr/share/wallpapers/pika/mountain.jpg
 HDMI-A-1=/usr/share/wallpapers/pika/mountain.jpg
+```
+
+For an animation or a video, the path is a PNG of its first frame in `$XDG_CACHE_HOME/otter-shell/wallpaper-stills/`, and a comment after the line names the original:
+
+```
+DP-1=/home/user/.cache/otter-shell/wallpaper-stills/2803d341a96543d8.png
+# still of: /home/user/wallpapers/waves.mp4
 ```
 
 With `same_on_all_displays = true`, the first valid non-override output is the shared-primary output. With it disabled, the first valid output is the fallback primary. The state file is consumed by [otter-lock](/desktop/otter-lock), [otter-greeter](/desktop/otter-greeter), [otter-theme-gen](/desktop/otter-theme-gen), and capture tools. The daemon removes it on normal exit and catchable shutdown signals.

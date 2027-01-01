@@ -31,7 +31,7 @@ Pinned icons stay in the pinned region. Running-only icons sit after the separat
 otter-dock
 ```
 
-Run it as a session daemon. Autostart it the same way you start [otter-bar](/desktop/otter-bar). See [Session setup](/desktop/session-setup) for Hyprland, Sway, and Niri spawn examples.
+Run it as a session daemon. `otter-layouts --session` starts it when your [desktop layout](/desktop/otter-layouts) has a dock. See [Session setup](/desktop/session-setup) for Hyprland, Sway, and Niri.
 
 The dock requires `zwlr_layer_shell_v1`. Hover previews also need `ext_image_copy_capture`; icons work without the capture protocol.
 
@@ -48,7 +48,7 @@ items = "apps,separator,network,volume,clock"
 | `apps` | The pinned apps, then the running ones |
 | `separator` | A line, drawn only between two things that are shown |
 | `spacer` | A gap as wide as one icon |
-| `clock`, `workspaces`, `battery`, `dnd`, `nightlight`, `keyboard_layout`, `window_layout`, `brightness`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `network`, `weather`, `falcond`, `mpris`, `volume`, `system_tray` | The [bar's widgets](/desktop/otter-bar) |
+| `clock`, `workspaces`, `battery`, `dnd`, `nightlight`, `keep_awake`, `keyboard_layout`, `window_layout`, `brightness`, `active_window`, `power_profiles`, `cpu_load`, `cpu_temp`, `gpu_temp`, `memory`, `network`, `weather`, `falcond`, `mpris`, `volume`, `system_tray` | The [bar's widgets](/desktop/otter-bar) |
 | `button_menu`, `button_power`, `button_settings`, `button_clip` | Buttons for the launcher, power menu, Settings, and clipboard history |
 | `button_<name>` | A button of your own, set up with `button_N_name`, `button_N_command`, and an icon |
 | `plugin:<id>` | A Lua tile, by its plugin's directory name |
@@ -111,7 +111,7 @@ hardware_temperature_unit = celsius
 | `magnification_scale`      | Hover scale as a percent. Default 200                                                                                    |
 | `magnification_radius`     | How many neighbouring icons grow with the hovered one. Default 3                                                         |
 | `sort_running_by_position` | Order unpinned running apps by their first tiled window on Niri and Hyprland. Pinned icons keep their order. Default off |
-| `pinned_apps`              | Comma-separated desktop ids                                                                                              |
+| `pinned_apps`              | Comma-separated desktop ids. Where [System Settings](/desktop/otter-system-settings) is available, it takes the place of `otter-settings` in the default list |
 | `items`                    | What the dock shows, in order. Default `apps`. See [Items](#items)                                                    |
 | `launch_animation`         | `pulse` or `none`                                                                                                        |
 | `middle_click_action`      | `close` or `none`                                                                                                        |

@@ -45,7 +45,7 @@ See [otter-bar](/desktop/otter-bar). Launcher providers contribute search result
 Add it the same way in **Panels** > **Taskbar** or **Panels** > **Dock**, or name it in that panel's `items`:
 
 ```conf otter-taskbar.conf
-items = "start,task_view,tasks,spacer,plugin:disk-free,system_tray,network,volume,clock,show_desktop"
+items = "start,task_view,pinned,separator,running,spacer,plugin:disk-free,system_tray,network,volume,clock,show_desktop"
 ```
 
 The taskbar also needs the widget's permissions in `lua_widget_capabilities`. See [Taskbar Lua widgets](/desktop/otter-taskbar#lua-widgets).
@@ -60,13 +60,12 @@ The dock shows only plugins whose manifest lists `provides = ["dock"]`. It draws
 | `bar-search`       | Bar      | Text field that sends its query to the launcher.                                         |
 | `cmd-watch`        | Bar      | Runs a command periodically and shows its output.                                        |
 | `disk-free`        | Bar      | Shows available filesystem space through the native system-info binding.                 |
-| `idle-inhibit`     | Bar      | Click to take or release a logind idle inhibitor.                                        |
 | `snippet-provider` | Launcher | Opt-in example results provider with custom rows.                                        |
 | `bluetooth-applet` | Bar      | Bluetooth status and device controls from the separate `otter-bluetooth-plugin` package. |
 
-`otter-shell-plugins` depends on `otter-bluetooth-plugin`. Use Blueman for additional device management.
+`otter-shell-plugins` depends on `otter-bluetooth-plugin`. See [Bluetooth](/desktop/bluetooth) for what the applet does.
 
-Enable `bluetooth-applet` and add `plugin:bluetooth-applet` to the bar. Its icon shows whether Bluetooth is off, on, or connected. The menu toggles the adapter, scans for nearby devices, pairs an available device, and connects or disconnects paired devices. **Bluetooth Console** opens `bluetoothctl` in [otter-term](/apps/otter-term).
+To keep the screen on, use the panels' own [`keep_awake`](/desktop/otter-idle#keep-awake) item. A panel list that names `plugin:idle-inhibit` shows it.
 
 ## Install locations
 
