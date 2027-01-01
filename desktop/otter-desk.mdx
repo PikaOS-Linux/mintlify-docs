@@ -50,6 +50,12 @@ Right-click an icon to open it, open it with another app, cut, copy, rename, dup
 
 Set `menu = false` to turn the menu off.
 
+In Zoolander, menus open with an animation unless your config turns it off. New configs do. If yours is older, add this line to `~/.config/zoolander/init.lua`:
+
+```lua
+zl.add_layer_no_animation_rule("^(otter-desk.*)$")
+```
+
 ## Work with icons
 
 Double-click an icon to open it. Drag over empty space to select several icons. Hold **Ctrl** to add or remove one icon, or **Shift** to select a range.

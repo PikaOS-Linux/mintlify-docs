@@ -486,6 +486,10 @@ zl.add_window_rule("title", "^(Picture-in-Picture)$", { float = true })
 -- Match the tag a Wayland app gives a window (xdg-toplevel-tag):
 -- zl.add_window_rule("tag", "^(settings)$", { float = true })
 
+-- The desktop's icons, menus and prompts (otter-desk) show and hide at once: a
+-- menu that animates in feels late under the pointer.
+zl.add_layer_no_animation_rule("^(otter-desk.*)$")
+
 -- Layer rules, for bars, launchers and notifications by their namespace:
 -- zl.add_layer_blur_rule("^(otter-bar)$", 0.2)          -- blur behind, ignoring alpha below 0.2
 -- zl.add_layer_no_animation_rule("^(otter-launcher)$")  -- show and hide at once
