@@ -44,7 +44,7 @@ A switch saves your choice and sets each panel's edge in that panel's own config
 
 | File | Keys |
 | --- | --- |
-| `otter-layouts.conf` | `layout` |
+| `otter-layouts.conf` | `layout`, `start_key_offered` |
 | `otter-bar.conf` | `general_position` |
 | `otter-dock.conf` | `position` |
 | `otter-taskbar.conf` | `position`, `items` |
@@ -66,6 +66,22 @@ An administrator can set the layout new accounts start with in `/etc/otter-shell
 When you switch layouts and your account has a Zoolander config (`~/.config/zoolander/init.lua`), Otter Layouts also tidies its startup commands. It removes any line that starts `otter-bar`, `otter-dock` or `otter-taskbar` and makes sure `otter-layouts --session` runs exactly once. This works wherever the command is written: a `zl.exec_command` call, a `run("…")` helper, or an entry in a startup list like the one in the profile's `shell/exec.lua`. It does not touch your other startup commands.
 
 The edit works the same way as [zoolander-settings](/zoolander/configuring/settings-app). Zoolander checks the new config before it is saved, the old files are backed up under `~/.local/state/otter-layouts/`, and the running compositor reloads.
+
+### Super opens Start
+
+On Zoolander 0.1.121 or newer, tapping Super on its own opens **Start** in the layouts with a taskbar: **Classic**, **Eleven** and **GNOME 2**. Otter Layouts adds this line to `init.lua` when you choose one of them:
+
+```lua
+zl.bind(0, zl.KEY_SUPER, function() return zl.exec_command("otter-taskbar --start") end, { description = "Start menu" })
+```
+
+If your account already uses such a layout, it gets the line once, at the next login. Nothing is added if a tap of Super already does something else.
+
+It is an ordinary shortcut, so you can change or remove **Start menu** in [Zoolander Settings](/zoolander/configuring/settings-app#keyboard-and-shortcuts) or in the file. If you remove it, it stays away until you choose a layout with a taskbar again. Switching to a layout without a taskbar removes the line, unless you changed it.
+
+On other compositors, you [bind the key yourself](/desktop/otter-taskbar#open-start-with-a-key).
+
+### Other compositors
 
 On another compositor, start `otter-layouts --session` from its autostart in place of the panels. See [Session setup](/desktop/session-setup).
 
