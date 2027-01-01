@@ -1,14 +1,14 @@
 ---
 title: "otter-rec"
 sidebarTitle: "Screen Recorder"
-description: "Record your Wayland screen with hardware acceleration. Toggle with a hotkey, capture regions or windows, encode with NVENC, QSV, or VAAPI."
+description: "Record your Wayland screen with hardware acceleration, save the last minute as a clip, and choose which apps are heard."
 ---
 
 `otter-rec` records your Wayland screen. Run it once to start, then again to stop and save. At startup it probes your GPU and picks the fastest hardware encoder: NVENC on NVIDIA, Quick Sync on Intel, VAAPI on AMD. It falls back to software when hardware encoding is unavailable. The default output is `~/Videos/YYYY-MM-DD-HH-MM-SS.mp4`. Override it with `--output` or the config file.
 
 ## Basic usage
 
-`otter-rec` is a toggle. One invocation starts recording, the next stops it.
+`otter-rec` is a toggle. One invocation starts recording, the next stops it. To do only one of the two, pass `--start` or `--stop`. `--status` prints what is running.
 
 ```bash
 otter-rec                                             # toggle recording (start/stop)
@@ -28,13 +28,72 @@ otter-rec --dry-run --source screen --output out.mp4  # print resolved settings,
 
 `YYYY-MM-DD-HH-MM-SS` in a configured or CLI `--output` path expands to the local start time.
 
+`--start` during a recording starts another one beside it, up to eight. Each `--stop` ends the one that began last.
+
+### If something goes wrong
+
+A recording stays playable if the recorder crashes or the disk fills up. You lose the last second or two. After a power cut you can lose a little more, depending on the file system.
+
+A message on the screen tells you when the disk is too slow, full or gone.
+
+## Replay
+
+A replay keeps the last seconds of your screen in memory. You can save them as a clip after something has happened.
+
+```bash
+otter-rec --replay        # start the replay, or stop it
+otter-rec --save-clip     # save the last seconds and print the file's path
+```
+
+Bind both commands to keys. While a replay runs, a red dot shows in the tray, with **Save clip** and **Stop the replay** in its menu.
+
+A replay records the whole screen and keeps 60 seconds, unless you say otherwise:
+
+```bash
+otter-rec --replay --start --replay-seconds 120 --source DP-1 --fps 60
+```
+
+On a computer with several displays, name one with `--source`. Recording all of them at once uses a lot of CPU.
+
+A minute at 1080p and 60 fps takes about 60 MB of memory at the default bitrate. If the replay reaches `replay_memory_mb`, it keeps fewer seconds, and `--status` says so. With a VAAPI encoder, set `rate_control = bitrate` to make the size predictable.
+
+Clips go to `~/Videos/clip-YYYY-MM-DD-HH-MM-SS.mp4`. A clip can be up to about a second longer than you asked for. You can record normally while a replay runs.
+
+To have a replay from login on, turn on **Start Replay at Login** in [otter-settings](/desktop/otter-settings#recorder) or set `replay_autostart = true`. `otter-layouts --session` then starts it. In another session, run `otter-rec --session` at startup.
+
 ## Audio
 
 Recordings include system output by default, using the PipeWire default sink monitor. `otter-rec` captures 48 kHz stereo audio and muxes 128 kbit/s AAC into the output file in process, without calling `ffmpeg`.
 
-Use `--audio-source microphone` to record the default input instead, `--no-audio` for video only, or `--audio` to override a disabled audio config. There is no individual device selector.
+| Option | What is recorded |
+| --- | --- |
+| `--audio-source system` | What you hear. The default. |
+| `--audio-source microphone` | The default microphone, or the one you name with `--microphone NAME` |
+| `--audio-source both` | Both, mixed into one track |
+| `--audio-source both --separate-tracks` | Both, on two tracks named "System audio" and "Microphone" |
+| `--no-audio` | No sound |
 
-Portal recording uses separate PipeWire connections for video and audio because the ScreenCast portal only supplies video nodes. If audio cannot start, recording continues with video only.
+Players usually play one track at a time and start with the first. Use separate tracks when you want to edit the sound later.
+
+If the microphone you named is missing, that part of the recording is silent and a message tells you. Another microphone is never used in its place.
+
+Portal recording uses separate PipeWire connections for video and audio because the ScreenCast portal only supplies video nodes.
+
+### Choose what is recorded
+
+Record only some apps, or leave some out:
+
+```bash
+otter-rec --list-audio                                       # print the names you can use
+otter-rec --audio-exclude Firefox --audio-exclude Notification
+otter-rec --audio-include game.exe
+```
+
+A name can be an app, a program, a media role such as `Notification`, or an output or input device. Upper and lower case do not matter, but the name has to be complete. Repeat an option to name more than one. Used together, the two options record what you included minus what you excluded.
+
+Apps that start later are picked up while you record. What you hear does not change. If nothing matches the names you included, the recording is silent and a message says so.
+
+If two devices share a description, use the node name that `--list-audio` prints.
 
 ## Hardware encoding
 
@@ -69,6 +128,14 @@ crf = 20
 bitrate = 8500000
 audio = true
 audio_source = "system"
+audio_include = []
+audio_exclude = []
+microphone = ""
+separate_tracks = false
+replay_autostart = false
+replay_seconds = 60
+replay_memory_mb = 512
+replay_output = ""
 dim = 40
 ```
 
@@ -83,14 +150,21 @@ dim = 40
 - `crf`: quality from 0 to 51; lower is higher quality (default `20`). Settings shows a **Quality** slider
 - `bitrate`: ceiling in CRF mode or target in bitrate mode, in bits per second (default `8500000`, 8.5 Mbps)
 - `audio`: include audio (default `true`)
-- `audio_source`: `system` for desktop output (default), or `microphone` for the default input
+- `audio_source`: `system` for desktop output (default), `microphone`, or `both`
+- `audio_include`, `audio_exclude`: names of apps or devices to record, or to leave out. Empty records everything you hear
+- `microphone`: the microphone's name. Empty is the default one
+- `separate_tracks`: with `both`, write the system audio and the microphone as two tracks
+- `replay_autostart`: start a replay at login
+- `replay_seconds`: length of a replay, from 5 to 1200 (default `60`)
+- `replay_memory_mb`: most memory a replay may use, from 64 to 8192 (default `512`)
+- `replay_output`: file for clips. Empty writes to `~/Videos/clip-YYYY-MM-DD-HH-MM-SS.mp4`
 - `dim`: how dark the screen is shaded while you select a region, from `0` (off) to `100`. Leave it out to follow the theme's [`capture_dim`](/configuration/themes#capture-dim)
 
 CLI quality controls are `--rate-control crf|bitrate`, `--crf N`, and `--bitrate N`.
 
 ## Hotkey setup
 
-<Tip>Bind `otter-rec` to a compositor keyboard shortcut for a global recording toggle. Press once to start, press again to stop. No UI required. Most Wayland compositors let you assign any shell command to a key combination in their shortcuts settings.</Tip>
+<Tip>Bind `otter-rec` to a compositor keyboard shortcut for a global recording toggle. Press once to start, press again to stop. Most Wayland compositors let you assign any shell command to a key combination in their shortcuts settings.</Tip>
 
 ## Portal mode
 

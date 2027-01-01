@@ -21,6 +21,7 @@ otter-music                    # open the window
 otter-music --mini             # open as the mini player
 otter-music song.flac list.m3u # play audio files or an M3U playlist
 otter-music --scan             # scan the library folders and print what changed
+otter-music --scan --forget-missing # also remove songs whose drive is away
 otter-music --migrate N        # move the library database to schema version N
 ```
 
@@ -33,7 +34,7 @@ Set `OTTER_MUSIC_LOG=debug` for more logging.
     Scans `XDG_MUSIC_DIR` (or `~/Music`) and the folders in `library_folders` for MP3, FLAC, Ogg Vorbis and Opus, MP4 and M4A, and WAV. The library stays up to date by watching those folders. Covers come from embedded art or a `cover.jpg` or `folder.png` style file.
   </Card>
   <Card title="Views" icon="table-cells">
-    Albums, Artists, Songs (a sortable table), Playlists, and Folders, with instant search across all of them. Playlists support M3U and M3U8 import and export.
+    Albums, Artists, Songs, Genres, Playlists, and Folders, with instant search across all of them. Every list can be [sorted](#sort-a-list). Playlists support M3U and M3U8 import and export.
   </Card>
   <Card title="Playback" icon="play">
     A queue with reordering, play next, and add to queue. Shuffle plays every track once per round. Repeat off, all, or one. Gapless playback, ReplayGain, optional crossfade, seek, and volume. The queue, position, and volume come back after a restart.
@@ -61,9 +62,11 @@ Press **?** in the app to see this list.
 | **+** / **-**, **m** | Volume, mute |
 | **s**, **r** | Shuffle, repeat (off, all, one) |
 | **1** to **6** | Albums, Artists, Songs, Playlists, Folders, Now Playing |
+| **g** | Genres |
+| **o**, **Shift+O** | Choose what the list is sorted by, or reverse it |
 | **f** | Show everything, the library only, or Spotify only |
 | **/**, **Ctrl+F** | Search |
-| **Enter** | Play the selected track, or open the selected album, artist, folder, or playlist |
+| **Enter** | Play the selected track, or open the selected album, artist, genre, folder, or playlist |
 | **Esc**, **Backspace** | Back |
 | **q** | Queue. **Delete** removes a track; **Alt+↑**/**Alt+↓** move it |
 | **a**, **Shift+A** | Add the selection to the queue, or play it next |
@@ -77,6 +80,34 @@ Press **?** in the app to see this list.
 | **Ctrl+Q** | Quit |
 
 Click a track to select it and double-click to play it. Right-click a track, album, queue row, or the now-playing cover for its menu. Click a playlist's title to rename it. Drag a queue or playlist row by its handle to reorder it.
+
+## Sort a list
+
+Click the button with two arrows in the header, or press **o**, to choose what a list is sorted by. In a table of songs you can also click a column heading. Click it again to reverse the order.
+
+Each view remembers its order. When you play a song from a sorted list, the next songs follow in the order you see. You can move the songs of a playlist only while it shows its own order.
+
+Names sort by the rules of your system's language. If a song's tags have a sort name, that is used, so "The Beatles" can sit under B. To do this for every name, turn on **Ignore "The" and "A"** in the sort menu.
+
+## Genres
+
+The **Genres** view (**g**) lists your library by genre. A song with several genres appears under each. Tags may separate genres with `;`, `/` or `,`. Names that contain one of these themselves, such as R&B/Soul, stay whole.
+
+Spellings that differ only in case, spaces or hyphens count as one genre, for example Hip-Hop and hip hop. Songs without a genre are at the end, under **Unknown genre**.
+
+## Music on removable drives
+
+`otter-music` remembers which drive each song is on. When you unplug a drive or a network share is offline, its songs stay in the library, and so do their places in playlists. They play again when the drive is back.
+
+A song you delete from a connected drive is removed from the library.
+
+If a drive will not come back, connect all the other drives of your library and run:
+
+```bash
+otter-music --scan --forget-missing
+```
+
+<Warning>If a network share is mounted but empty because the server's own disk is missing, its songs look deleted and are removed. Unmount the share until the disk is back.</Warning>
 
 ## Configuration
 
@@ -102,7 +133,9 @@ Click a track to select it and double-click to play it. Right-click a track, alb
 | `spotify_receiver_name` | `""` | Device name. Empty uses the machine's name. |
 | `spotify_bitrate` | `kbps_320` | `kbps_96`, `kbps_160`, or `kbps_320` |
 
-The library database is `$XDG_DATA_HOME/otter-music/library.db`. Covers are cached in `$XDG_CACHE_HOME/otter-music/covers`.
+The library database is `$XDG_DATA_HOME/otter-music/library.db`. An update of `otter-music` converts it by itself. An older version cannot open the converted file, so run `otter-music --migrate 2` before you go back to one.
+
+Covers are cached in `$XDG_CACHE_HOME/otter-music/covers`.
 
 ## Lyrics
 

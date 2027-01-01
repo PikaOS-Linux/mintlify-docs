@@ -30,6 +30,14 @@ Launch from [otter-launcher](/desktop/otter-launcher) or the **Otter Files** des
 
 Choose Icons, Compact, List, or Details view. The sidebar provides Places, bookmarks, devices, and Trash. Use tabs for separate locations or press <kbd>F3</kbd> to toggle split panes. Press <kbd>Space</kbd> for Quick Preview.
 
+### Drives
+
+Click a drive under **Devices** to mount and open it. Click the button beside a mounted drive to unmount it. The drive stays in the list, so one click mounts it again. Tabs that showed it go to **Home**.
+
+The status line tells you when data is still being written and when the drive can be removed safely. It says "can be removed safely" only when nothing on the computer uses the drive any more. For some card readers and disks Files cannot know this, so it says only that the drive was unmounted.
+
+Right-click a drive for **Unmount**, and for **Eject** on drives that can release their medium.
+
 **Devices** lists usable data, removable, and network mounts. Boot/EFI partitions, AppImage bundles, portal/GVfs internals, and private runtime mounts stay out of that list. **File System** still opens the root filesystem.
 
 An open context menu captures wheel input, including scrolling an overflowing menu, without moving the file view behind it. Underlying file tooltips stay hidden until the menu closes.
@@ -78,11 +86,41 @@ Create a symbolic link from the selected-item context menu or <kbd>Ctrl+Shift+L<
 
 Local properties support permission editing. Trash lets you restore or permanently remove items. Original paths and deletion dates appear in Details view.
 
-## Archives and thumbnails
+## Archives
 
-Opening a supported archive shows a read-only virtual folder. Archive URIs look like `archive:///path/file.zip!/member`. Back and Up work as usual. Archive members are not launched directly; use **Extract Here** on the containing archive first.
+Open an archive to look inside it like a folder. Archive URIs look like `archive:///path/file.zip!/member`. Back and Up work as usual. You cannot start files inside an archive. Right-click the archive and choose **Extract Here** first.
 
-Create and extract tar (gzip/bzip2/xz/zstd), zip, 7z, and RAR/CBR when the corresponding tools are installed. `bsdtar`, `tar`, `zip`, and `unzip` are detected at runtime. Install `7z` and `unrar`/`rar` for 7z and RAR. RAR creation needs `rar`.
+To pack files, select them, right-click and choose **Create Archive…**. The ending of the name decides the format, such as `.tar.gz`, `.tar.xz`, `.zip` or `.7z`.
+
+### Formats
+
+| Format | Opened with | Created with |
+| --- | --- | --- |
+| tar (gzip, bzip2, xz, zstd) | `bsdtar`, or GNU `tar` | the same |
+| zip | `bsdtar`, `unzip` or `7z` | `zip` or `bsdtar` |
+| 7z | `7z` (25.01 or newer) or `bsdtar` | `7z` or `bsdtar` |
+| RAR, CBR | `unrar`, `bsdtar` or `7z` | `rar` |
+
+If one tool cannot read an archive, the next one tries. The `otter-files` package installs `bsdtar` (from `libarchive-tools`), `unzip` and `7zip`, and recommends `unrar`. You need `unrar` for RAR archives that are split into parts or locked with a password. Creating RAR archives needs `rar`, which you install yourself.
+
+### Passwords
+
+Files asks for the password when you extract a locked archive, or when you open one that hides its file names too. If an archive uses several passwords, you are asked for each. **Skip Locked Files** extracts the rest without them.
+
+You can set a password when you create a `.zip` or `.7z` archive:
+
+- A zip is encrypted with AES-256. Its file names stay readable, and some programs, such as Windows Explorer, cannot open it. The password can have up to 99 bytes, which is 99 plain letters.
+- A 7z hides the file names as well. Its password can have up to 1,023 bytes.
+
+Files never puts a password into a command line, an environment variable or a file, and forgets it when it is no longer needed.
+
+### Safety checks
+
+Files reads the list of an archive before it writes anything. It refuses an archive that would write outside the target folder or that needs more space than the drive has. It asks first when an archive unpacks to something very large, such as more than 16 GB. Links that point outside the extracted folder are left out, and the status line names them.
+
+The tools that read archives run confined: they have no network and can write only to the folder they extract into.
+
+## Thumbnails
 
 Image thumbnails decode natively. Video and other formats use bounded thumbnailers. Remote SFTP/SMB thumbnails are enabled by default, with a 16 MiB per-file limit.
 
@@ -147,4 +185,4 @@ Set `expand_places = true` to start each window with all Places visible. Set `th
 
 ## Dependencies
 
-The packaged app depends on `desktop-file-utils`, `shared-mime-info`, `ffmpegthumbnailer`, `xdg-utils`, `dbus-bin`, and Otter fonts, with runtime libraries resolved by the package manager. Archive helper tools are detected separately.
+The packaged app depends on `desktop-file-utils`, `shared-mime-info`, `ffmpegthumbnailer`, `xdg-utils`, `dbus-bin`, `libarchive-tools`, `unzip`, `7zip`, and Otter fonts, with runtime libraries resolved by the package manager. It recommends `unrar` and `libraw25`.

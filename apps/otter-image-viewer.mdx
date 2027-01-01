@@ -27,7 +27,7 @@ One file opens with the other pictures and videos in its folder, in [otter-files
 
 The viewer opens PNG, JPEG, WebP, GIF, BMP, and SVG. AVIF, HEIC, JPEG XL, TIFF, and camera RAW open when their system libraries are installed, which the package recommends. If a library is missing, the viewer says so instead of showing the picture.
 
-GIF, APNG, and animated WebP play, with pause and frame step. MP4, WebM, Matroska, QuickTime, AVI, Ogg, and MPEG videos play with VA-API decoding and a software fallback. Videos start muted and loop by default, and a click turns the sound on.
+GIF, APNG, and animated WebP play, with pause and frame step. MP4, WebM, Matroska, QuickTime, AVI, Ogg, and MPEG videos play with VA-API decoding and a software fallback. HDR videos are shown in HDR or converted to SDR, as in [otter-video](/apps/otter-video#hdr-video). Videos start muted and loop by default, and a click turns the sound on.
 
 The viewer applies the EXIF orientation. SVGs are drawn again at the shown zoom, so they stay sharp.
 
@@ -53,7 +53,7 @@ Rotate (**r**, **R**) and flip (**h**, **v**) show at once, and **Ctrl+S** saves
 | **c** | Crop. Drag a frame, then press **Enter** to save the cut as a PNG through the file picker. |
 | **Ctrl+C** | Copy the full picture as `image/png`, with the file's URI |
 | **Delete** | Move the file to the trash. **Ctrl+Z**, or a click on the notice, puts it back. |
-| **Shift+W** | Set as wallpaper through [otter-wallpaper](/desktop/otter-wallpaper) |
+| **Shift+W** | Set the picture, animation or video as wallpaper through [otter-wallpaper](/desktop/otter-wallpaper) |
 | **e** | Open with one of the applications for the file's type |
 
 Every action has a key. Press **?** to list them.

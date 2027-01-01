@@ -22,9 +22,11 @@ otter-pkg --webapps
 
 Launch from [otter-launcher](/desktop/otter-launcher) or the **Otter Packages** desktop entry.
 
-Use `otter-pkg path/to/file.deb` to open a local package in a separate review window. The page shows its facts without permission. Choose **Install** only for a file you trust because its scripts can run as root. While it installs, the page shows progress and the installer's last line; full output is under **Show details**.
+There is one window per session. If it is already open, starting `otter-pkg` again, clicking the update icon, or opening a file or link brings it to the front and shows what you asked for. While a change runs or a question is open, the request waits and the window says so.
 
-AppImages, Flatpak files, `.apk` files, and links open in the same kind of review window. See [Open files and links](#open-files-and-links). `otter-pkg --webapps` opens the window on the **Web Apps** page.
+Use `otter-pkg path/to/file.deb` to open a local package for review. The page shows its facts without permission. Choose **Install** only for a file you trust because its scripts can run as root. While it installs, the page shows progress and the installer's last line; full output is under **Show details**.
+
+AppImages, Flatpak files, and `.apk` files open in the same kind of review. A window that was opened only for a file closes with its review. See [Open files and links](#open-files-and-links). `otter-pkg --webapps` opens the window on the **Web Apps** page.
 
 ## Places and search
 
@@ -52,7 +54,15 @@ You can install, update, reinstall, remove, purge, pause updates, and switch aut
 
 Every action opens one confirmation card. It names the change, lists what else it installs or removes, and shows download and disk-space effects. **See the packages** lists the plan. **Cancel** returns to the page that opened the card. Actions are not queued between requests.
 
+### Check for updates
+
+Opening **Updates** asks every source for new versions, unless they all answered in the last ten minutes. The page shows when it last checked, and names a source that cannot be reached. This never asks for your password, and it makes way for any change you start meanwhile.
+
+On a metered connection, only **Check again** looks for updates.
+
 **Check again** refreshes the package lists and looks for new Flatpak and AppImage versions. **Update all** refreshes package lists, then asks you to confirm the updates. It never installs without that confirmation. The question lists updates from the other sources under **Also updates**. After you confirm, packages update first. Then each source runs in sidebar order: Flatpak apps, AppImages, Android apps, KDE add-ons, and firmware last. If one source fails, its heading on **Updates** says why and the next source still runs. Updates that would replace or remove other software stay out until you choose **Include updates that replace other software**. If packages are no longer needed, **Updates** shows **Clean up**, which asks before removing them. An interrupted install offers its repair under the package lists.
+
+### Review a change
 
 Before authentication, the review shows package, download, disk-space, dependency, held-package, and essential-package effects. A paused update must be allowed in its question. Removing software the system needs requires the exact phrase `REMOVE ESSENTIAL`. If APT cannot plan a request, the card explains why and offers the way back.
 
@@ -257,11 +267,15 @@ A Flatpak bundle is a file from outside your software sources. It updates on its
 
 ## Update tray
 
-`otter-pkg-updates` is a background tray process that starts with your session through the **Otter Package Updates** autostart entry. You can also start it with `otter-pkg --tray`. Click the tray icon to open the package window on **Updates**. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
+`otter-pkg-updates` is a background tray process that starts with your session. You can also start it with `otter-pkg --tray`. Click the tray icon to open **Updates**. Closing the window leaves monitoring active. Right-click the icon for a menu with **Open Otter Packages** and **Quit**. **Quit** stops the tray until your next login.
 
-To turn the tray off for good, open **Settings** and switch off **Update icon and notifications**. The icon goes away at once and does not come back at your next login. You get no notifications about updates while it is off.
+To turn the tray off for good, open **Settings** and switch off **Update icon and notifications**. **Update checks** under [Background apps](/desktop/background-apps) is the same switch. The icon goes away at once and does not come back at your next login. You get no notifications about updates while it is off.
 
-The tray checks for available updates every minute without elevation and notifies you when the set of available updates changes. It never prompts for a password. The count includes Flatpak, AppImage, Android, KDE add-on, and firmware updates. Flatpak, Android, and firmware updates are read about every ten minutes. AppImage sources and the KDE Store are asked over the network only as often as you choose below. Android updates count only once apklayer is installed and set up, and until then nothing is fetched for them.
+The tray looks for changes every minute without elevation, and never prompts for a password. Its number is the same as the one beside **Updates** in the window. It includes Flatpak, AppImage, Android, KDE add-on, and firmware updates.
+
+Flatpak, Android, and firmware updates are read about every ten minutes. AppImage sources and the KDE Store are asked over the network only as often as you choose below. Android updates count only once apklayer is installed and set up, and until then nothing is fetched for them.
+
+You get a notification when a check in the background finds an update you have not seen yet. Updates that you already saw in the window, or found yourself with `apt update`, change only the number. If nothing can show the notification at that moment, it is kept for later.
 
 The `otter-pkg-refresh.timer` systemd timer refreshes repository lists every six hours, with a random delay of up to 15 minutes. It downloads metadata only and never installs updates.
 
@@ -286,6 +300,8 @@ Essential removals require the exact phrase `REMOVE ESSENTIAL` before elevation.
 - `history`: the newest 100 completed or failed operations, including Flatpak, AppImage, Android, container, KDE add-on, and firmware changes
 - `options`: Settings choices, including whether recommended extras are enabled
 - `tray`: whether the update icon is turned off
+- `checked-<source>`: when each source last answered
+- `waiting-<source>`: the updates last found in each source
 - `kde-updates`: the last KDE add-on update check
 - `appimage-takeover`: the record that the takeover from `appimaged` has run
 - `appimage-updates` and `appimage-hashes`: the last AppImage update check and file checksums

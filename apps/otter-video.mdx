@@ -34,7 +34,7 @@ A video that ends starts again by default. **L** turns that off and on for the w
 
 <CardGroup cols={2}>
   <Card title="Hardware decoding" icon="microchip">
-    VA-API frames go to the compositor as dma-bufs without a copy. If the compositor cannot take them, the file reopens in software decoding at the same position. HDR10 and HLG are passed to the compositor where it supports them, and tone-mapped to SDR where it does not.
+    VA-API frames go to the compositor as dma-bufs without a copy. If the compositor cannot take them, the file reopens in software decoding at the same position. HDR10 and HLG are passed to the compositor where it supports them, and converted to SDR where it does not. On a computer with two GPUs, the one that draws the desktop decodes.
   </Card>
   <Card title="Subtitles" icon="closed-captioning">
     The file's own tracks, plus `.srt`, `.ass`, `.ssa`, `.vtt`, or `.sup` files with the same name beside it (`movie.srt`, `movie.en.srt`). You can also drop a subtitle file on the window.
@@ -47,7 +47,13 @@ A video that ends starts again by default. **L** turns that off and on for the w
   </Card>
 </CardGroup>
 
-You can also set the speed from 0.25x to 4x with the pitch kept, raise the volume up to 150%, and adjust subtitle and audio delay. A-B loop, frame step, and aspect override are available too. Screenshots are saved as PNG in your Pictures folder.
+### HDR video
+
+HDR video plays in HDR when your display and compositor both support it. On Zoolander, the default `hdr = "auto"` turns HDR on while an HDR video is on the screen. See [Presentation](/zoolander/configuring/variables#presentation). Otherwise the video is converted to SDR, and bright highlights are softened to keep their detail.
+
+### More controls
+
+You can set the speed from 0.25x to 4x with the pitch kept, raise the volume up to 150%, and adjust subtitle and audio delay. A-B loop, frame step, and aspect override are available too. Screenshots are saved as PNG in your Pictures folder.
 
 ## Picture-in-picture
 
