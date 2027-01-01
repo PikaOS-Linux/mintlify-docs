@@ -59,7 +59,12 @@ Set `start_categories = false` to leave the categories out. `start_menu_width` a
 <CodeGroup>
 
 ```lua Zoolander
--- ~/.config/zoolander/keybinds.lua: Super+S
+-- ~/.config/zoolander/keybinds.lua: tap Super (Zoolander 0.1.121 or newer)
+zl.bind(0, zl.KEY_SUPER, function() zl.exec_command("otter-taskbar --start") end, { description = "Start" })
+```
+
+```lua Zoolander (Super+S)
+-- ~/.config/zoolander/keybinds.lua: any version
 zl.bind(zl.MOD_LOGO, "s", function() zl.exec_command("otter-taskbar --start") end, { description = "Start" })
 ```
 
@@ -84,6 +89,10 @@ bindsym --release Super_L exec otter-taskbar --start
 ```
 
 </CodeGroup>
+
+<Warning>Zoolander older than 0.1.121 does not load a config that has the `zl.KEY_SUPER` line. Use the Super+S line there.</Warning>
+
+On Zoolander, either Super key works. See [Tap a modifier key](/zoolander/configuring/binds#tap-a-modifier-key) for what counts as a tap.
 
 If another command is already bound to Super alone, such as [otter-overview](/desktop/otter-overview), change one of the two.
 

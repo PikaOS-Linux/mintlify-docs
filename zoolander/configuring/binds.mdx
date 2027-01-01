@@ -90,7 +90,21 @@ zl.bind(bit.bor(mod, zl.MOD_CTRL), zl.KEY_LEFT, function() zl.workspace("1") end
 
 The modifier set must match exactly. A bind on `zl.MOD_LOGO` does not fire for Super+Shift. Caps Lock and Num Lock are not modifiers here, so they never stop a bind from matching.
 
-Zoolander tracks modifiers from the physical keys. It updates them before it looks up a bind. To bind a modifier key on its own, include its own bit. For example, Super_L alone is `zl.bind(zl.MOD_LOGO, 0xffeb, f)`.
+Zoolander tracks modifiers from the physical keys. It updates them before it looks up a bind. To run a bind as soon as a modifier key goes down, include the key's own bit. For example, pressing Super_L is `zl.bind(zl.MOD_LOGO, 0xffeb, f)`.
+
+### Tap a modifier key
+
+From Zoolander 0.1.121, a bind with `0` as its modifiers and a modifier key as its key runs when you tap that key:
+
+```lua
+zl.bind(0, zl.KEY_SUPER, function() zl.exec_command("otter-taskbar --start") end, { description = "Start" })
+```
+
+Use `zl.KEY_SUPER`, `zl.KEY_CTRL`, `zl.KEY_ALT` or `zl.KEY_SHIFT`. The left and right keys count as the same key.
+
+A tap means that you press the key and let go within a second. Another key, a click, a scroll, a touch or a gesture in between cancels it. Moving the pointer does not. So Super can open **Start** on a tap and still work in your other Super binds.
+
+The bind runs when you let go, and the focused app still sees the key. `repeating` has no effect. Taps do nothing while a window switcher is open or while `sticky_keys` is on.
 
 ## Keys and keysyms
 
@@ -124,6 +138,7 @@ When no bind matches the key's keysym in the active layout, Zoolander tries agai
 | `zl.KEY_RIGHT` | `Right` | `0xff53` |
 | `zl.KEY_DOWN` | `Down` | `0xff54` |
 | `zl.KEY_F1` | `F1` | `0xffbe` |
+| `zl.KEY_SUPER`, `zl.KEY_CTRL`, `zl.KEY_ALT`, `zl.KEY_SHIFT` | Either key of that modifier | For [taps](#tap-a-modifier-key) |
 
 F2 to F12 follow F1 in the keysym table, so F*n* is `zl.KEY_F1 + n - 1`.
 
