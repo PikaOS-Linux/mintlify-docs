@@ -100,11 +100,26 @@ From Zoolander 0.1.121, a bind with `0` as its modifiers and a modifier key as i
 zl.bind(0, zl.KEY_SUPER, function() zl.exec_command("otter-taskbar --start") end, { description = "Start" })
 ```
 
+To open a program with one tap and close it with the next, use [`zl.toggle_command`](/zoolander/configuring/dispatchers#toggle_command):
+
+```lua
+zl.bind(0, zl.KEY_SUPER, function() zl.toggle_command("otter-launcher") end, { description = "Launcher" })
+```
+
 Use `zl.KEY_SUPER`, `zl.KEY_CTRL`, `zl.KEY_ALT` or `zl.KEY_SHIFT`. The left and right keys count as the same key.
 
 A tap means that you press the key and let go within a second. Another key, a click, a scroll, a touch or a gesture in between cancels it. Moving the pointer does not. So Super can open **Start** on a tap and still work in your other Super binds.
 
-The bind runs when you let go, and the focused app still sees the key. `repeating` has no effect. Taps do nothing while a window switcher is open or while `sticky_keys` is on.
+The bind runs when you let go, and the focused app still sees the key. `repeating` has no effect. A tap does nothing:
+
+- while a window switcher is open
+- while a program has taken the shortcuts, such as a virtual machine or a remote desktop window
+- on the lock screen, unless the bind has `locked = true`
+- with `sticky_keys` on, because a tap then latches the key
+
+An older Zoolander does not load a config that has one of these four constants.
+
+You can also make such a bind in [Zoolander Settings](/zoolander/configuring/settings-app#keyboard-and-shortcuts). Click **Add shortcut**, click the shortcut field, then tap the key.
 
 ## Keys and keysyms
 
