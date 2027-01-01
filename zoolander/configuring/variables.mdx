@@ -212,11 +212,11 @@ You can also set these in the settings app, on the **Picture-in-picture** page.
 | `immediate_fullscreen` | With `allow_tearing`, which fullscreen windows tear. See [Tearing](#tearing). Also accepts `true` (`on`) and `false` (`off`). | enum: `off`, `on`, `game` | `"off"` |
 | `vrr` | Variable refresh rate. See the list below. Also accepts `0..3`. | enum: `off` (0), `always` (1), `fullscreen` (2), `fullscreen_game` (3) | `"off"` |
 | `direct_scanout` | Lets a fullscreen client buffer go straight to the display plane, skipping composition, when nothing else needs drawing. | bool | `true` |
-| `hdr` | HDR output mode on HDR-capable outputs. See the list below. | enum: `off`, `auto`, `always` | `"auto"` |
+| `hdr` | HDR output mode. See the list below. | enum: `off`, `auto`, `always` | `"auto"` |
 | `sdr_brightness` | Brightness of SDR content while an output runs in HDR. Range `0.1..4`. | float | `1` |
 | `sdr_saturation` | Saturation of SDR content while an output runs in HDR. Range `0..2`. | float | `1` |
 | `sdr_min_luminance` | Where SDR black sits on an output in HDR, in nits. Range `0..10`. | float | `0` |
-| `sdr_max_luminance` | Where SDR white sits on an output in HDR, in nits. Range `40..1000`. | float | `100` |
+| `sdr_max_luminance` | Where SDR white sits on an output in HDR, in nits. Range `40..1000`. See [SDR brightness in HDR](#sdr-brightness-in-hdr). | float | `203` |
 | `sdr_eotf` | How SDR content is decoded when it is composited onto an output in HDR. | enum: `srgb`, `gamma22`, `gamma24` | `"gamma24"` |
 | `partial_damage` | Repaints only the parts of the screen that changed. Set `false` to render every frame in full, for example to rule out a damage bug. | bool | `true` |
 
@@ -230,10 +230,26 @@ You can also set these in the settings app, on the **Picture-in-picture** page.
 `hdr` values:
 
 - `off`: always drive the output in SDR.
-- `auto`: switch to HDR when a single fullscreen window that covers the output has HDR content. Without a fullscreen window, switch when any visible window has HDR content.
-- `always`: drive HDR-capable outputs in HDR all the time.
+- `auto`: switch to HDR when a single fullscreen window that covers the output has HDR content. Without a fullscreen window, switch when any visible window has HDR content. This applies only to displays that report HDR support.
+- `always`: drive the output in HDR all the time, wherever the GPU and the connector can send it. This includes displays and adapters that do not report HDR, for which Zoolander logs a warning. A display that really has no HDR shows wrong colours.
+
+`zoolanderctl monitors` says whether a display reports HDR.
 
 On an output in HDR, Zoolander blends the frame in FP16, in the same gamma as SDR content relative to SDR white, then encodes it to PQ or HLG for the display. Translucent windows, shadows, rounded corners and blur look the same in HDR as in SDR: an opacity setting gives the same see-through in both, and HDR highlights pass through untouched. SDR outputs blend as before. The cost is an extra FP16 image per HDR output (about 16.6 MB at 1080p, 66 MB at 4K), freed when you leave HDR.
+
+### SDR brightness in HDR
+
+On an output in HDR, ordinary SDR windows are drawn with white at 203 nits. That is the reference white of BT.2408, and video players use it for SDR video they send as HDR, so the two match.
+
+If your display cannot show 203 nits over its whole area, Zoolander uses what the display can show instead, but at least 100 nits. It reads this from `max_avg_luminance` and `max_luminance` if you set them for the output, and from the EDID otherwise.
+
+A value you set for `sdr_max_luminance` is used as it is. For a darker desktop, set it to `100`, the nominal white of an SDR display:
+
+```lua
+zl.set_presentation({ sdr_max_luminance = 100 })
+```
+
+`sdr_brightness` multiplies this white, so `1.5` puts it at about 305 nits.
 
 ### Tearing
 
@@ -244,6 +260,8 @@ On an output in HDR, Zoolander blends the frame in FP16, in the same gamma as SD
 - `off`: only windows that ask for it through `wp_tearing_control_v1`.
 - `on`: every one.
 - `game`: windows whose [content type](#content-type) is `game`, and windows that ask.
+
+Video never tears. A window with the content type `video` waits for vblank in every mode, and so does a Wayland window that asks for vsync.
 
 `zl.presentation()` returns `immediate_fullscreen` as one of these names, even when you set it with `true` or `false`. In [Zoolander Settings](/zoolander/configuring/settings-app) it is a dropdown with **Off**, **All fullscreen windows** and **Games**.
 
@@ -280,16 +298,25 @@ zl.set_xwayland({ enabled = true, force_zero_scaling = true })
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
 | `axis` | Direction the workspace cards are laid out in. | enum: `vertical`, `horizontal` | `"vertical"` |
-| `rail` | Edge of the screen that holds the rail of workspace thumbnails. | enum: `bottom`, `top` | `"bottom"` |
+| `rail` | Row of small workspaces along an edge of the screen. `off` leaves it out and gives its room to the cards. | enum: `bottom`, `top`, `off` | `"bottom"` |
 | `scale` | Size of the workspace cards against their default share of the screen. Below `1`, more of the neighbouring workspaces shows. Range `0.2..1.25`. | float | `1` |
-| `gap` | Pixels between neighbouring workspace cards. Range `0..512`. Unset, the gap follows the output's height. | int | unset |
-| `visible_windows` | How many windows a card shows at once when its windows reach past the screen. Super+scroll over the card shows the rest. `0` fits every window. Range `0..32`. | int | `0` |
+| `gap` | Pixels between neighbouring workspace cards, and between the rail and the card next to it. Range `0..512`. Unset, it is a fortieth of the output's height, at least 12. | int | unset |
+| `visible_windows` | How many windows a card shows at once when its windows reach past the screen. Super+scroll over the card shows the rest. `0` shows as many as stay readable. Range `0..32`. | int | `0` |
+| `wallpapers` | Show the wallpaper on cards and rail, in a frame. With `false`, a workspace is a see-through pane over the blurred wallpaper. | bool | `true` |
 
 ```lua
 zl.set_overview({ axis = "horizontal", rail = "top", scale = 0.8 })
 ```
 
-The overview open and close transition uses the `workspaces` animation. See [Animations](/zoolander/configuring/animations). Every card and rail thumbnail shows the output's wallpaper and other background and bottom layer surfaces behind its windows.
+The overview open and close transition uses the `workspaces` animation. See [Animations](/zoolander/configuring/animations). With `wallpapers` on, every card and rail thumbnail shows the output's wallpaper and other background and bottom layer surfaces behind its windows. The blur of `wallpapers = false` uses the `size` and `passes` of `zl.set_blur`, even when blur is off.
+
+A plain overview without the rail looks like this in the config:
+
+```lua
+zl.set_overview({ rail = "off", wallpapers = false })
+```
+
+With `visible_windows = 0`, a card shrinks its windows as you add more, but never below half the size they have on a card that shows one screen. The rest lie past the edge, and you can scroll to them. The arrow keys also go from window to window and scroll each one into view.
 
 ### Scroll the overview
 
@@ -306,6 +333,8 @@ Drag a window in the overview to move it to another workspace. The window shrink
 | `floating`, or a floating window | The window's own rectangle at the pointer. |
 
 The window lands exactly where the outline shows.
+
+You can also drag a window about on its own workspace's card to change its place in the layout. Drop it on the side of a tile to put it there, or in the middle of a tile to trade places. A floating window stays where you drop it. Spatial layouts, Monocle and Lua layouts keep their own order.
 
 A window you are already moving with a `zl.begin_move()` bind carries into an overview opened during the drag, and you can drop it on a workspace there. A [hot corner](/zoolander/configuring/binds#hot-corners) bound with no modifiers fires during the drag, even while you still hold the move bind's modifier, so a corner that opens the overview works mid-drag.
 

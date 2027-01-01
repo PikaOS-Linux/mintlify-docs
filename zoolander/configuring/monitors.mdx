@@ -188,7 +188,7 @@ These fields override the global [`zl.set_presentation`](/zoolander/configuring/
 | `sdr_brightness` | 0.1 to 4. | number |
 | `sdr_saturation` | 0 to 2. | number |
 | `sdr_min_luminance` | 0 to 10 nits. | number |
-| `sdr_max_luminance` | 40 to 1000 nits. | number |
+| `sdr_max_luminance` | 40 to 1000 nits. See [SDR brightness in HDR](/zoolander/configuring/variables#sdr-brightness-in-hdr). | number |
 | `sdr_eotf` | `srgb`, `gamma22` or `gamma24`. | string |
 | `min_luminance` | 0 to 10 nits. Replaces the EDID value. | number |
 | `max_luminance` | 80 to 10000 nits. Replaces the EDID value. | number |
@@ -263,7 +263,11 @@ zl.presentation([output]) -> table
 
 With an `output`, the fields apply to that monitor alone, over its `zl.output_rule` and the global values. A field the call leaves out keeps what the monitor has now, and a later call for the same monitor changes only the fields it gives. The change takes effect at once. HDR turns on or off on the next frame, with any modeset the display needs, and VRR, the SDR mapping and the luminance targets change with it.
 
-A value set this way lasts until the config reloads. The reload gives every monitor back the presentation its config gives it. Zoolander keeps the value by connector name, so a monitor that is unplugged and plugged back in keeps it. `zoolanderctl monitors-json` reports the values each monitor runs with, these included.
+What you set for a monitor from a binding or the control socket stays through a config reload. It is dropped only when the config itself gives that field of that monitor a new value. Zoolander keeps the value by connector name, so a monitor that is unplugged and plugged back in keeps it. To go back to the config's values, call [`zl.reset_presentation`](#undo-runtime-changes).
+
+Calls at the top level of the config or in an event handler count as part of the config. They last until the next reload. So does a call without an `output`.
+
+`zoolanderctl monitors-json` reports the values each monitor runs with, these included.
 
 `zl.presentation` returns the presentation in force: the global one without `output`, or what that monitor runs with. The table has `allow_tearing`, `direct_scanout` and `partial_damage` as booleans, `immediate_fullscreen`, `vrr`, `hdr` and `sdr_eotf` as names, and the `sdr_*` numbers. For a monitor, it also has `color_profile`, and `bitdepth`, `min_luminance`, `max_luminance` and `max_avg_luminance` when a rule or a call set them. Left out, the driver picks the depth and the EDID gives the luminances.
 
@@ -301,11 +305,13 @@ zl.set_hdr(mode [, output]) -> nothing
 | `output` | A connector name such as `DP-1`, or `"focused"`. | string | `"focused"` |
 | `mode` | `off`, `auto` or `always`. | string | required |
 
-`zl.toggle_hdr` sets `hdr` to `off` when the monitor shows HDR now, and to `always` otherwise. It returns `true` when it turned HDR on and `false` when it turned it off. It reads whether HDR is engaged, as `zoolanderctl monitors-json` reports in `hdr.enabled`, not the configured mode. So a monitor on `auto` that shows a fullscreen HDR video turns off. A monitor that cannot show HDR is set to `always` each time.
+`zl.toggle_hdr` turns HDR off when the monitor shows HDR now, and sets it to `always` otherwise. Press it a second time to undo the first, so a monitor on `auto` is on `auto` again. It returns `true` when it asked for HDR or allowed it again, and `false` when it turned HDR off.
+
+It looks at whether HDR is on right now, as `zoolanderctl monitors-json` reports in `hdr.enabled`, and not at the configured mode. So a monitor on `auto` that shows an HDR video turns HDR off. Where the GPU or the connector cannot carry HDR, it has no effect.
 
 `zl.set_hdr` sets the monitor's `hdr` to `mode`. An invalid mode raises `zl.set_hdr: mode must be off, auto or always`.
 
-Both are `zl.set_presentation({ hdr = ... }, output)` with the same errors and lifetime. They raise for `"focused"` while no monitor has focus, and for a monitor held at `bitdepth = 8` when they would set `always`. A reload gives the monitor back its configured `hdr`.
+Both are `zl.set_presentation({ hdr = ... }, output)` with the same errors and lifetime. They raise for `"focused"` while no monitor has focus, and for a monitor held at `bitdepth = 8` when they would set `always`.
 
 ```lua
 zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT, "h", function() zl.toggle_hdr() end, { description = "Toggle HDR on this monitor" })
@@ -313,6 +319,23 @@ zl.bind(zl.MOD_LOGO + zl.MOD_SHIFT + zl.MOD_CTRL, "h", function() zl.set_hdr("au
 ```
 
 [Zoolander Settings](/zoolander/configuring/settings-app) offers both as **Display** actions in its keybind editor.
+
+### Undo runtime changes
+
+```lua
+zl.reset_presentation([output [, field]]) -> boolean
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `output` | A connector name, `"focused"`, or `"all"` for every monitor. | string | `"focused"` |
+| `field` | One field of `zl.set_presentation`, such as `"hdr"`. | string | every field |
+
+Takes back what a binding or the control socket set for a monitor with `zl.set_presentation`, `zl.toggle_hdr`, `zl.set_hdr` or `zl.set_color_filter`, so your config's values apply again. Returns whether there was anything to take back.
+
+```lua
+zl.bind(zl.MOD_LOGO + zl.MOD_CTRL, "r", function() zl.reset_presentation("all") end, { description = "Undo display choices" })
+```
 
 ### What output rules do not set
 

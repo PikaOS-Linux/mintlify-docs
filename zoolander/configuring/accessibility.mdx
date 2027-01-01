@@ -66,7 +66,7 @@ A colour filter passes every pixel of an output's frames through a 3x3 matrix. `
 | `protanopia`, `deuteranopia`, `tritanopia` | Daltonize corrections. Each moves the colours that a viewer with that deficiency cannot tell apart into colours they can. They do not simulate the deficiency. |
 | `{ matrix = { m1, ..., m9 } }` | Nine numbers, each within 16 of 0, applied to each pixel's red, green and blue row by row. |
 
-Without `output`, the filter applies to every output and is part of the global presentation. With a connector name or `"focused"`, it applies to one output, the same way [`zl.set_presentation(options, output)`](/zoolander/configuring/monitors#change-presentation-at-runtime) does, and lasts until the next reload.
+Without `output`, the filter applies to every output and is part of the global presentation. Set at runtime, it lasts until the next reload. With a connector name or `"focused"`, it applies to one output, the same way [`zl.set_presentation(options, output)`](/zoolander/configuring/monitors#change-presentation-at-runtime) does, and lasts as long as the values that call sets.
 
 ```lua
 zl.set_color_filter("deuteranopia")

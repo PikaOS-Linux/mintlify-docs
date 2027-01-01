@@ -90,7 +90,7 @@ zl.set_layout("dwindle", 0.6, 1)
 -- The overview: smaller workspaces closer together show several at once, and
 -- a workspace whose windows reach past the screen shows two of them at full
 -- size, Super+scroll over it for the rest (0 fits them all):
--- zl.set_overview({ scale = 0.35, gap = 8, visible_windows = 2 })
+-- zl.set_overview({ scale = 0.35, gap = 8, visible_windows = 2, rail = "off", wallpapers = false })
 
 -- The Alt+Tab window switcher: list only the current workspace's windows, in
 -- larger tiles:
@@ -289,7 +289,7 @@ zl.set_presentation({
 --     output = "DP-2",
 --     hdr = "always",
 --     bitdepth = 10,
---     sdr_max_luminance = 203,   -- SDR white
+--     sdr_max_luminance = 203,   -- SDR white; less if the display shows less
 --     sdr_brightness = 1,
 --     sdr_saturation = 1,
 --     sdr_eotf = "gamma22",      -- "srgb", "gamma22" or "gamma24"
@@ -328,6 +328,8 @@ local SUPER, SHIFT, ALT = zl.MOD_LOGO, zl.MOD_SHIFT, zl.MOD_ALT
 
 zl.bind(SUPER, zl.KEY_RETURN, function() zl.exec_command("otter-term") end, { description = "Terminal" })
 zl.bind(SUPER, "d", function() zl.exec_command("otter-launcher") end, { description = "Application launcher" })
+-- With zl.toggle_command the same key closes the launcher again:
+-- zl.bind(SUPER, "d", function() zl.toggle_command("otter-launcher") end, { description = "Application launcher" })
 zl.bind(SUPER, "q", function() zl.close_window() end, { description = "Close window" })
 zl.bind(SUPER, "f", function() zl.toggle_fullscreen() end, { description = "Fullscreen" })
 zl.bind(SUPER, "v", function() zl.toggle_floating() end, { description = "Float window" })

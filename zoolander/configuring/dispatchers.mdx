@@ -44,6 +44,7 @@ Window dispatchers act on the focused window:
 | Function | Arguments | Description |
 | --- | --- | --- |
 | [`zl.exec_command`](#exec_command) | `command` | Runs a shell command. |
+| [`zl.toggle_command`](#toggle_command) | `command` | Runs a command, or closes what it opened. |
 | [`zl.close_window`](#close_window) | none | Asks the focused window to close. |
 | [`zl.toggle_floating`](#toggle_floating) | none | Floats or tiles the focused window. |
 | [`zl.toggle_fullscreen`](#toggle_fullscreen) | none | Makes the focused window fullscreen, or restores it. |
@@ -80,6 +81,7 @@ Window dispatchers act on the focused window:
 | [`zl.magnifier_zoom_out`](#magnifier_zoom_in-and-magnifier_zoom_out) | none | Magnifies the screen one step less. |
 | [`zl.toggle_hdr`](/zoolander/configuring/monitors#toggle-hdr) | `[output]` | Turns HDR on or off on the focused monitor, or on a named one. |
 | [`zl.set_hdr`](/zoolander/configuring/monitors#toggle-hdr) | `mode [, output]` | Sets the HDR mode of the focused monitor, or of a named one. |
+| [`zl.reset_presentation`](/zoolander/configuring/monitors#undo-runtime-changes) | `[output [, field]]` | Gives a monitor back the display settings of the config. |
 | [`zl.set_color_filter`](/zoolander/configuring/accessibility#colour-filters) | `filter [, output]` | Sets the colour filter of every output, or of one. |
 | [`zl.quit`](#quit) | none | Exits Zoolander. |
 
@@ -111,6 +113,34 @@ zl.bind(zl.MOD_LOGO, zl.KEY_ESCAPE, function()
     zl.exec_command('zoolanderctl reload && notify-send "Config reloaded"')
 end)
 ```
+
+### toggle_command
+
+```lua
+zl.toggle_command(command) -> boolean
+```
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `command` | Shell command, as for `zl.exec_command`. | string | required |
+
+Runs the command, or closes what it opened if that is still there. Use it to open and close a launcher or a settings window with one key:
+
+```lua
+zl.bind(zl.MOD_LOGO, "d", function() return zl.toggle_command("otter-launcher") end)
+```
+
+A press does one of these:
+
+- Nothing is open: the program starts.
+- An earlier press opened a window: that window is asked to close, on whichever workspace it is. Only the first window the program showed counts. The program can still ask about unsaved work.
+- The program was already open some other way: its window comes to the front and nothing closes.
+- The program shows a launcher or panel (a layer surface): it closes, whoever started it, if the program and its arguments are the same.
+- The program started in the last 10 seconds and shows nothing yet: nothing happens.
+
+A program you start from the launcher is not closed with it. A launcher or panel whose command has quotes, pipes or other shell syntax is not recognised.
+
+Returns whether something was started, is starting, was closed or came to the front.
 
 ## Window state
 

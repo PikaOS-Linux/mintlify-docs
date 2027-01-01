@@ -13,15 +13,21 @@ pikman install zoolander-settings
 Open **Zoolander Settings** from your app launcher, or run it from a terminal:
 
 ```bash
-zoolander-settings [--zoolander PATH] [--config PATH/init.lua]
+zoolander-settings [--zoolander PATH] [--config PATH/init.lua] [--page NAME [--setting LABEL]]
+zoolander-settings --list-settings
 ```
 
 | Option | Description |
 | --- | --- |
 | `--zoolander PATH` | The `zoolander` binary to ask for the schema and to check the config with. Default `zoolander`. |
 | `--config PATH/init.lua` | Edit this config instead of `~/.config/zoolander/init.lua`. |
+| `--page NAME` | Open on a page: `displays`, `shortcuts`, `input`, `windows`, `effects`, `desktop_effects`, `shaders`, `animations`, `decorations`, `visualizer`, `workspaces`, `switchers`, `pip`, `rules`, `startup`, `sound`, `xwayland` or `graphics`. |
+| `--setting LABEL` | With `--page`, show this setting, by the name the search uses. |
+| `--list-settings` | Print every page and setting the search finds. |
 
-Starting it again while it is open brings the open window to the front.
+Starting it again while it is open brings the open window to the front, on the page you asked for.
+
+If `otter-settings` is installed too, [System Settings](/desktop/otter-system-settings) has the everyday choices of both apps in one window. **Everyday settings** in the sidebar opens it.
 
 ## Where the settings come from
 
@@ -53,7 +59,7 @@ When you apply:
 
 If a file changed on disk since the app loaded it, Apply stops and offers **Reload from disk**, which drops your unsaved edits. Outside a Zoolander session the files are still saved, and the app says **Saved — compositor not reachable**.
 
-Display changes are applied on trial. A dialog asks **Keep these display settings?** and puts the previous settings back after 15 seconds, or when you choose **Revert**, close the window or the app is killed. If the app dies before you choose **Keep**, the next launch restores the previous settings, or asks again for the time that was left.
+Display changes are applied on trial. A dialog asks **Keep these display settings?** The previous settings return after 15 seconds, when you press Enter, or when you choose to go back or close the window. They also return if the app is killed or the session ends before you answer. If you start the app again in time, it asks for the seconds that are left.
 
 ## Finding your way
 
@@ -114,7 +120,7 @@ With two or more displays, **Use this display to** chooses between **Extend the 
 
 **Colour profile** offers **sRGB**, **Display (EDID)**, **File…** and the ICC profiles installed in `~/.local/share/icc`, `~/.color/icc`, `/usr/local/share/color/icc` and `/usr/share/color/icc`, listed by name. **File…** opens a field for a profile of your own, with a button to browse for it. The page tells you when a file is missing or can't be used, and turns the choice off while HDR is always on. See [ICC profiles](/zoolander/configuring/monitors#icc-profiles).
 
-A setting the output leaves unset shows what it inherits, such as **Inherits global (Auto)**, and the **Inherit** choice clears the output's own value. Choices the display does not support are disabled, for example HDR on a display without it. Real modes and capabilities come from the running compositor. Without it, the page shows your saved output rules only.
+A setting the output leaves unset shows what it inherits, such as **Inherits global (Auto)**, and the **Inherit** choice clears the output's own value. Choices the display does not support are disabled. If a display does not report HDR, the HDR row says so, and only **Always** turns it on. Real modes and capabilities come from the running compositor. Without it, the page shows your saved output rules only.
 
 ### Keyboard & Shortcuts
 
@@ -123,7 +129,7 @@ The **Keyboard** group edits `zl.set_keyboard`: layouts as chips with a searchab
 The shortcut list shows every key bind by category with its keys, a search field and category chips. Binds a loop creates, such as Super+1 to Super+5, appear as one row. Click a row to open its edit sheet:
 
 - The shortcut field captures the next combination you press. <kbd>Esc</kbd> cancels and <kbd>Backspace</kbd> clears it. A combination already in use offers to replace that bind.
-- **Action** runs a command through `/bin/sh`, or one of the compositor's actions picked from a grouped list, with a control for each of its arguments. The **Display** group has **Toggle HDR** (`zl.toggle_hdr`) and **Set HDR mode** (`zl.set_hdr`), each with an output that defaults to `focused`, and the **Media & Hardware** chip lists them. See [Toggle HDR](/zoolander/configuring/monitors#toggle-hdr).
+- **Action** runs a command through `/bin/sh`, or one of the compositor's actions picked from a grouped list, with a control for each of its arguments. Turn on **Press again to close** to make a command's shortcut close what it opened, as [`zl.toggle_command`](/zoolander/configuring/dispatchers#toggle_command) does. The **Display** group has **Toggle HDR** (`zl.toggle_hdr`) and **Set HDR mode** (`zl.set_hdr`), each with an output that defaults to `focused`, and the **Media & Hardware** chip lists them. See [Toggle HDR](/zoolander/configuring/monitors#toggle-hdr).
 - **Windows** has **Toggle maximize** (`zl.toggle_maximize`) and **Minimize window** (`zl.minimize_window`), in the same group as **Close window** and **Toggle fullscreen**.
 - The effect and switcher actions are in the same list. **Windows** has **Kamehameha**, **Toggle wobbly windows** and **Wobble focused window**. **Workspaces** has **Turn desktop cube** and **Drift to workspace**. **Focus** has **Switch windows** and **Sphere switcher**, and **Display** has **Toggle screen shader**. Turn on **Repeat while held** for the three switchers. See [Window switchers](/zoolander/configuring/switchers).
 - **Works on the lock screen** and **Repeat while held** set the `locked` and `repeating` options. **Description** sets the text that cheat sheets show.
@@ -180,7 +186,7 @@ The global switch heads the page, followed by the shared duration and easing of 
 
 Every leaf starts with the `ease_out_cubic` curve and a `percent` of 20.
 
-To switch workspaces vertically, open **Animations** > **Workspaces** and set **Style** to **Slide top** or **Slide bottom**.
+To switch workspaces vertically, set **Workspace switch direction** on **Workspaces & Layouts**. It picks a matching **Style** under **Animations** > **Workspaces**.
 
 The **Drift** card edits `zl.set_drift`, the drift race between workspaces. To use it for every switch, open **Workspaces** and set **Style** to **Drift**. See [Drift](/zoolander/configuring/effects#drift).
 
@@ -194,7 +200,7 @@ The curve editor draws the Bézier curve on a grid. Drag its two handles or move
 | Layout options | The options of the layouts your workspaces use: Dwindle, spatial layouts, tab bars and Scrolling. A layout no workspace uses has no card here. |
 | Workspaces | One row per known workspace with its output, whether it is kept while empty, and its own layout. A chevron opens that layout's ratio, masters and axis. **Add workspace rule** adds a row. |
 | Workspace module | The options a module of your own takes, such as `split_workspaces.setup({ ... })`, when the config passes it a table |
-| Gestures & overview | **Workspace swipe**, **Swipe fingers**, **Swipe wraps around** and **Invert swipe direction**, and the overview's **Overview direction**, **Overview rail** and **Overview size** |
+| Gestures & overview | **Workspace swipe**, **Swipe fingers**, **Swipe wraps around** and **Invert swipe direction**, the **Workspace switch direction**, and the overview's direction, rail, size, gap, visible windows and workspace wallpapers |
 
 **Axis** lists every axis the schema offers for the layout: Auto, Horizontal, Vertical and Perpendicular. See [Perpendicular axis](/zoolander/configuring/layouts#perpendicular-axis).
 
@@ -220,7 +226,9 @@ The button beside **Pattern** lists the windows open now, by app ID, title or ta
 2. Otherwise, it copies the starter's helper into your config and calls it. The helper goes after your last window rule, or below the opening comment of `windows.lua`, or of `init.lua` when there is no `windows.lua`.
 3. As a table-form `zl.add_window_rule` call when neither works: no starter is installed, the app cannot read the starter's helper, your config already uses the name `rule`, or the helper does not take an action you set. The **Layer surfaces** card lists the layer rules per namespace: blur with its alpha threshold, no animation, and the animation style. See [Window rules](/zoolander/configuring/window-rules).
 
-### Startup & Environment
+### Startup & Environment {#startup-and-environment}
+
+**Background apps** at the top lists the shell's [background apps](/desktop/background-apps) with a switch and what each one is doing. A switch counts at once, without **Apply**, and does not change your Zoolander config.
 
 To start an app at login, click **Choose an app** next to **Add an app**, pick it from the list, and click **Apply**. The list has every installed app, Flatpaks included, and you can type to search it. **Autostart apps** shows the apps that start with the session.
 

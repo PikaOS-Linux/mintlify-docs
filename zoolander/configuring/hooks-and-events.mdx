@@ -67,6 +67,9 @@ See [Monitors](/zoolander/configuring/monitors) for `zl.monitor_info` and output
 
 - Handlers for one event run in the order you registered them.
 - Zoolander logs an error in a handler as `config event handler: <message>`. The other handlers still run, and the compositor keeps going.
+- Workspaces that handlers show appear together, once every handler is done.
+- The focused window keeps the keyboard as long as it is still on screen at the end. So a handler can show each workspace of a monitor in turn and finish on the one that was up, without disturbing a game, an open menu or the focus.
+- An action on the focused window that follows a workspace switch in the same handler acts on the window the switch brought up, on the monitor that has the keyboard. `zl.workspace_on_monitor` does not move the keyboard to another monitor. Call `zl.focus_monitor` first to act on a window there.
 - A handler registered while an event is being delivered does not run for that delivery. It runs from the next one.
 - Handlers belong to the config that registered them. When a reload succeeds, Zoolander drops the old config's handlers with it.
 
@@ -122,6 +125,7 @@ The config file and each module can be up to 1 MiB.
 | --- | --- |
 | Open windows, their workspaces and positions | All settings: they reset to defaults and the new config sets them again |
 | Each workspace's current layout, unless the reload changes the global layout for the focused workspace | Binds, event handlers and the custom layout function |
+| Display settings changed from a binding, until the config gives that field a new value | |
 | Spatial layout state: camera, groups, shelves | Lua globals and module values (`require` cache) |
 | Processes started by `zl.exec_command` | Window addresses from `zl.get_windows` |
 

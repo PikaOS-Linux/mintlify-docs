@@ -102,7 +102,7 @@ zl.workspace_on_monitor(monitor, workspace) -> boolean
 | `monitor` | Output name, such as `"DP-1"`. See [Monitors](/zoolander/configuring/monitors#output-names). | string | required |
 | `workspace` | Workspace name, 1 to 127 bytes. | string | required |
 
-Shows `workspace` on `monitor`, creating it there if needed. Returns `false` when no monitor has that name.
+Shows `workspace` on `monitor`, creating it there if needed. Returns `false` when no monitor has that name. The keyboard stays on the monitor that has it. In an event handler, the change shows once every handler is done. See [How handlers run](/zoolander/configuring/hooks-and-events#how-handlers-run).
 
 Two details make this function suitable for pinning workspace sets to monitors:
 
