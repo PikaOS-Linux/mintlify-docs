@@ -183,6 +183,20 @@ A click on a node tagged with `sd.hit(id, "text")` gives it keyboard focus. The 
 
 In the bar, Enter sends `submit` and keeps the field focused. Escape, a press elsewhere on the bar, and the keyboard moving to another surface send `blur`. Export `field_text(_, hit)` and return `{ { text = "..." } }` to give the field its starting text. The bar sends that as a `text` event right after `focus`.
 
+### Password fields
+
+Export `field_layout(_, hit)` and return `secret = "1"` for a field that holds a password:
+
+```lua
+field_layout = function(_, hit)
+  if hit == password_hit then return { { secret = "1" } } end
+end,
+```
+
+The host then keeps the text off the clipboard and the primary selection, and tells an input method nothing about it. Draw the text as dots yourself.
+
+The same export tells an input method where the caret is. Return `x`, where the text starts inside the field, and `size`, the text size, both as strings.
+
 The `bar-search` plugin in `otter-shell-plugins` is a working text field.
 
 ## Tooltips and menus

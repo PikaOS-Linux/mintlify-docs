@@ -139,6 +139,19 @@ Feed it committed text with `commit_text` and composition text with `set_preedit
 
 `TextInputSpec.padding` defaults to 6 logical pixels on the top and bottom and 12 on each side (`TextInputSpec.inset`). For custom drawing, `drawing.input.InputBoxStyle.padding_edges` overrides its uniform `padding`, and `wrap_width(width)` reports the text width after insets and borders. `input_box` and `wrapping_input_box` return the painted caret `Rect`; use it to place an IME popup. They measure text and map pointer positions with the command list's exact scale factor.
 
+### Text fields with an input method
+
+`otter_ui.text_edit.Fields` gives an app's fields keys, selection, clipboard, a menu and an input method. Create one with `Fields.init_with_input_method(&conn)` before you map the surface.
+
+| When | Call |
+| --- | --- |
+| Before each `kb.next_event()` | `take(input_method.target(id, holds, buf), kb.peek_seq())` with the field the key goes to. `.edited` means the text changed. |
+| The key goes to no field, for example behind a menu | `let_go()` instead of `take` |
+| While `composing()` is true | Skip pressed keys, so Enter and Escape reach the input method |
+| After each frame | `follow(ui.text_field(id))`, which tells the input method where the caret is |
+
+Show the word being composed with `preedit: buf.preedit()` in the field's node. `TextInputSpec.holds` says what a field is for: `.text`, `.latin` for user names, sizes and paths, which an input method is never offered, or `.secret` for passwords, whose text is never told.
+
 ### Password fields
 
 Lock, greeter, polkit and keyring prompts share one key map, so that they behave the same.

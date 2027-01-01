@@ -59,7 +59,7 @@ A service that is not running is a runtime condition, not a build error. Handle 
 | `mpris` | Media players: `players_view()`, `active_player()`, `play_pause()`, `next()`, `previous()`, `seek(offset_us)`. |
 | `mpris_server`, `mpris_state` | Makes your app an MPRIS player. |
 | `network_manager` | Wi-Fi, Ethernet and VPN state and actions. |
-| `bluez` | Bluetooth adapters and devices. |
+| `bluez` | Bluetooth adapters and devices, pairing, and what each device may do. `Bluetooth.watch` follows BlueZ whether it runs or not. |
 | `system_tray`, `status_notifier_watcher`, `dbus_menu` | StatusNotifierItem icons and their menus. |
 | `notification_client` | Sends a notification. |
 | `notification_service`, `notification_store` | Implements `org.freedesktop.Notifications`, for a notification daemon. |
@@ -70,6 +70,22 @@ A service that is not running is a runtime condition, not a build error. Handle 
 | `gnome_display_config` | Reads monitor state and fractional scale from Mutter. It cannot reconfigure displays. |
 | `portal_file_chooser`, `portal_print`, `portal_screencast` | Clients of xdg-desktop-portal interfaces. |
 | `secret.client`, `secret.names` | A non-blocking Secret Service client that works with any implementation, and the spec's names, which the otter-keyring daemon shares. |
+
+### A bus that comes late or goes away
+
+`connection.Connection.open` gives up after two seconds. `open_within` takes another limit, and `open_patiently` waits up to 90 seconds, for a daemon that starts beside the bus.
+
+`comeback.Comeback` tells a long-running program when a bus that failed answers again:
+
+1. Call `seek()` when a service cannot be opened, and `lost()` when a working connection is gone.
+2. Poll `poll_fd()`, which is -1 while nothing is missing.
+3. Open your services again when `back()` returns true. If that fails, call `seek()` again.
+
+### Pair Bluetooth devices
+
+Pair through `bluez`'s `pair(path, typing)` and never by calling BlueZ's `Pair` yourself, because BlueZ stores a pairing only while an agent is registered. `question()` returns what BlueZ or a device asks, with a `number`. `answer(number, ...)` replies to that question only.
+
+`keep_agent(file, lock)` keeps answering BlueZ and holds devices to what the user agreed to. The [Bluetooth applet](/desktop/bluetooth) calls it. `Device.typing()` says whether a device can type. Tell the user before you pair.
 
 ## Send a notification
 

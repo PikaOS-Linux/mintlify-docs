@@ -11,7 +11,7 @@ Import each module as `otter_config_types.<name>`. It exports `Config`, the supp
 | Group | Modules |
 | --- | --- |
 | Panels and navigation | `bar`, `launcher`, `dock`, `taskbar`, `overview`, `desk` |
-| Session and authentication | `greeter`, `lock`, `polkit`, `idle`, `logout` |
+| Session and authentication | `greeter`, `lock`, `polkit`, `idle`, `logout`, `session`, `layouts` |
 | Feedback and display | `notifications`, `osd`, `wallpaper`, `nightlight`, `theme_gen` |
 | Applications and services | `term`, `jade`, `transcribe`, `assist`, `monitor`, `search`, `clicker`, `files`, `edit` |
 | Media | `music`, `video`, `image_viewer` |
@@ -25,6 +25,8 @@ More modules support the schemas:
 | `panel_widgets` | The options of every panel widget and button, shared by the bar, taskbar, and dock |
 | `panel_items` | What a name in a taskbar's or dock's `items` list is |
 | `bar_migration`, `taskbar_migration` | Rewrites of older `otter-bar.conf` and `otter-taskbar.conf` files |
+| `idle_times` | The lock, screen-off and sleep times read off otter-idle's listeners, and the edits that change them |
+| `settings_pin`, `start_size`, `status_items` | One-time changes of untouched panel files |
 | `media_chrome` | The limits the media players share for hiding their controls |
 
 Struct nesting and field names define the flat config keys. `bar.Config` has a `general` section with a `height` field, so the key is `general_height`.
@@ -83,7 +85,7 @@ To add a widget option, add a field to that widget's section. It becomes a key i
 
 The bar keeps its widgets in three lists, `layout_left`, `layout_center`, and `layout_right`. The taskbar and dock have one list, `items`. `panel_items.kind_of(name, &taskbar.own_items)` says what a name in it is: one of the panel's `own` parts, a `widget`, a `button`, a `lua` widget, a `spacer`, a `separator`, or `unknown`.
 
-`taskbar.items_for(centered, with_status)` returns the default items for a desktop layout. Pass `with_status = false` when a bar already shows network and volume. `taskbar.is_default_items(items)` tells you whether a list is one of those defaults, so a list the user changed can be left alone.
+`taskbar.items_for(centered, with_status, apps)` returns the default items for a desktop layout. Pass `with_status = false` when a bar already shows Bluetooth, network, volume and battery. `apps` is `.apart` for pinned and running apps with a line between them, or `.together` for `tasks`. `taskbar.default_of(items)` tells you which default a list is, or null for a list the user changed, which you should leave alone.
 
 ## Migrations
 

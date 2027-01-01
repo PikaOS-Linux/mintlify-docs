@@ -19,14 +19,17 @@ otter_utils = { path = "../../otter-utils/otr" }
 | `fixed_string` | Bounded inline text that cuts at a UTF-8 boundary |
 | `xdg_paths`, `runtime_paths`, `runtime_state` | Shared filesystem locations and session state |
 | `xdg_data_dirs`, `fsx`, `desktop_entry_key` | XDG data directories, small file reads, `.desktop` keys |
-| `icon_lookup`, `icon_name_index` | XDG icon theme lookup |
+| `icon_lookup`, `icon_name_index`, `icon_dir_watch` | XDG icon theme lookup, and a watch that reports installed icons |
+| `settings_app` | Which settings app a button opens: System Settings where it is offered, else otter-settings |
+| `keep_awake` | The session's [Keep awake](/desktop/otter-idle#keep-awake) state |
+| `session_lock` | Which lock screen has a Wayland display, and since when |
 | `inotify` | File and directory event watching |
 | `process`, `command`, `shutdown` | Child-process and lifecycle helpers |
 | `unix_socket`, `runtime_auth`, `single_instance` | Local IPC support |
 | `otfp`, `otfp_client` | The otter-files picker protocol and its non-blocking client |
 | `user_dirs`, `trash` | XDG user directories and the freedesktop home trash |
 | `atomic_file` | Atomic file replacement, whole or streamed |
-| `unicode.segment`, `unicode.case`, `unicode.wtf8` | Grapheme clusters, word characters, cell widths, case mappings, generalized UTF-8 |
+| `unicode.segment`, `unicode.case`, `unicode.casefold`, `unicode.base`, `unicode.fuzzy`, `unicode.wtf8` | Grapheme clusters, word characters, cell widths, case mappings and folding, the letter under its marks, fuzzy search, generalized UTF-8 |
 | `byte_size`, `name_order` | Human-readable byte counts and natural filename order |
 | `i18n.locale`, `i18n.template`, `i18n.catalog` | Locale choice, `{NAME}` placeholders and string tables |
 | `build_steps` | Shared steps of each package's `otr/build.otr` |

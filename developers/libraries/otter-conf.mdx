@@ -51,6 +51,7 @@ Parsing starts from the defaults. The parser skips unknown keys, and a repeated 
 | `dir_loader` | Load every config in a directory |
 | `entries` | Read `key = value` pairs without a schema |
 | `normalize` | Rewrite a user file in normalized form |
+| `spans` | Where each key and value stands in a file's text, for programs that change one value and leave the rest |
 | `watcher` | inotify hot reload |
 
 The `otter_conf_lua` package in `otr/lua/` exposes the same files to Lua as `otter.config`. See [Loading API](/developers/libraries/otter-conf/loading-api#lua).

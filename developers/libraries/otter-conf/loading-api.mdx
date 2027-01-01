@@ -75,6 +75,8 @@ Import `otter_conf.loader`. Paths are absolute unless a function says otherwise.
 | `ensure_config_exists(T, alloc, path, options)` | Writes the defaults when nothing is there, and returns true when it wrote them |
 | `get_mtime(alloc, path)`, `has_changed(alloc, path, mtime_ns)` | Modification time in nanoseconds, and a comparison against an earlier one |
 
+`app_file.load_checked` does what `load_or_create` does and also tells you whether a file was skipped because it does not load. Use it when acting on the defaults would be wrong.
+
 `LoadOptions` has `max_file_size`, which defaults to 64 MiB, and `strict_custom_values`. With `strict_custom_values` set, an invalid color or other custom value fails the load. Without it, that field keeps its default.
 
 `ImportedLoadResult(T)` owns its config and its `paths` list, and `deinit()` drops both. To keep the config and release the rest, destructure the result as the example does with `LoadResult`.
@@ -93,7 +95,9 @@ Import `otter_conf.loader`. Paths are absolute unless a function says otherwise.
 
 `serializer.replace_field(T, "name", alloc, content, &value)` rewrites one top-level key in existing text. It keeps comments, the other lines, their order and line endings.
 
-`loader.save(T, alloc, &cfg, path, options)` truncates and writes the file under an exclusive lock. `load` holds a shared lock, so a concurrent load sees the old text or the new text. `save_defaults` writes a type's defaults. `save_relative` and `save_defaults_relative` take a path relative to the working directory and skip the lock.
+`loader.save(T, alloc, &cfg, path, options)` writes a new file and renames it over the old one. A reader, or a program that is stopped midway, sees the old text or the new text. Mode, owner, access control list, extended attributes and a symbolic link are kept. Do not hold a descriptor or an inode watch on a config file, because a save replaces the file.
+
+The file is written in place, under the lock that `load` shares, only where a rename does not work: in a directory that takes no new file, or for a file that is a mount of its own or has hard links. `save_defaults` writes a type's defaults. `save_relative` and `save_defaults_relative` take a path relative to the working directory.
 
 `normalize.normalize(T, alloc, &cfg, path, root, options)` serializes a loaded config and writes it back only when the text differs. This drops unknown keys and adds missing defaults. It refuses a path that resolves outside `root`, symbolic links included, with `error.OutsideUserConfig`. `normalize.user_root` builds that root from `XDG_CONFIG_HOME` and `HOME`. Normalize at startup or from an editor. A reload path that normalizes triggers its own watch.
 

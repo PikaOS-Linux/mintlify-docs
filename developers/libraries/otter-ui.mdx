@@ -33,6 +33,9 @@ otter_ui = { path = "../../otter-ui/otr" }
 | --- | --- |
 | `otter_ui.ui_frame` | `UiState(caps)` and `UiFrame(caps)`. |
 | `otter_ui.ui_frame_spec` | `Node`, `LayoutSpec` and the spec struct of each control. |
+| `otter_ui.repaint` | `Repaint`, which finds what a frame changed from its command list and repaints only that. |
+| `otter_ui.icon_loader` | `IconLoader`, which resolves and decodes icons on a thread of its own. |
+| `otter_ui.tab_strip` | Input for tab strips that scroll (`TabsSpec.scrolls`). |
 | `otter_ui.ui_frame_types` | `Id`, `Capacities`, `FrameOptions`, and the dispatch and hit types. |
 
 A `UiState` lives as long as your surface. A `UiFrame` and the node tree you render into it live for one frame. Your own model holds the values the controls show.
