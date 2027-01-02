@@ -31,7 +31,9 @@ Open **Desktop** > **Desktop icons** in [otter-settings](/desktop/otter-settings
 
 Icons show the files in your desktop folder, normally `~/Desktop`. Images and videos show a thumbnail.
 
-Icons appear on one display. By default that is the display at the top left of your display layout. Set `display` to a connector name such as `DP-1` to choose another. Folder panels can each have their own display.
+By default, icons appear on the display at the top left of your display layout. To choose others, tick one or more displays under **Displays With Icons**. Each display you tick shows the same desktop folder. With free placement, each display keeps its own icon positions.
+
+Each folder panel has its own list of displays. **Same as the icons** puts it wherever the icons are.
 
 ## Right-click menu
 
@@ -103,7 +105,7 @@ Config file: `~/.config/otter-shell/otter-desk.conf`. Changes apply when you sav
 ```conf
 menu = true
 icons = tidy
-display = ""
+displays = []
 icon_size = 48
 click_policy = double
 sort_order = name
@@ -114,7 +116,7 @@ folders_first = true
 | --- | --- | --- |
 | `menu` | `true` | Show the right-click menu. |
 | `icons` | `off` | `off`, `tidy`, `free` or `panels`. |
-| `display` | empty | Connector name of the display with icons. |
+| `displays` | `[]` | Connector names of the displays with icons, such as `["DP-1", "HDMI-A-1"]`. Empty means the top left display. |
 | `icon_size` | `48` | Icon size in pixels, from 24 to 128. |
 | `click_policy` | `double` | Open with a `single` or `double` click. |
 | `sort_order` | `name` | `name`, `size`, `type`, `modified` or `accessed`. |
@@ -125,7 +127,7 @@ Each folder panel has its own numbered keys, starting at `panel_0_`:
 | Key | Default | Description |
 | --- | --- | --- |
 | `panel_0_path` | desktop folder | Folder to show. |
-| `panel_0_display` | the `display` setting | Connector name of the display it is on. |
+| `panel_0_displays` | `[]` | Connector names of the displays it is on. Empty means the displays with icons. |
 | `panel_0_x`, `panel_0_y` | `48`, `64` | Distance from the top left of the free area. |
 | `panel_0_width`, `panel_0_height` | `360`, `280` | Panel size. |
 
